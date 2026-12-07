@@ -6,6 +6,7 @@
     <Project Path="src/BarberBooking.Web/BarberBooking.Web.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/BarberBooking.IntegrationTests/BarberBooking.IntegrationTests.csproj" />
     <Project Path="tests/BarberBooking.UnitTests/BarberBooking.UnitTests.csproj" />
   </Folder>
 </Solution>
