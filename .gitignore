@@ -480,3 +480,8 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Local AI assistant files (not part of the project)
+CLAUDE.md
+CLAUDE.local.md
+.claude/
