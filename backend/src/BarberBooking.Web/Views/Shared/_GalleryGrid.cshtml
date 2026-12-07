@@ -1,0 +1,14 @@
+@model IReadOnlyList<GalleryImageDto>
+<div class="gallery-grid">
+    @foreach (var image in Model)
+    {
+        var caption = LocalizedText.Pick(image.Caption, image.CaptionEn);
+        <figure class="gallery-item">
+            <img src="@image.Url" alt="@caption" width="800" height="1000" loading="lazy" decoding="async" />
+            @if (!string.IsNullOrWhiteSpace(caption))
+            {
+                <figcaption>@caption</figcaption>
+            }
+        </figure>
+    }
+</div>

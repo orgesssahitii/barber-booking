@@ -1,0 +1,15 @@
+namespace BarberBooking.Web.Api;
+
+/// <summary>
+/// Body of POST /api/public/{slug}/appointments.
+/// startLocal: the shop's local time, "2027-06-08T10:00" or as returned by the slots endpoint
+/// ("2027-06-08T10:00:00+02:00"). staffId null = anyone available.
+/// </summary>
+public sealed record CreateAppointmentRequest(
+    int? ServiceId,
+    int? StaffId,
+    string? StartLocal,
+    string? CustomerName,
+    string? CustomerPhone,
+    string? CustomerEmail,
+    string? Notes);

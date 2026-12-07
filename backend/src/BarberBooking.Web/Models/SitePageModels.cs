@@ -1,0 +1,37 @@
+using BarberBooking.Application.Gallery.GetPublishedGallery;
+using BarberBooking.Application.Shops.GetPublicShop;
+using BarberBooking.Domain.Customers;
+using BarberBooking.Web.Site;
+
+namespace BarberBooking.Web.Models;
+
+/// <summary>What every public page (and the layout) gets: the shop from the database and the shop's "today".</summary>
+public record SitePageModel(PublicShopDto Shop, DateOnly Today)
+{
+    /// <summary>tel: link in international format, or null when the shop has no (valid) phone.</summary>
+    public string? PhoneHref => PhoneNumbers.TryNormalize(Shop.Phone, out var e164) ? $"tel:{e164}" : null;
+
+    public bool HasLocation => Shop.Latitude is not null && Shop.Longitude is not null;
+
+    private string LatLng => $"{SiteFormat.Coordinate(Shop.Latitude ?? 0)},{SiteFormat.Coordinate(Shop.Longitude ?? 0)}";
+
+    /// <summary>Google Maps embed without an API key.</summary>
+    public string MapEmbedUrl => $"https://maps.google.com/maps?q={LatLng}&z=16&output=embed";
+
+    public string DirectionsUrl => $"https://www.google.com/maps/dir/?api=1&destination={LatLng}";
+
+    /// <summary>Opening hours of a weekday, e.g. "09:00 – 20:00"; null when closed. Several rows = split day.</summary>
+    public string? HoursFor(DayOfWeek day)
+    {
+        var ranges = Shop.OpeningHours.Where(o => o.DayOfWeek == day).OrderBy(o => o.OpenTime).ToList();
+        return ranges.Count == 0
+            ? null
+            : string.Join(", ", ranges.Select(o => $"{SiteFormat.Time(o.OpenTime)} – {SiteFormat.Time(o.CloseTime)}"));
+    }
+}
+
+public sealed record HomePageModel(PublicShopDto Shop, DateOnly Today, IReadOnlyList<GalleryImageDto> Gallery)
+    : SitePageModel(Shop, Today);
+
+public sealed record GalleryPageModel(PublicShopDto Shop, DateOnly Today, IReadOnlyList<GalleryImageDto> Gallery)
+    : SitePageModel(Shop, Today);

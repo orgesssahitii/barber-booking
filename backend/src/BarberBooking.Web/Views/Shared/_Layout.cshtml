@@ -1,50 +1,181 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+@using Microsoft.Extensions.Options
+@inject IOptions<SiteOptions> SiteOptions
+@{
+    // Pages pass a SitePageModel (shop from the database); the error page has none.
+    var site = ViewData.Model as SitePageModel;
+    var shopName = site?.Shop.Name ?? "Olluri Hair";
+    var language = SiteLanguage.Current;
+    var other = language.Other;
+    var current = SitePages.Match(Context.Request.Path);
+    var options = SiteOptions.Value;
+
+    // Title + description per page and language: Meta.{Page}.Title / Meta.{Page}.Description.
+    string title, description;
+    if (current is { } match)
+    {
+        var key = $"Meta.{match.Page}";
+        title = match.Page == SitePage.Home ? $"{shopName} – {T[key + ".Title"]}" : $"{T[key + ".Title"]} | {shopName}";
+        description = T[key + ".Description"];
+    }
+    else
+    {
+        title = $"{ViewData["Title"]} | {shopName}";
+        description = T["Meta.Home.Description"];
+    }
+
+    var noIndex = current is null || ViewData["NoIndex"] is true;
+    var canonical = current is { } c ? options.AbsoluteUrl(Context.Request, SitePages.Path(c.Page, language)) : null;
+    // Same page in the other language; pages without a translation (e.g. errors) go to its home page.
+    var switchUrl = SitePages.Path(current?.Page ?? SitePage.Home, other) + Context.Request.QueryString;
+    var ogLocale = language == SiteLanguage.English ? "en_GB" : "sq_XK";
+    var ogLocaleOther = language == SiteLanguage.English ? "sq_XK" : "en_GB";
+
+    var nameParts = shopName.Split(' ', 2);
+
+    string NavClass(SitePage page) => current?.Page == page ? "nav-link active" : "nav-link";
+    string? AriaCurrent(SitePage page) => current?.Page == page ? "page" : null;
+}
+<!DOCTYPE html>
+<html lang="@language.Code">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - BarberBooking.Web</title>
-    <script type="importmap"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@title</title>
+    <meta name="description" content="@description" />
+    @if (noIndex)
+    {
+        <meta name="robots" content="noindex" />
+    }
+    @if (current is { } page)
+    {
+        <link rel="canonical" href="@canonical" />
+        @foreach (var lang in SiteLanguage.All)
+        {
+            <link rel="alternate" hreflang="@lang.Code" href="@options.AbsoluteUrl(Context.Request, SitePages.Path(page.Page, lang))" />
+        }
+        <link rel="alternate" hreflang="x-default" href="@options.AbsoluteUrl(Context.Request, SitePages.Path(page.Page, SiteLanguage.Default))" />
+    }
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="@shopName" />
+    <meta property="og:title" content="@title" />
+    <meta property="og:description" content="@description" />
+    @if (canonical is not null)
+    {
+        <meta property="og:url" content="@canonical" />
+    }
+    <meta property="og:image" content="@options.AbsoluteUrl(Context.Request, "/images/og-image.png")" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="@ogLocale" />
+    <meta property="og:locale:alternate" content="@ogLocaleOther" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <meta name="theme-color" content="#0f0f11" />
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/BarberBooking.Web.styles.css" asp-append-version="true" />
+    @await RenderSectionAsync("Head", required: false)
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">BarberBooking.Web</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+    <a class="skip-link" href="#main">@T["Nav.SkipToContent"]</a>
+    <header class="site-header">
+        <nav class="navbar navbar-expand-md" aria-label="@T["Nav.Menu"]">
+            <div class="container">
+                <a class="brand" href="@SitePages.Path(SitePage.Home)">@nameParts[0]@if (nameParts.Length > 1) { <text> </text><span>@nameParts[1]</span> }</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-nav"
+                        aria-controls="main-nav" aria-expanded="false" aria-label="@T["Nav.Menu"]">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
+                <div class="collapse navbar-collapse" id="main-nav">
+                    <ul class="navbar-nav ms-auto me-md-3 align-items-md-center">
+                        <li class="nav-item"><a class="@NavClass(SitePage.Home)" aria-current="@AriaCurrent(SitePage.Home)" href="@SitePages.Path(SitePage.Home)">@T["Nav.Home"]</a></li>
+                        <li class="nav-item"><a class="@NavClass(SitePage.Services)" aria-current="@AriaCurrent(SitePage.Services)" href="@SitePages.Path(SitePage.Services)">@T["Nav.Services"]</a></li>
+                        <li class="nav-item"><a class="@NavClass(SitePage.Gallery)" aria-current="@AriaCurrent(SitePage.Gallery)" href="@SitePages.Path(SitePage.Gallery)">@T["Nav.Gallery"]</a></li>
+                        <li class="nav-item"><a class="@NavClass(SitePage.Contact)" aria-current="@AriaCurrent(SitePage.Contact)" href="@SitePages.Path(SitePage.Contact)">@T["Nav.Contact"]</a></li>
                     </ul>
+                    <div class="d-flex align-items-center gap-2">
+                        <a class="language-switch" href="@switchUrl" hreflang="@other.Code" lang="@other.Code"
+                           title="@T["Language.SwitchTo", other.NativeName]">@other.NativeName</a>
+                        <a class="btn btn-accent btn-sm" href="@SitePages.Path(SitePage.Booking)">@T["Nav.Book"]</a>
+                    </div>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
+    <main id="main">
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
         <div class="container">
-            &copy; 2026 - BarberBooking.Web - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            <div class="row g-4">
+                <div class="col-12 col-md-5">
+                    <a class="brand" href="@SitePages.Path(SitePage.Home)">@nameParts[0]@if (nameParts.Length > 1) { <text> </text><span>@nameParts[1]</span> }</a>
+                    @if (site is not null)
+                    {
+                        <p class="mt-3 mb-0">@LocalizedText.Pick(site.Shop.DescriptionSq, site.Shop.DescriptionEn)</p>
+                    }
+                </div>
+                <div class="col-6 col-md-3">
+                    <h2>@T["Nav.Menu"]</h2>
+                    <ul>
+                        <li><a href="@SitePages.Path(SitePage.Services)">@T["Nav.Services"]</a></li>
+                        <li><a href="@SitePages.Path(SitePage.Gallery)">@T["Nav.Gallery"]</a></li>
+                        <li><a href="@SitePages.Path(SitePage.Contact)">@T["Nav.Contact"]</a></li>
+                        <li><a href="@SitePages.Path(SitePage.Booking)">@T["Nav.Book"]</a></li>
+                    </ul>
+                </div>
+                @if (site is not null)
+                {
+                    <div class="col-6 col-md-4">
+                        <h2>@T["Nav.Contact"]</h2>
+                        <ul>
+                            @if (site.Shop.Address is not null)
+                            {
+                                <li>@site.Shop.Address</li>
+                            }
+                            @if (site.PhoneHref is not null)
+                            {
+                                <li><a href="@site.PhoneHref">@site.Shop.Phone</a></li>
+                            }
+                            @if (site.Shop.Email is not null)
+                            {
+                                <li><a href="mailto:@site.Shop.Email">@site.Shop.Email</a></li>
+                            }
+                            @if (site.Shop.InstagramUrl is not null)
+                            {
+                                <li><a href="@site.Shop.InstagramUrl" rel="noopener" target="_blank">Instagram</a></li>
+                            }
+                            @if (site.Shop.FacebookUrl is not null)
+                            {
+                                <li><a href="@site.Shop.FacebookUrl" rel="noopener" target="_blank">Facebook</a></li>
+                            }
+                        </ul>
+                    </div>
+                }
+            </div>
+            <div class="legal">&copy; @DateTime.UtcNow.Year @shopName. @T["Footer.Rights"]</div>
         </div>
     </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+    @* Phones: booking and calling always one tap away. Hidden on the booking page itself. *@
+    @if (current?.Page != SitePage.Booking)
+    {
+        <div class="mobile-cta">
+            @if (site?.PhoneHref is { } phoneHref)
+            {
+                <a class="btn btn-ghost" href="@phoneHref">@T["Button.Call"]</a>
+            }
+            <a class="btn btn-accent" href="@SitePages.Path(SitePage.Booking)">@T["Button.BookNow"]</a>
+        </div>
+    }
+
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

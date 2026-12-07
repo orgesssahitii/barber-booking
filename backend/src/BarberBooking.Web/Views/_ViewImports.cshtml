@@ -1,3 +1,8 @@
-﻿@using BarberBooking.Web
+@using BarberBooking.Web
+@using BarberBooking.Web.Localization
 @using BarberBooking.Web.Models
+@using BarberBooking.Web.Site
+@using BarberBooking.Application.Gallery.GetPublishedGallery
+@using Microsoft.Extensions.Localization
 @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@inject IStringLocalizer<SharedResource> T

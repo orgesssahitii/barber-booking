@@ -1,0 +1,20 @@
+@model GalleryPageModel
+<section class="page-header">
+    <div class="container">
+        <h1>@T["Meta.Gallery.Title"]</h1>
+        <p class="mt-3">@T["Gallery.Intro"]</p>
+    </div>
+</section>
+
+<section class="pb-5 pt-3">
+    <div class="container">
+        @if (Model.Gallery.Count == 0)
+        {
+            <p class="notice">@T["Gallery.Empty"]</p>
+        }
+        else
+        {
+            <partial name="_GalleryGrid" model="Model.Gallery" />
+        }
+    </div>
+</section>

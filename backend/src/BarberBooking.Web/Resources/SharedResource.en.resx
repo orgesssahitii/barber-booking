@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Nav.Home" xml:space="preserve"><value>Home</value></data>
+  <data name="Nav.Services" xml:space="preserve"><value>Services</value></data>
+  <data name="Nav.Gallery" xml:space="preserve"><value>Gallery</value></data>
+  <data name="Nav.Contact" xml:space="preserve"><value>Contact</value></data>
+  <data name="Nav.Book" xml:space="preserve"><value>Book</value></data>
+  <data name="Nav.Menu" xml:space="preserve"><value>Menu</value></data>
+  <data name="Nav.SkipToContent" xml:space="preserve"><value>Skip to content</value></data>
+  <data name="Language.SwitchTo" xml:space="preserve"><value>Switch language to {0}</value></data>
+  <data name="Button.BookNow" xml:space="preserve"><value>Book now</value></data>
+  <data name="Button.SeeServices" xml:space="preserve"><value>See services</value></data>
+  <data name="Button.SeeGallery" xml:space="preserve"><value>See the gallery</value></data>
+  <data name="Button.Directions" xml:space="preserve"><value>Get directions</value></data>
+  <data name="Button.Call" xml:space="preserve"><value>Call</value></data>
+  <data name="Button.ContactUs" xml:space="preserve"><value>Contact us</value></data>
+  <data name="Meta.Home.Title" xml:space="preserve"><value>Hair salon for men and women in Prishtina</value></data>
+  <data name="Meta.Home.Description" xml:space="preserve"><value>Haircuts, beard trims, colouring and styling in Prishtina. See prices and opening hours, and book your appointment.</value></data>
+  <data name="Meta.Services.Title" xml:space="preserve"><value>Services and prices</value></data>
+  <data name="Meta.Services.Description" xml:space="preserve"><value>All services for men and women, with duration and prices in euro.</value></data>
+  <data name="Meta.Gallery.Title" xml:space="preserve"><value>Gallery</value></data>
+  <data name="Meta.Gallery.Description" xml:space="preserve"><value>Photos of our work at the salon: cuts, beards, colouring and styling.</value></data>
+  <data name="Meta.Contact.Title" xml:space="preserve"><value>Contact, opening hours and location</value></data>
+  <data name="Meta.Contact.Description" xml:space="preserve"><value>Address, phone number, opening hours and a map to find us in Prishtina.</value></data>
+  <data name="Meta.Booking.Title" xml:space="preserve"><value>Book online</value></data>
+  <data name="Meta.Booking.Description" xml:space="preserve"><value>Online booking is coming soon. Until then, call us to make an appointment.</value></data>
+  <data name="Home.Hero.Kicker" xml:space="preserve"><value>Hair salon · Prishtina</value></data>
+  <data name="Home.Hero.Tagline" xml:space="preserve"><value>Cuts, beards, colour and styling – for men and women.</value></data>
+  <data name="Home.About.Title" xml:space="preserve"><value>Welcome</value></data>
+  <data name="Home.Departments.Title" xml:space="preserve"><value>For men and women</value></data>
+  <data name="Home.Gallery.Title" xml:space="preserve"><value>From the gallery</value></data>
+  <data name="Home.Visit.Title" xml:space="preserve"><value>Visit us</value></data>
+  <data name="Department.Summary" xml:space="preserve"><value>{0} services · from {1}</value></data>
+  <data name="Department.Team" xml:space="preserve"><value>Team: {0}</value></data>
+  <data name="Hours.Title" xml:space="preserve"><value>Opening hours</value></data>
+  <data name="Hours.Closed" xml:space="preserve"><value>Closed</value></data>
+  <data name="Hours.Today" xml:space="preserve"><value>Today</value></data>
+  <data name="Hours.TodayValue" xml:space="preserve"><value>Today: {0}</value></data>
+  <data name="Services.Intro" xml:space="preserve"><value>Prices are in euro. Durations are approximate.</value></data>
+  <data name="Services.BookDepartment" xml:space="preserve"><value>Book – {0}</value></data>
+  <data name="Duration.Minutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="Duration.Hours" xml:space="preserve"><value>{0} h</value></data>
+  <data name="Duration.HoursMinutes" xml:space="preserve"><value>{0} h {1} min</value></data>
+  <data name="Gallery.Intro" xml:space="preserve"><value>Some of our work at the salon.</value></data>
+  <data name="Gallery.Empty" xml:space="preserve"><value>Photos are coming soon.</value></data>
+  <data name="Contact.Intro" xml:space="preserve"><value>Call us, write to us or simply drop by the salon.</value></data>
+  <data name="Contact.Address" xml:space="preserve"><value>Address</value></data>
+  <data name="Contact.Phone" xml:space="preserve"><value>Phone</value></data>
+  <data name="Contact.Email" xml:space="preserve"><value>Email</value></data>
+  <data name="Contact.Social" xml:space="preserve"><value>Follow us</value></data>
+  <data name="Contact.MapTitle" xml:space="preserve"><value>Map showing the location of {0}</value></data>
+  <data name="Booking.Title" xml:space="preserve"><value>Online booking is coming soon</value></data>
+  <data name="Booking.Text" xml:space="preserve"><value>Soon you will be able to choose the service, stylist and time right here. Until then, give us a call and we will find you a time.</value></data>
+  <data name="Page.Error.Title" xml:space="preserve"><value>Something went wrong</value></data>
+  <data name="Page.Error.Text" xml:space="preserve"><value>Sorry, an error occurred. Please try again.</value></data>
+  <data name="Page.NotFound.Title" xml:space="preserve"><value>Page not found</value></data>
+  <data name="Page.NotFound.Text" xml:space="preserve"><value>The page you are looking for does not exist or has moved.</value></data>
+  <data name="Footer.Rights" xml:space="preserve"><value>All rights reserved.</value></data>
+</root>

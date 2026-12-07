@@ -8,6 +8,8 @@ public static class ResultExtensions
     public static IResult ToProblem(this Error error)
     {
         var extensions = new Dictionary<string, object?> { ["code"] = error.Code };
+        foreach (var (key, value) in error.Extensions ?? new Dictionary<string, object?>())
+            extensions[key] = value;
 
         return error.Type switch
         {

@@ -1,25 +1,17 @@
-﻿@model ErrorViewModel
+@model int?
 @{
-    ViewData["Title"] = "Error";
+    var notFound = Model == 404;
+    ViewData["Title"] = notFound ? T["Page.NotFound.Title"] : T["Page.Error.Title"];
+    ViewData["NoIndex"] = true;
 }
-
-<h1 class="text-danger">Error.</h1>
-<h2 class="text-danger">An error occurred while processing your request.</h2>
-
-@if (Model.ShowRequestId)
-{
-    <p>
-        <strong>Request ID:</strong> <code>@Model.RequestId</code>
-    </p>
-}
-
-<h3>Development Mode</h3>
-<p>
-    Swapping to <strong>Development</strong> environment will display more detailed information about the error that occurred.
-</p>
-<p>
-    <strong>The Development environment shouldn't be enabled for deployed applications.</strong>
-    It can result in displaying sensitive information from exceptions to end users.
-    For local debugging, enable the <strong>Development</strong> environment by setting the <strong>ASPNETCORE_ENVIRONMENT</strong> environment variable to <strong>Development</strong>
-    and restarting the app.
-</p>
+<section class="page-header pb-5">
+    <div class="container">
+        <span class="kicker">@(Model ?? 500)</span>
+        <h1>@ViewData["Title"]</h1>
+        <p class="mt-3">@(notFound ? T["Page.NotFound.Text"] : T["Page.Error.Text"])</p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+            <a class="btn btn-accent" href="@SitePages.Path(SitePage.Home)">@T["Nav.Home"]</a>
+            <a class="btn btn-ghost" href="@SitePages.Path(SitePage.Services)">@T["Nav.Services"]</a>
+        </div>
+    </div>
+</section>

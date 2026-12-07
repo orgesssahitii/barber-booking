@@ -1,0 +1,150 @@
+@using System.Text.Json
+@using Microsoft.Extensions.Options
+@model HomePageModel
+@inject IOptions<SiteOptions> SiteOptions
+@{
+    var shop = Model.Shop;
+    var todayHours = Model.HoursFor(Model.Today.DayOfWeek);
+    var description = LocalizedText.Pick(shop.DescriptionSq, shop.DescriptionEn);
+    var heroStyle = shop.HeroImageUrl is null ? null : $"--hero-image: url('{shop.HeroImageUrl}')";
+
+    // schema.org data so search engines can show hours, address and phone.
+    var structuredData = new Dictionary<string, object?>
+    {
+        ["@context"] = "https://schema.org",
+        ["@type"] = "HairSalon",
+        ["name"] = shop.Name,
+        ["description"] = description,
+        ["url"] = SiteOptions.Value.AbsoluteUrl(Context.Request, SitePages.Path(SitePage.Home)),
+        ["image"] = SiteOptions.Value.AbsoluteUrl(Context.Request, "/images/og-image.png"),
+        ["telephone"] = shop.Phone,
+        ["email"] = shop.Email,
+        ["priceRange"] = "€€",
+        ["address"] = shop.Address is null ? null : new Dictionary<string, object?>
+        {
+            ["@type"] = "PostalAddress", ["streetAddress"] = shop.Address, ["addressLocality"] = "Prishtinë", ["addressCountry"] = "XK"
+        },
+        ["geo"] = !Model.HasLocation ? null : new Dictionary<string, object?>
+        {
+            ["@type"] = "GeoCoordinates", ["latitude"] = shop.Latitude, ["longitude"] = shop.Longitude
+        },
+        ["openingHoursSpecification"] = shop.OpeningHours.Select(o => new Dictionary<string, object?>
+        {
+            ["@type"] = "OpeningHoursSpecification",
+            ["dayOfWeek"] = o.DayOfWeek.ToString(),
+            ["opens"] = SiteFormat.Time(o.OpenTime),
+            ["closes"] = SiteFormat.Time(o.CloseTime)
+        }),
+        ["sameAs"] = new[] { shop.InstagramUrl, shop.FacebookUrl }.Where(u => u is not null)
+    };
+    var json = JsonSerializer.Serialize(
+        structuredData.Where(p => p.Value is not null).ToDictionary(),
+        new JsonSerializerOptions { DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull });
+}
+@section Head {
+    @* JsonSerializer escapes <, > and & by default, so the JSON cannot close the script tag. *@
+    <script type="application/ld+json">@Html.Raw(json)</script>
+}
+
+<section class="hero" style="@heroStyle">
+    <div class="container">
+        <span class="kicker">@T["Home.Hero.Kicker"]</span>
+        <h1>@shop.Name</h1>
+        <p class="lead mt-3">@T["Home.Hero.Tagline"]</p>
+        <div class="d-flex flex-wrap gap-3 mt-4">
+            <a class="btn btn-accent btn-lg" href="@SitePages.Path(SitePage.Booking)">@T["Button.BookNow"]</a>
+            <a class="btn btn-ghost btn-lg" href="@SitePages.Path(SitePage.Services)">@T["Button.SeeServices"]</a>
+        </div>
+        <p class="hero-today">@T["Hours.TodayValue", todayHours ?? T["Hours.Closed"].Value]</p>
+    </div>
+</section>
+
+@if (!string.IsNullOrWhiteSpace(description))
+{
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">@T["Home.About.Title"]</h2>
+            <p class="prose">@description</p>
+        </div>
+    </section>
+}
+
+<section class="section section-alt">
+    <div class="container">
+        <h2 class="section-title">@T["Home.Departments.Title"]</h2>
+        <div class="row g-4">
+            @foreach (var department in shop.Departments)
+            {
+                var image = Model.Gallery.FirstOrDefault(g => g.DepartmentId == department.Id);
+                var name = LocalizedText.Pick(department.Name, department.NameEn);
+                <div class="col-12 col-md-6">
+                    <a class="card-dark department-card" href="@(SitePages.Path(SitePage.Services))#dept-@department.Id">
+                        @if (image is not null)
+                        {
+                            <img src="@image.Url" alt="" width="800" height="500" loading="lazy" decoding="async" />
+                        }
+                        <div class="card-body">
+                            <h3>@name</h3>
+                            @if (department.Services.Count > 0)
+                            {
+                                <p class="meta mb-2">@T["Department.Summary", department.Services.Count, SiteFormat.Price(department.Services.Min(s => s.Price))]</p>
+                            }
+                            @if (department.Staff.Count > 0)
+                            {
+                                <p class="team mb-0">@T["Department.Team", string.Join(", ", department.Staff.Select(s => s.DisplayName))]</p>
+                            }
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="row g-4 g-lg-5">
+            <div class="col-12 col-lg-6">
+                <h2 class="section-title">@T["Hours.Title"]</h2>
+                <partial name="_OpeningHours" model="Model" />
+            </div>
+            <div class="col-12 col-lg-6">
+                <h2 class="section-title">@T["Home.Visit.Title"]</h2>
+                <div class="card-dark">
+                    <div class="card-body">
+                        <ul class="contact-list mb-4">
+                            @if (shop.Address is not null)
+                            {
+                                <li><span class="contact-label">@T["Contact.Address"]</span><span class="contact-value">@shop.Address</span></li>
+                            }
+                            @if (Model.PhoneHref is not null)
+                            {
+                                <li><span class="contact-label">@T["Contact.Phone"]</span><a class="contact-value" href="@Model.PhoneHref">@shop.Phone</a></li>
+                            }
+                        </ul>
+                        <div class="d-flex flex-wrap gap-2">
+                            @if (Model.HasLocation)
+                            {
+                                <a class="btn btn-accent" href="@Model.DirectionsUrl" rel="noopener" target="_blank">@T["Button.Directions"]</a>
+                            }
+                            <a class="btn btn-ghost" href="@SitePages.Path(SitePage.Contact)">@T["Button.ContactUs"]</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@if (Model.Gallery.Count > 0)
+{
+    <section class="section section-alt">
+        <div class="container">
+            <h2 class="section-title">@T["Home.Gallery.Title"]</h2>
+            <partial name="_GalleryGrid" model="Model.Gallery" />
+            <div class="mt-4">
+                <a class="btn btn-ghost" href="@SitePages.Path(SitePage.Gallery)">@T["Button.SeeGallery"]</a>
+            </div>
+        </div>
+    </section>
+}

@@ -1,0 +1,48 @@
+@model SitePageModel
+<section class="page-header">
+    <div class="container">
+        <h1>@T["Meta.Services.Title"]</h1>
+        <p class="mt-3">@T["Services.Intro"]</p>
+        <nav class="department-nav mt-4" aria-label="@T["Nav.Services"]">
+            @foreach (var department in Model.Shop.Departments)
+            {
+                <a class="btn btn-ghost btn-sm" href="#dept-@department.Id">@LocalizedText.Pick(department.Name, department.NameEn)</a>
+            }
+        </nav>
+    </div>
+</section>
+
+<section class="pb-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-12 col-lg-9 col-xl-8">
+                @foreach (var department in Model.Shop.Departments)
+                {
+                    var name = LocalizedText.Pick(department.Name, department.NameEn);
+                    <div class="department-block" id="dept-@department.Id">
+                        <h2 class="section-title">@name</h2>
+                        <ul class="service-list">
+                            @foreach (var service in department.Services)
+                            {
+                                var serviceDescription = LocalizedText.Pick(service.Description, service.DescriptionEn);
+                                <li class="service">
+                                    <div class="service-head">
+                                        <span class="service-name">@LocalizedText.Pick(service.Name, service.NameEn)</span>
+                                        <span class="service-leader" aria-hidden="true"></span>
+                                        <span class="service-price">@SiteFormat.Price(service.Price)</span>
+                                    </div>
+                                    @if (!string.IsNullOrWhiteSpace(serviceDescription))
+                                    {
+                                        <p class="service-desc">@serviceDescription</p>
+                                    }
+                                    <span class="chip">@T.Duration(service.DurationMinutes)</span>
+                                </li>
+                            }
+                        </ul>
+                        <a class="btn btn-accent" href="@SitePages.Path(SitePage.Booking)">@T["Services.BookDepartment", name]</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>

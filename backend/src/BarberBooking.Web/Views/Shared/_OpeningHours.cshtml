@@ -1,0 +1,20 @@
+@model SitePageModel
+@* The week, Monday first, with today highlighted. *@
+<ul class="hours">
+    @foreach (var day in SiteFormat.Week)
+    {
+        var hours = Model.HoursFor(day);
+        var isToday = day == Model.Today.DayOfWeek;
+        <li class="@(isToday ? "today" : null)">
+            <span>@SiteFormat.DayName(day)@if (isToday) { <span class="today-badge">@T["Hours.Today"]</span> }</span>
+            @if (hours is null)
+            {
+                <span class="closed">@T["Hours.Closed"]</span>
+            }
+            else
+            {
+                <span>@hours</span>
+            }
+        </li>
+    }
+</ul>

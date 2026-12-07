@@ -1,12 +1,32 @@
+using System.Text.Encodings.Web;
 using System.Text.Json.Serialization;
+using System.Text.Unicode;
 using BarberBooking.Application;
 using BarberBooking.Infrastructure;
 using BarberBooking.Web.Api;
+using BarberBooking.Web.Localization;
+using BarberBooking.Web.Site;
+using Microsoft.AspNetCore.Localization;
+using Microsoft.Extensions.WebEncoders;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+// Website languages: Albanian (default) and English, chosen by the URL prefix only (/sq, /en).
+builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
+builder.Services.Configure<RequestLocalizationOptions>(options =>
+{
+    var cultures = SiteLanguage.All.Select(l => l.Culture).ToList();
+    options.DefaultRequestCulture = new RequestCulture(SiteLanguage.Default.CultureName);
+    options.SupportedCultures = cultures;
+    options.SupportedUICultures = cultures;
+    options.RequestCultureProviders = [new PathCultureProvider()];
+});
+// Write ë, ç etc. as real characters in HTML instead of &#xEB; (readable source, same for SEO).
+builder.Services.Configure<WebEncoderOptions>(options =>
+    options.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
 
 // API: errors as ProblemDetails (RFC 9457), enums as text ("Monday" instead of 1).
 builder.Services.AddProblemDetails();
@@ -16,6 +36,8 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 // ProblemDetails, instead of an exception page in Development.
 builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false);
 builder.Services.AddOpenApi();
+
+builder.Services.Configure<SiteOptions>(builder.Configuration.GetSection(SiteOptions.Section));
 
 var connectionString = builder.Configuration.GetConnectionString("BarberBooking")
     ?? throw new InvalidOperationException("Connection string 'BarberBooking' is not configured.");
@@ -27,7 +49,7 @@ var app = builder.Build();
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Home/Error");
+    app.UseExceptionHandler("/error");
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
@@ -41,6 +63,11 @@ app.UseWhen(context => context.Request.Path.StartsWithSegments("/api"), api =>
     api.UseStatusCodePages();
 });
 
+// Website: empty error responses (e.g. 404 for an unknown address) show the styled error page,
+// keeping the original status code.
+app.UseWhen(context => !context.Request.Path.StartsWithSegments("/api"), site =>
+    site.UseStatusCodePagesWithReExecute("/error/{0}"));
+
 if (app.Environment.IsDevelopment())
 {
     // OpenAPI document at /openapi/v1.json and Swagger UI at /swagger (Development only).
@@ -49,6 +76,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseRequestLocalization();
 app.UseRouting();
 
 app.UseAuthorization();
@@ -57,10 +85,16 @@ app.MapStaticAssets();
 
 app.MapPublicApi();
 
-app.MapControllerRoute(
-    name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}")
-    .WithStaticAssets();
+// Website pages use attribute routes (SiteController + SitePages).
+app.MapControllers();
+
+// "/" goes to the default language. Temporary (302): the choice of default may change later.
+app.MapGet("/", () => Results.Redirect(SitePages.Path(SitePage.Home, SiteLanguage.Default)))
+    .ExcludeFromDescription();
+
+// Albanian addresses from the original plan without the /sq prefix: permanent redirects.
+foreach (var (from, to) in SitePages.LegacyRedirects)
+    app.MapGet(from, () => Results.Redirect(to, permanent: true)).ExcludeFromDescription();
 
 
 app.Run();

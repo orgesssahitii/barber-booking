@@ -1,0 +1,23 @@
+@model SitePageModel
+@* Placeholder until the React booking widget is mounted here. *@
+<section class="page-header">
+    <div class="container">
+        <span class="kicker">@T["Meta.Booking.Title"]</span>
+        <h1>@T["Booking.Title"]</h1>
+    </div>
+</section>
+
+<section class="pb-5 pt-3">
+    <div class="container">
+        <div class="notice">
+            <p class="prose mb-4">@T["Booking.Text"]</p>
+            <div class="d-flex flex-wrap gap-2">
+                @if (Model.PhoneHref is not null)
+                {
+                    <a class="btn btn-accent" href="@Model.PhoneHref">@T["Button.Call"] · @Model.Shop.Phone</a>
+                }
+                <a class="btn btn-ghost" href="@SitePages.Path(SitePage.Services)">@T["Button.SeeServices"]</a>
+            </div>
+        </div>
+    </div>
+</section>
