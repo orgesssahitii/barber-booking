@@ -44,6 +44,10 @@ namespace BarberBooking.Infrastructure.Persistence.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("nvarchar(64)");
 
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<decimal>("PriceAtBooking")
                         .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
@@ -293,6 +297,9 @@ namespace BarberBooking.Infrastructure.Persistence.Migrations
                     b.Property<string>("Address")
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
+
+                    b.Property<int>("CancellationCutoffHours")
+                        .HasColumnType("int");
 
                     b.Property<string>("DescriptionEn")
                         .HasMaxLength(2000)

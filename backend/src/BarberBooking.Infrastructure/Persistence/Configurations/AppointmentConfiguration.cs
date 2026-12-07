@@ -9,6 +9,7 @@ public class AppointmentConfiguration : IEntityTypeConfiguration<Appointment>
     public void Configure(EntityTypeBuilder<Appointment> builder)
     {
         builder.Property(a => a.PriceAtBooking).HasPrecision(10, 2);
+        builder.Property(a => a.Notes).HasMaxLength(500);
         builder.Property(a => a.ManageToken).HasMaxLength(64).IsRequired();
         builder.HasIndex(a => a.ManageToken).IsUnique();
 

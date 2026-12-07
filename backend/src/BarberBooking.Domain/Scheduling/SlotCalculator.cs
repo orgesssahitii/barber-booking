@@ -10,7 +10,7 @@ namespace BarberBooking.Domain.Scheduling;
 /// 2. Convert each window's start and end to UTC with the shop's time zone, using the local date.
 ///    This is where DST is handled: 09:00 on a summer day is 07:00Z, on a winter day 08:00Z.
 ///    Wall-clock times that do not exist (spring-forward gap) move forward to the first real
-///    instant; times that occur twice (fall-back overlap) use the first occurrence.
+///    instant; times that occur twice (fall-back overlap) use the first occurrence (see ShopTime).
 /// 3. Busy intervals (UTC): every time off, and every existing appointment extended by its own
 ///    BufferAfterMinutes. Sort and merge them.
 /// 4. Free windows = open windows minus busy intervals.
@@ -41,8 +41,8 @@ public static class SlotCalculator
         var openWindows = Merge(
             Intersect(request.OpeningHours, request.WorkingHours)
                 .Select(w => new UtcRange(
-                    LocalToUtc(request.LocalDate, w.Start, timeZone),
-                    LocalToUtc(request.LocalDate, w.End, timeZone))));
+                    ShopTime.ToUtc(request.LocalDate, w.Start, timeZone),
+                    ShopTime.ToUtc(request.LocalDate, w.End, timeZone))));
         if (openWindows.Count == 0) return [];
 
         // 3: busy intervals in UTC
@@ -63,7 +63,7 @@ public static class SlotCalculator
             for (var start = free.StartUtc; start + needed <= free.EndUtc; start += step)
             {
                 if (start < earliestStart) continue;
-                slots.Add(new AvailableSlot(start, TimeZoneInfo.ConvertTime(new DateTimeOffset(start), timeZone)));
+                slots.Add(new AvailableSlot(start, ShopTime.ToLocal(start, timeZone)));
             }
         }
 
@@ -120,30 +120,6 @@ public static class SlotCalculator
             if (cursor < window.EndUtc) free.Add(new UtcRange(cursor, window.EndUtc));
         }
         return free;
-    }
-
-    /// <summary>Converts a wall-clock time on a local date to UTC, handling DST gaps and overlaps.</summary>
-    private static DateTime LocalToUtc(DateOnly date, TimeOnly time, TimeZoneInfo timeZone)
-    {
-        var local = date.ToDateTime(time, DateTimeKind.Unspecified);
-
-        if (timeZone.IsInvalidTime(local))
-        {
-            // Spring-forward gap (e.g. 02:30 on the last Sunday of March does not exist).
-            // Use the offset in force just before the gap, which lands on the equivalent instant after it.
-            var offsetBefore = timeZone.GetUtcOffset(local.AddHours(-12));
-            return DateTime.SpecifyKind(local - offsetBefore, DateTimeKind.Utc);
-        }
-
-        if (timeZone.IsAmbiguousTime(local))
-        {
-            // Fall-back overlap (e.g. 02:30 on the last Sunday of October happens twice): take the first one,
-            // which is the one with the larger offset (summer time).
-            var firstOffset = timeZone.GetAmbiguousTimeOffsets(local).Max();
-            return DateTime.SpecifyKind(local - firstOffset, DateTimeKind.Utc);
-        }
-
-        return TimeZoneInfo.ConvertTimeToUtc(local, timeZone);
     }
 
     /// <summary>EF Core returns DateTime with Kind=Unspecified; values in this system are always UTC.</summary>

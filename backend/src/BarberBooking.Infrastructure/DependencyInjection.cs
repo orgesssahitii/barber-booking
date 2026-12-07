@@ -24,6 +24,7 @@ public static class DependencyInjection
 
         // Use cases depend on the interface; it resolves to the same scoped DbContext instance.
         services.AddScoped<IApplicationDbContext>(sp => sp.GetRequiredService<BarberBookingDbContext>());
+        services.AddScoped<IScheduleLock, SqlServerScheduleLock>();
 
         return services;
     }

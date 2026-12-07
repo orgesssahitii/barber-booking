@@ -10,14 +10,19 @@ public enum ErrorType
 /// <summary>
 /// An expected failure of a use case. The Web layer turns it into the matching HTTP status
 /// (400 / 404 / 409) with ProblemDetails. FieldErrors is filled for validation failures.
+/// Extensions carries extra data for the client (e.g. fresh available slots with a 409).
 /// </summary>
 public sealed record Error(
     ErrorType Type,
     string Code,
     string Message,
-    IReadOnlyDictionary<string, string[]>? FieldErrors = null)
+    IReadOnlyDictionary<string, string[]>? FieldErrors = null,
+    IReadOnlyDictionary<string, object?>? Extensions = null)
 {
     public static Error NotFound(string code, string message) => new(ErrorType.NotFound, code, message);
+
+    public static Error Conflict(string code, string message, IReadOnlyDictionary<string, object?>? extensions = null) =>
+        new(ErrorType.Conflict, code, message, Extensions: extensions);
 
     public static Error Validation(string code, string message, IReadOnlyDictionary<string, string[]>? fieldErrors = null) =>
         new(ErrorType.Validation, code, message, fieldErrors);

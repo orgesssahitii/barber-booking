@@ -9,6 +9,9 @@ public class Shop
     public string TimeZone { get; set; } = "Europe/Belgrade";     // IANA id used to convert UTC <-> local
     public int SlotIntervalMinutes { get; set; } = 15;
 
+    /// <summary>Customers can cancel or reschedule online until this many hours before the start.</summary>
+    public int CancellationCutoffHours { get; set; } = 2;
+
     public string? Phone { get; set; }
     public string? Email { get; set; }
     public string? Address { get; set; }

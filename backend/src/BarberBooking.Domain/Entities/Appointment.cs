@@ -17,6 +17,9 @@ public class Appointment
     public BookingSource Source { get; set; }
     public decimal PriceAtBooking { get; set; }   // price frozen at booking time (EUR)
 
+    /// <summary>Message from the customer at booking time, e.g. "first time, short on the sides".</summary>
+    public string? Notes { get; set; }
+
     /// <summary>Random secret in the customer's cancel/reschedule link.</summary>
     public string ManageToken { get; set; } = string.Empty;
     public DateTime CreatedUtc { get; set; }

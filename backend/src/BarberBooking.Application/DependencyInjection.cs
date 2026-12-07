@@ -1,4 +1,8 @@
+using BarberBooking.Application.Booking.Common;
+using BarberBooking.Application.Booking.CreateAppointment;
 using BarberBooking.Application.Booking.GetAvailableSlots;
+using BarberBooking.Application.Booking.ManageAppointment;
+using BarberBooking.Application.Gallery.GetPublishedGallery;
 using BarberBooking.Application.Shops.GetPublicShop;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
@@ -16,8 +20,15 @@ public static class DependencyInjection
         // The clock. Handlers ask TimeProvider for "now", so tests can substitute a fixed time.
         services.TryAddSingleton(TimeProvider.System);
 
+        services.AddScoped<BookingSchedule>();
         services.AddScoped<GetAvailableSlotsHandler>();
+        services.AddScoped<CreateAppointmentHandler>();
+        services.AddScoped<ManagedAppointments>();
+        services.AddScoped<GetAppointmentByTokenHandler>();
+        services.AddScoped<CancelAppointmentHandler>();
+        services.AddScoped<RescheduleAppointmentHandler>();
         services.AddScoped<GetPublicShopHandler>();
+        services.AddScoped<GetPublishedGalleryHandler>();
 
         return services;
     }

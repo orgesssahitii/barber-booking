@@ -5,27 +5,70 @@ using Microsoft.EntityFrameworkCore;
 namespace BarberBooking.Infrastructure.Persistence.Seeding;
 
 /// <summary>
-/// Development seed for the first shop, Olluri Hair. Staff names, prices and hours are PLACEHOLDERS
-/// to be replaced with the shop's real data. Idempotent: does nothing if the shop already exists.
-/// Hooked into EF Core's UseSeeding/UseAsyncSeeding, so it runs on "dotnet ef database update" and Migrate().
+/// Development seed for the first shop, Olluri Hair. Staff names, prices, hours and pictures are
+/// PLACEHOLDERS to be replaced with the shop's real data. Hooked into EF Core's UseSeeding/UseAsyncSeeding,
+/// so it runs on "dotnet ef database update" and Migrate().
+/// Idempotent, in two steps: (1) create the shop if it does not exist; (2) add website content that is
+/// still missing (hero image, gallery) - this also fills databases seeded before that content existed.
+/// It never overwrites existing values.
 /// </summary>
 public static class OlluriHairSeed
 {
     public const string Slug = "olluri-hair";
 
-    public static void Seed(DbContext context)
-    {
-        if (context.Set<Shop>().Any(s => s.Slug == Slug)) return;
+    /// <summary>Placeholder pictures in wwwroot/images. Replace the files or the Url values in the database.</summary>
+    public const string HeroImageUrl = "/images/hero.svg";
 
-        context.Set<Shop>().Add(BuildShop());
-        context.SaveChanges();
-    }
+    private static readonly (int Number, string Department, string CaptionSq, string CaptionEn)[] GalleryPlaceholders =
+    [
+        (1, "Meshkuj", "Qethje klasike", "Classic cut"),
+        (2, "Meshkuj", "Rregullim i mjekrës me brisk", "Straight-razor beard trim"),
+        (3, "Meshkuj", "Detaje të pastra", "Clean details"),
+        (4, "Femra", "Fën dhe stilim", "Blow-dry and styling"),
+        (5, "Femra", "Ngjyrosje", "Colouring"),
+        (6, "Femra", "Model për raste të veçanta", "Occasion styling")
+    ];
+
+    public static void Seed(DbContext context) => SeedAsync(context, CancellationToken.None).GetAwaiter().GetResult();
 
     public static async Task SeedAsync(DbContext context, CancellationToken cancellationToken)
     {
-        if (await context.Set<Shop>().AnyAsync(s => s.Slug == Slug, cancellationToken)) return;
+        var shop = await context.Set<Shop>().SingleOrDefaultAsync(s => s.Slug == Slug, cancellationToken);
+        if (shop is null)
+        {
+            shop = BuildShop();
+            context.Set<Shop>().Add(shop);
+            await context.SaveChangesAsync(cancellationToken);
+        }
 
-        context.Set<Shop>().Add(BuildShop());
+        await AddMissingWebsiteContentAsync(context, shop, cancellationToken);
+    }
+
+    private static async Task AddMissingWebsiteContentAsync(DbContext context, Shop shop, CancellationToken cancellationToken)
+    {
+        shop.HeroImageUrl ??= HeroImageUrl;
+
+        if (!await context.Set<GalleryImage>().AnyAsync(g => g.ShopId == shop.Id, cancellationToken))
+        {
+            var departments = await context.Set<Department>()
+                .Where(d => d.ShopId == shop.Id)
+                .ToDictionaryAsync(d => d.Name, d => d.Id, cancellationToken);
+
+            foreach (var (number, department, captionSq, captionEn) in GalleryPlaceholders)
+            {
+                context.Set<GalleryImage>().Add(new GalleryImage
+                {
+                    ShopId = shop.Id,
+                    DepartmentId = departments.TryGetValue(department, out var id) ? id : null,
+                    Url = $"/images/gallery/placeholder-{number}.svg",
+                    Caption = captionSq,
+                    CaptionEn = captionEn,
+                    SortOrder = number,
+                    IsPublished = true
+                });
+            }
+        }
+
         await context.SaveChangesAsync(cancellationToken);
     }
 

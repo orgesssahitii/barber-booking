@@ -20,6 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\BarberBooking.Application\BarberBooking.Application.csproj" />
     <ProjectReference Include="..\..\src\BarberBooking.Domain\BarberBooking.Domain.csproj" />
   </ItemGroup>
 
