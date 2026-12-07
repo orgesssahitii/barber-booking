@@ -485,3 +485,6 @@ $RECYCLE.BIN/
 CLAUDE.md
 CLAUDE.local.md
 .claude/
+
+# Application log files (Serilog rolling files)
+logs/

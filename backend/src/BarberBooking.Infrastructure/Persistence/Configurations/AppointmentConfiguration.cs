@@ -10,6 +10,9 @@ public class AppointmentConfiguration : IEntityTypeConfiguration<Appointment>
     {
         builder.Property(a => a.PriceAtBooking).HasPrecision(10, 2);
         builder.Property(a => a.Notes).HasMaxLength(500);
+        // Identity user ids are nvarchar(450).
+        builder.Property(a => a.CreatedBy).HasMaxLength(450);
+        builder.Property(a => a.UpdatedBy).HasMaxLength(450);
         builder.Property(a => a.ManageToken).HasMaxLength(64).IsRequired();
         builder.HasIndex(a => a.ManageToken).IsUnique();
 

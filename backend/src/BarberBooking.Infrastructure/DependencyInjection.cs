@@ -1,5 +1,6 @@
 using BarberBooking.Application.Common;
 using BarberBooking.Infrastructure.Persistence;
+using BarberBooking.Infrastructure.Persistence.Auditing;
 using BarberBooking.Infrastructure.Persistence.Seeding;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -8,19 +9,35 @@ namespace BarberBooking.Infrastructure;
 
 public static class DependencyInjection
 {
-    /// <summary>Registers everything Infrastructure provides (database now; email, file storage later).</summary>
-    public static IServiceCollection AddInfrastructure(this IServiceCollection services, string connectionString)
+    /// <summary>
+    /// Registers everything Infrastructure provides (database now; email, file storage later).
+    /// <paramref name="seedPlaceholderData"/>: run the Olluri Hair placeholder seed on migrate. Only for
+    /// Development and Staging; never in Production, where real data is entered by the shop.
+    /// Needs an <see cref="ICurrentUser"/> registration (for the audit trail).
+    /// </summary>
+    public static IServiceCollection AddInfrastructure(
+        this IServiceCollection services, string connectionString, bool seedPlaceholderData)
     {
-        services.AddDbContext<BarberBookingDbContext>(options =>
+        services.AddScoped<AuditSaveChangesInterceptor>();
+
+        services.AddDbContext<BarberBookingDbContext>((serviceProvider, options) =>
+        {
             options
                 .UseSqlServer(connectionString, sql => sql
                     .MigrationsAssembly(typeof(BarberBookingDbContext).Assembly.FullName)
                     // Queries that load several collections (e.g. departments -> services + staff) run as one
                     // SQL query per collection instead of one big JOIN whose rows multiply.
                     .UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery))
+                .AddInterceptors(serviceProvider.GetRequiredService<AuditSaveChangesInterceptor>());
+
+            if (seedPlaceholderData)
+            {
                 // EF Core runs these after "dotnet ef database update" / Migrate() / EnsureCreated().
-                .UseSeeding((context, _) => OlluriHairSeed.Seed(context))
-                .UseAsyncSeeding((context, _, ct) => OlluriHairSeed.SeedAsync(context, ct)));
+                options
+                    .UseSeeding((context, _) => OlluriHairSeed.Seed(context))
+                    .UseAsyncSeeding((context, _, ct) => OlluriHairSeed.SeedAsync(context, ct));
+            }
+        });
 
         // Use cases depend on the interface; it resolves to the same scoped DbContext instance.
         services.AddScoped<IApplicationDbContext>(sp => sp.GetRequiredService<BarberBookingDbContext>());

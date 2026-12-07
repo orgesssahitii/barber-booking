@@ -17,6 +17,9 @@ public class BarberBookingDbContext(DbContextOptions<BarberBookingDbContext> opt
     public DbSet<Appointment> Appointments => Set<Appointment>();
     public DbSet<GalleryImage> GalleryImages => Set<GalleryImage>();
 
+    /// <summary>Written by AuditSaveChangesInterceptor only; not part of IApplicationDbContext.</summary>
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         // Picks up every IEntityTypeConfiguration<T> in this assembly (Persistence/Configurations).

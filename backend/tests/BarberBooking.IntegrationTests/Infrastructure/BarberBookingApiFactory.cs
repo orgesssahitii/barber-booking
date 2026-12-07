@@ -13,6 +13,8 @@ public sealed class BarberBookingApiFactory(string connectionString, TestClock c
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:BarberBooking", connectionString);
+        // Most tests send many requests from one (empty) address; AbuseProtectionTests lowers it again.
+        builder.UseSetting("RateLimiting:PublicWrites:PermitLimit", "100000");
 
         builder.ConfigureTestServices(services =>
         {

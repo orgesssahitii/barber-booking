@@ -2,14 +2,24 @@ using System.Text.Encodings.Web;
 using System.Text.Json.Serialization;
 using System.Text.Unicode;
 using BarberBooking.Application;
+using BarberBooking.Application.Common;
 using BarberBooking.Infrastructure;
 using BarberBooking.Web.Api;
 using BarberBooking.Web.Localization;
+using BarberBooking.Web.Security;
 using BarberBooking.Web.Site;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.Extensions.WebEncoders;
+using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Logging: Serilog, configured in the "Serilog" section of appsettings (console everywhere, a daily file in
+// Development). Every event carries the environment; request events also carry the request id.
+builder.Services.AddSerilog((services, logger) => logger
+    .ReadFrom.Configuration(builder.Configuration)
+    .ReadFrom.Services(services)
+    .Enrich.WithProperty("Environment", builder.Environment.EnvironmentName));
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
@@ -41,10 +51,23 @@ builder.Services.Configure<SiteOptions>(builder.Configuration.GetSection(SiteOpt
 
 var connectionString = builder.Configuration.GetConnectionString("BarberBooking")
     ?? throw new InvalidOperationException("Connection string 'BarberBooking' is not configured.");
+builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 builder.Services.AddApplication();
-builder.Services.AddInfrastructure(connectionString);
+// Placeholder seed data only where it belongs; Production gets the real shop data.
+builder.Services.AddInfrastructure(connectionString,
+    seedPlaceholderData: builder.Environment.IsDevelopment() || builder.Environment.IsStaging());
+
+// Abuse protection for public booking, cancel and reschedule.
+builder.Services.AddPublicRateLimits(builder.Configuration);
 
 var app = builder.Build();
+
+// One summary line per request (method, path, status, time) instead of the framework's many lines.
+app.UseSerilogRequestLogging(options => options.EnrichDiagnosticContext = (diagnostics, http) =>
+{
+    diagnostics.Set("RequestId", http.TraceIdentifier);
+    diagnostics.Set("ClientIp", http.Connection.RemoteIpAddress?.ToString());
+});
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -78,6 +101,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRequestLocalization();
 app.UseRouting();
+app.UseRateLimiter();
 
 app.UseAuthorization();
 

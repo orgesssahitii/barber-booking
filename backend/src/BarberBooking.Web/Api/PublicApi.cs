@@ -34,7 +34,9 @@ public static class PublicApi
             .Produces<AppointmentConfirmation>(StatusCodes.Status201Created)
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound)
-            .ProducesProblem(StatusCodes.Status409Conflict);
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests)
+            .RequireRateLimiting(PublicRateLimits.PublicWrites);
 
         // The customer's manage link. The token is the secret; no shop slug needed.
         var manage = app.MapGroup("/api/public/appointments/{token}").WithTags("Manage booking");
@@ -50,7 +52,9 @@ public static class PublicApi
             .WithSummary("Cancel, allowed until the shop's cutoff (default 2 hours) before the start.")
             .Produces<AppointmentDetails>()
             .ProducesProblem(StatusCodes.Status404NotFound)
-            .ProducesProblem(StatusCodes.Status409Conflict);
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests)
+            .RequireRateLimiting(PublicRateLimits.PublicWrites);
 
         manage.MapPost("/reschedule", RescheduleAppointment)
             .WithName("RescheduleAppointment")
@@ -58,7 +62,9 @@ public static class PublicApi
             .Produces<AppointmentDetails>()
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound)
-            .ProducesProblem(StatusCodes.Status409Conflict);
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests)
+            .RequireRateLimiting(PublicRateLimits.PublicWrites);
 
         return app;
     }
@@ -99,8 +105,18 @@ public static class PublicApi
         string slug,
         CreateAppointmentRequest request,
         CreateAppointmentHandler handler,
+        ILoggerFactory loggerFactory,
         CancellationToken cancellationToken)
     {
+        // Honeypot: a hidden form field people never see or fill. A bot that fills every field gets a
+        // normal-looking "accepted" answer, but nothing is booked.
+        if (!string.IsNullOrWhiteSpace(request.Website))
+        {
+            loggerFactory.CreateLogger(typeof(PublicApi))
+                .LogWarning("Booking honeypot filled for shop {ShopSlug}; request ignored", slug);
+            return TypedResults.Accepted((string?)null);
+        }
+
         if (!TryParseStartLocal(request.StartLocal, out var startLocal, out var startOffset))
         {
             return TypedResults.ValidationProblem(new Dictionary<string, string[]>

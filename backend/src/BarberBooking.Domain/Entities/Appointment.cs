@@ -24,6 +24,11 @@ public class Appointment
     public string ManageToken { get; set; } = string.Empty;
     public DateTime CreatedUtc { get; set; }
 
+    /// <summary>User who created / last changed the booking; null = the customer online (or a system job).</summary>
+    public string? CreatedBy { get; set; }
+    public string? UpdatedBy { get; set; }
+    public DateTime? UpdatedUtc { get; set; }
+
     /// <summary>Concurrency token; mapped to SQL Server rowversion in Infrastructure.</summary>
     public byte[] RowVersion { get; set; } = [];
 
