@@ -1,0 +1,44 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore BarberBooking.slnx
+
+      - name: Build (Release)
+        run: dotnet build BarberBooking.slnx --configuration Release --no-restore
+
+      # Unit tests only: no SQL Server in CI. Only projects named *.UnitTests run here, so a future
+      # *.IntegrationTests project is excluded by name, without relying on test filters.
+      # dotnet test uses Microsoft.Testing.Platform (opted in via backend/global.json).
+      - name: Unit tests
+        run: |
+          shopt -s nullglob
+          projects=(tests/*.UnitTests/*.csproj)
+          if [ ${#projects[@]} -eq 0 ]; then
+            echo "No unit test projects yet."
+            exit 0
+          fi
+          for project in "${projects[@]}"; do
+            dotnet test --project "$project" --configuration Release --no-build
+          done
