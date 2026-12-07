@@ -5,8 +5,10 @@ public class Service
 {
     public int Id { get; set; }
     public int DepartmentId { get; set; }
-    public string Name { get; set; } = string.Empty;
-    public string? Description { get; set; }
+    public string Name { get; set; } = string.Empty;          // Albanian (default language)
+    public string? NameEn { get; set; }
+    public string? Description { get; set; }                  // Albanian
+    public string? DescriptionEn { get; set; }
     public int DurationMinutes { get; set; }
     public int BufferAfterMinutes { get; set; }
     public decimal Price { get; set; }            // EUR

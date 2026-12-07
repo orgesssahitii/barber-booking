@@ -7,7 +7,8 @@ public class GalleryImage
     public int ShopId { get; set; }
     public int? DepartmentId { get; set; }
     public string Url { get; set; } = string.Empty;
-    public string? Caption { get; set; }
+    public string? Caption { get; set; }                      // Albanian
+    public string? CaptionEn { get; set; }
     public int SortOrder { get; set; }
     public bool IsPublished { get; set; } = true;
 

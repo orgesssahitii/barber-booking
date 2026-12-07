@@ -5,7 +5,8 @@ public class Department
 {
     public int Id { get; set; }
     public int ShopId { get; set; }
-    public string Name { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;          // Albanian, e.g. "Meshkuj"
+    public string? NameEn { get; set; }                       // e.g. "Men"
     public int SortOrder { get; set; }
     public bool IsActive { get; set; } = true;
 
