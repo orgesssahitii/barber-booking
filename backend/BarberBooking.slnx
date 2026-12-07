@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/BarberBooking.Application/BarberBooking.Application.csproj" />
+    <Project Path="src/BarberBooking.Domain/BarberBooking.Domain.csproj" />
+    <Project Path="src/BarberBooking.Infrastructure/BarberBooking.Infrastructure.csproj" />
+    <Project Path="src/BarberBooking.Web/BarberBooking.Web.csproj" />
+  </Folder>
+</Solution>
