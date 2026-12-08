@@ -1,0 +1,39 @@
+@model ManageBookingPageModel
+@{
+    // Personal page: not a SitePage, so the layout adds noindex and no canonical/hreflang links.
+    ViewData["Title"] = T["Manage.Title"];
+    // The language switch keeps the customer on their booking.
+    ViewData["SwitchUrl"] = SitePages.ManageBookingTemplate(SiteLanguage.Current.Other).Replace("{token}", Model.Token);
+}
+@* Same React island as the booking page, in "manage" mode: it loads the booking for data-token. *@
+<section class="page-header">
+    <div class="container">
+        <span class="kicker">@T["Meta.Booking.Title"]</span>
+        <h1>@T["Manage.Title"]</h1>
+    </div>
+</section>
+
+<section class="pb-5 pt-3">
+    <div class="container booking-container">
+        <div id="booking-root"
+             data-shop-slug="@Model.Shop.Slug"
+             data-language="@SiteLanguage.Current.Code"
+             data-api-base="@Url.Content("~/api/public")"
+             data-manage-url="@Url.Content("~" + SitePages.ManageBookingTemplate(SiteLanguage.Current))"
+             data-booking-url="@Url.Content("~" + SitePages.Path(SitePage.Booking))"
+             data-mode="manage"
+             data-token="@Model.Token">
+            <div class="notice">
+                <p class="prose mb-4">@T["Manage.Text"]</p>
+                @if (Model.PhoneHref is not null)
+                {
+                    <a class="btn btn-accent" href="@Model.PhoneHref">@T["Button.Call"] · @Model.Shop.Phone</a>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <vite-entry name="booking" />
+}

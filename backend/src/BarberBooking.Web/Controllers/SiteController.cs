@@ -57,6 +57,30 @@ public sealed class SiteController(
         View(await LoadSiteAsync(cancellationToken));
 
     /// <summary>
+    /// The link from the booking confirmation. The page only hosts the widget in "manage" mode; the widget
+    /// loads the booking through the API, which decides whether the token exists. A token that cannot be
+    /// one (wrong length or characters) is a plain 404 here.
+    /// </summary>
+    [HttpGetOrHead(SitePages.ManageBookingSq)]
+    [HttpGetOrHead(SitePages.ManageBookingEn)]
+    public async Task<IActionResult> ManageBooking(string token, CancellationToken cancellationToken)
+    {
+        if (!LooksLikeManageToken(token))
+            return NotFound();
+
+        // The address is a secret (whoever has it can cancel): no caching, and never sent on as a Referer.
+        Response.Headers.CacheControl = "no-store";
+        Response.Headers["Referrer-Policy"] = "no-referrer";
+
+        var site = await LoadSiteAsync(cancellationToken);
+        return View(new ManageBookingPageModel(site.Shop, site.Today, token));
+    }
+
+    /// <summary>Manage tokens are URL-safe Base64 (A–Z, a–z, 0–9, '-', '_'), 43 characters today; allow up to 64.</summary>
+    private static bool LooksLikeManageToken(string token) =>
+        token.Length is > 0 and <= 64 && token.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_');
+
+    /// <summary>
     /// Error page: target of UseExceptionHandler (no code) and of status-code pages (/error/404).
     /// Any HTTP method can be re-executed here, so no [HttpGet].
     /// </summary>

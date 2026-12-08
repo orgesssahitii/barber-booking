@@ -1,8 +1,8 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { ApiError, NetworkError } from '../../api/client'
+import { ApiError } from '../../api/client'
 import { createAppointment } from '../../api/publicApi'
-import type { AppointmentConfirmation, Service, SlotsResult, StaffMember } from '../../api/types'
+import type { AppointmentConfirmation, Service, StaffMember } from '../../api/types'
 import { useApp } from '../../shared/appContext'
 import type { IsoDate } from '../../shared/dates'
 import { formatDuration, formatLongDate, formatPrice } from '../../shared/format'
@@ -10,7 +10,8 @@ import { useTexts, type TextKey } from '../../shared/i18n'
 import { anyStaff } from '../bookingState'
 import { detailsErrorsFromApi, hasErrors, type CustomerDetails, type DetailsErrors } from '../customerDetails'
 import { slotsQuery } from '../queries'
-import { SlotGroups } from '../SlotGroups'
+import { availableSlotsOf, describeError } from '../bookingErrors'
+import { FailureMessage } from '../BookingFailure'
 
 interface SummaryStepProps {
   service: Service
@@ -28,14 +29,6 @@ interface SummaryStepProps {
   /** Back to the date and time step. */
   onChooseOtherTime: () => void
 }
-
-/** What went wrong, decided from the error (see the cases in describeError). */
-type Failure =
-  | { kind: 'slotTaken'; slots: SlotsResult | null }
-  | { kind: 'time' } // 400 on startLocal: in the past, too far ahead...
-  | { kind: 'rateLimited' }
-  | { kind: 'network' }
-  | { kind: 'generic' }
 
 export function SummaryStep(props: SummaryStepProps) {
   const { service, staff, date, time, details } = props
@@ -165,100 +158,4 @@ export function SummaryStep(props: SummaryStepProps) {
       )}
     </div>
   )
-}
-
-function availableSlotsOf(error: ApiError): SlotsResult | null {
-  const slots = error.problem['availableSlots']
-  return slots && typeof slots === 'object' && 'slots' in slots ? (slots as SlotsResult) : null
-}
-
-function describeError(error: Error): Failure {
-  if (error instanceof NetworkError) return { kind: 'network' }
-  if (!(error instanceof ApiError)) return { kind: 'generic' }
-  if (error.status === 409 && error.code === 'booking.slot_taken') return { kind: 'slotTaken', slots: availableSlotsOf(error) }
-  if (error.status === 429) return { kind: 'rateLimited' }
-  if (error.status === 400 && 'startLocal' in error.fieldErrors) return { kind: 'time' }
-  return { kind: 'generic' }
-}
-
-interface FailureMessageProps {
-  failure: Failure
-  date: IsoDate
-  onPickTime: (time: string) => void
-  onRetry: () => void
-  onChooseOtherTime: () => void
-}
-
-function FailureMessage({ failure, date, onPickTime, onRetry, onChooseOtherTime }: FailureMessageProps) {
-  const { t, language } = useTexts()
-
-  switch (failure.kind) {
-    case 'slotTaken': {
-      const slots = failure.slots?.slots ?? []
-      return (
-        <Alert>
-          <p>{slots.length > 0 ? t('error.slotTaken') : t('error.slotTaken.none')}</p>
-          {slots.length > 0 && (
-            <SlotGroups
-              slots={slots}
-              label={t('slots.label', { date: formatLongDate(language, date) })}
-              onSelect={onPickTime}
-            />
-          )}
-          <button type="button" className="bb-button bb-button--ghost" onClick={onChooseOtherTime}>
-            {t('button.otherTime')}
-          </button>
-        </Alert>
-      )
-    }
-    case 'time':
-      return (
-        <Alert>
-          <p>{t('error.time')}</p>
-          <button type="button" className="bb-button bb-button--ghost" onClick={onChooseOtherTime}>
-            {t('button.otherTime')}
-          </button>
-        </Alert>
-      )
-    case 'rateLimited':
-      return (
-        <Alert>
-          <p>{t('error.rateLimited')}</p>
-        </Alert>
-      )
-    case 'network':
-      return (
-        <Alert>
-          <p>{t('error.network')}</p>
-          <button type="button" className="bb-button bb-button--ghost" onClick={onRetry}>
-            {t('button.retry')}
-          </button>
-        </Alert>
-      )
-    case 'generic':
-      return (
-        <Alert>
-          <p>{t('error.generic')}</p>
-        </Alert>
-      )
-  }
-}
-
-/**
- * role="alert": screen readers read it out as soon as it appears. It also takes keyboard focus, because
- * it replaces the Confirm button that had it (otherwise focus would fall back to the top of the page).
- */
-function Alert({ children }: { children: ReactNode }) {
-  return (
-    <div className="bb-alert" role="alert" tabIndex={-1} ref={focusOnMount}>
-      {children}
-    </div>
-  )
-}
-/**
- * Defined outside the component so it is the same function on every render: React then calls it only
- * when the element appears (an inline arrow would be "new" each render and refocus every time).
- */
-function focusOnMount(element: HTMLElement | null) {
-  element?.focus()
 }

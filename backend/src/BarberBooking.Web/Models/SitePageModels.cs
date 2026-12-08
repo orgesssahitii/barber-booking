@@ -33,5 +33,9 @@ public record SitePageModel(PublicShopDto Shop, DateOnly Today)
 public sealed record HomePageModel(PublicShopDto Shop, DateOnly Today, IReadOnlyList<GalleryImageDto> Gallery)
     : SitePageModel(Shop, Today);
 
+/// <summary>The customer's manage-booking page: the React widget loads the booking for this token.</summary>
+public sealed record ManageBookingPageModel(PublicShopDto Shop, DateOnly Today, string Token)
+    : SitePageModel(Shop, Today);
+
 public sealed record GalleryPageModel(PublicShopDto Shop, DateOnly Today, IReadOnlyList<GalleryImageDto> Gallery)
     : SitePageModel(Shop, Today);

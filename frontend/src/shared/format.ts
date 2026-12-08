@@ -1,4 +1,4 @@
-import { toUtcDate, type IsoDate } from './dates'
+import { toUtcDate, wallClockTime, type IsoDate } from './dates'
 import type { Language } from './mountConfig'
 
 // Display formats per language. English uses the browser's built-in Intl API. Albanian is written out
@@ -72,4 +72,9 @@ export function formatLongDate(language: Language, date: IsoDate): string {
 /** "+383 44 123 456" -> "tel:+38344123456" */
 export function phoneHref(phone: string): string {
   return `tel:${phone.replace(/[^\d+]/g, '')}`
+}
+
+/** A server time with offset ("2027-06-08T10:00:00+02:00") as "E martë, 8 qershor · 10:00" (shop wall clock). */
+export function formatWhen(language: Language, local: string): string {
+  return `${formatLongDate(language, local.slice(0, 10))} · ${wallClockTime(local)}`
 }

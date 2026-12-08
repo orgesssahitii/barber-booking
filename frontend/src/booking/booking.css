@@ -614,3 +614,123 @@ textarea.bb-field__input {
   font-size: 1.05rem;
   margin: -0.5rem 0 1.25rem;
 }
+
+/* ---- Manage page --------------------------------------------------------------------------- */
+
+/* Cancelling: red instead of brass, so it never looks like the main action. */
+.bb-button--danger {
+  background: #f08b7f;
+  border-color: #f08b7f;
+  color: #1f0b08;
+}
+
+.bb-button--danger:hover {
+  background: #f4a297;
+  border-color: #f4a297;
+}
+
+.bb-button--ghost.bb-button--danger {
+  background: transparent;
+  color: #f4a297;
+  border-color: rgba(240, 139, 127, 0.6);
+}
+
+.bb-button--ghost.bb-button--danger:hover {
+  background: rgba(240, 139, 127, 0.08);
+  border-color: #f4a297;
+}
+
+a.bb-button {
+  display: inline-block;
+  text-decoration: none;
+}
+
+/* "Your booking is cancelled" / "Time changed": a box above the booking. */
+.bb-notice {
+  border: 1px solid var(--bb-accent);
+  border-left-width: 4px;
+  background: rgba(201, 164, 106, 0.1);
+  border-radius: var(--bb-radius);
+  padding: 1rem 1.25rem;
+  margin: 0 0 1.25rem;
+  font-weight: 600;
+}
+
+.bb-notice--error {
+  border-color: #f08b7f;
+  background: rgba(240, 139, 127, 0.08);
+}
+
+.bb-badge {
+  display: inline-block;
+  border: 1px solid var(--bb-line);
+  border-radius: 999px;
+  padding: 0.3rem 0.9rem;
+  margin: 0 0 1rem;
+  color: var(--bb-muted);
+  font-weight: 600;
+}
+
+.bb-badge--cancelled {
+  color: #f4a297;
+  border-color: rgba(240, 139, 127, 0.6);
+}
+
+/* A cancelled booking: struck through, but still readable. */
+.bb-review--cancelled dd {
+  text-decoration: line-through;
+  text-decoration-color: rgba(243, 238, 230, 0.45);
+  color: var(--bb-muted);
+}
+
+/* Current stylist / anyone: two buttons side by side, the pressed one filled. */
+.bb-toggle {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1.25rem;
+}
+
+.bb-toggle__option {
+  appearance: none;
+  font: inherit;
+  color: var(--bb-text);
+  background: var(--bb-bg);
+  border: 1px solid rgba(243, 238, 230, 0.25);
+  border-radius: 999px;
+  padding: 0.5rem 1.1rem;
+  cursor: pointer;
+}
+
+.bb-toggle__option[aria-pressed='true'] {
+  background: var(--bb-accent);
+  border-color: var(--bb-accent);
+  color: var(--bb-accent-ink);
+  font-weight: 600;
+}
+
+/* Native modal dialog. ::backdrop is the dimmed page behind it. */
+.bb-dialog {
+  width: min(28rem, calc(100vw - 2rem));
+  border: 1px solid var(--bb-line);
+  border-radius: var(--bb-radius);
+  background: var(--bb-bg-raised);
+  color: var(--bb-text);
+  font-family: var(--bb-sans);
+  padding: 1.5rem;
+}
+
+.bb-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.65);
+}
+
+.bb-dialog__title {
+  font-family: var(--bb-serif);
+  font-size: 1.35rem;
+  margin: 0 0 0.75rem;
+}
+
+.bb-dialog .bb-actions {
+  justify-content: flex-end;
+  margin-bottom: 0;
+}

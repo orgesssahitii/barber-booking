@@ -55,6 +55,8 @@
   <data name="Contact.MapTitle" xml:space="preserve"><value>Harta e vendndodhjes së {0}</value></data>
   <data name="Booking.Title" xml:space="preserve"><value>Rezervoni një termin</value></data>
   <data name="Booking.Text" xml:space="preserve"><value>Formulari i rezervimit po ngarkohet. Nëse nuk shfaqet, na telefononi dhe ne ju gjejmë një termin.</value></data>
+  <data name="Manage.Title" xml:space="preserve"><value>Rezervimi juaj</value></data>
+  <data name="Manage.Text" xml:space="preserve"><value>Rezervimi juaj po ngarkohet. Nëse nuk shfaqet, na telefononi për ta ndryshuar ose anuluar.</value></data>
   <data name="Page.Error.Title" xml:space="preserve"><value>Diçka shkoi keq</value></data>
   <data name="Page.Error.Text" xml:space="preserve"><value>Na vjen keq, ndodhi një gabim. Ju lutemi provoni përsëri.</value></data>
   <data name="Page.NotFound.Title" xml:space="preserve"><value>Faqja nuk u gjet</value></data>

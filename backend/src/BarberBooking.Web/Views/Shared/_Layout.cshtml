@@ -25,8 +25,10 @@
 
     var noIndex = current is null || ViewData["NoIndex"] is true;
     var canonical = current is { } c ? options.AbsoluteUrl(Context.Request, SitePages.Path(c.Page, language)) : null;
-    // Same page in the other language; pages without a translation (e.g. errors) go to its home page.
-    var switchUrl = SitePages.Path(current?.Page ?? SitePage.Home, other) + Context.Request.QueryString;
+    // Same page in the other language; a page can name its own (ViewData["SwitchUrl"]); others without a
+    // translation (e.g. errors) go to its home page.
+    var switchUrl = (ViewData["SwitchUrl"] as string ?? SitePages.Path(current?.Page ?? SitePage.Home, other))
+        + Context.Request.QueryString;
     var ogLocale = language == SiteLanguage.English ? "en_GB" : "sq_XK";
     var ogLocaleOther = language == SiteLanguage.English ? "sq_XK" : "en_GB";
 

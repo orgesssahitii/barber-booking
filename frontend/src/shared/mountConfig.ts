@@ -3,6 +3,8 @@
 //
 //   <div id="booking-root" data-shop-slug="olluri-hair" data-language="sq" data-api-base="/api/public"
 //        data-manage-url="/sq/rezervimi/{token}" data-mode="book"></div>
+//
+//   Manage page: data-mode="manage" data-token="..." data-booking-url="/sq/rezervo"
 
 export type Language = 'sq' | 'en'
 
@@ -18,11 +20,13 @@ export interface MountConfig {
   manageToken: string | null
   /** Address of the manage-booking page with a "{token}" placeholder, or null if the page gave none. */
   manageUrlTemplate: string | null
+  /** Address of the booking page (for "book a new appointment" links), or null if the page gave none. */
+  bookingUrl: string | null
 }
 
 export function readMountConfig(element: HTMLElement): MountConfig {
   // element.dataset turns data-shop-slug into dataset.shopSlug.
-  const { shopSlug, language, apiBase, mode, token, manageUrl } = element.dataset
+  const { shopSlug, language, apiBase, mode, token, manageUrl, bookingUrl } = element.dataset
 
   if (!shopSlug) throw new Error(`#${element.id}: data-shop-slug is required.`)
   if (!apiBase) throw new Error(`#${element.id}: data-api-base is required.`)
@@ -38,6 +42,7 @@ export function readMountConfig(element: HTMLElement): MountConfig {
     mode: resolvedMode,
     manageToken: resolvedMode === 'manage' ? (token ?? null) : null,
     manageUrlTemplate: manageUrl?.includes('{token}') ? manageUrl : null,
+    bookingUrl: bookingUrl ?? null,
   }
 }
 

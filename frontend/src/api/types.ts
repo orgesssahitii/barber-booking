@@ -112,3 +112,37 @@ export interface AppointmentConfirmation {
   price: number
   manageToken: string
 }
+
+/** Domain/Enums/AppointmentStatus, serialised as a string. */
+export type AppointmentStatus = 'Booked' | 'Completed' | 'Cancelled' | 'NoShow'
+
+/** Booking/ManageAppointment/AppointmentDetails: the booking behind a manage link. */
+export interface AppointmentDetails {
+  appointmentId: number
+  status: AppointmentStatus
+  shopSlug: string
+  shopName: string
+  serviceId: number
+  serviceName: string
+  serviceNameEn: string | null
+  staffId: number
+  staffName: string
+  /** "2027-06-08T10:00:00+02:00" */
+  startLocal: string
+  endLocal: string
+  price: number
+  notes: string | null
+  customerName: string
+  /** Cancel and reschedule are still allowed (Booked and before the deadline). */
+  canChange: boolean
+  /** The last moment for online changes, shop wall-clock time with offset. */
+  changeDeadlineLocal: string
+}
+
+/** Body of POST /api/public/appointments/{token}/reschedule (Web/Api/RescheduleAppointmentRequest). */
+export interface RescheduleRequest {
+  /** Shop wall-clock time, "2027-06-08T10:00". */
+  startLocal: string
+  /** null = anyone available (the current stylist is kept when free). */
+  staffId: number | null
+}

@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createApiClient } from '../api/client'
 import { BookingApp } from '../booking/BookingApp'
+import { ManageApp } from '../manage/ManageApp'
 import { AppContext, type AppServices } from '../shared/appContext'
 import { readMountConfig } from '../shared/mountConfig'
 import '../booking/booking.css'
@@ -31,7 +32,8 @@ if (element) {
     <StrictMode>
       <QueryClientProvider client={queryClient}>
         <AppContext value={services}>
-          <BookingApp />
+          {/* Same island, two pages: the booking page (data-mode="book") and the manage link ("manage"). */}
+          {config.mode === 'manage' ? <ManageApp /> : <BookingApp />}
         </AppContext>
       </QueryClientProvider>
     </StrictMode>,

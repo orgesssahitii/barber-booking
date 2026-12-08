@@ -21,6 +21,7 @@ describe('readMountConfig', () => {
       mode: 'book',
       manageToken: null,
       manageUrlTemplate: null,
+      bookingUrl: null,
     })
   })
 
@@ -38,9 +39,15 @@ describe('readMountConfig', () => {
 
   it('reads the token in manage mode', () => {
     const config = readMountConfig(
-      element({ 'data-shop-slug': 's', 'data-api-base': '/api', 'data-mode': 'manage', 'data-token': 'abc' }),
+      element({
+        'data-shop-slug': 's',
+        'data-api-base': '/api',
+        'data-mode': 'manage',
+        'data-token': 'abc',
+        'data-booking-url': '/sq/rezervo',
+      }),
     )
-    expect(config).toMatchObject({ mode: 'manage', manageToken: 'abc' })
+    expect(config).toMatchObject({ mode: 'manage', manageToken: 'abc', bookingUrl: '/sq/rezervo' })
   })
 
   it('fails loudly when a required attribute is missing', () => {
