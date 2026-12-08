@@ -45,5 +45,7 @@ export default defineConfig(({ command }) => ({
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],
     restoreMocks: true,
+    // MSW server, jest-dom matchers, cleanup between tests (see the file).
+    setupFiles: ['src/test/setup.ts'],
   },
 }))
