@@ -44,7 +44,8 @@ public sealed class GetPublicShopHandler(IApplicationDbContext db)
                             .Where(sv => sv.IsActive && sv.ShowOnWebsite)
                             .OrderBy(sv => sv.Id)
                             .Select(sv => new PublicServiceDto(
-                                sv.Id, sv.Name, sv.NameEn, sv.Description, sv.DescriptionEn, sv.DurationMinutes, sv.Price))
+                                sv.Id, sv.Name, sv.NameEn, sv.Description, sv.DescriptionEn, sv.DurationMinutes, sv.Price,
+                                sv.Staff.Where(st => st.IsActive).OrderBy(st => st.Id).Select(st => st.Id).ToList()))
                             .ToList(),
                         d.Staff
                             .Where(st => st.IsActive)

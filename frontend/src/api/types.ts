@@ -47,10 +47,38 @@ export interface Service {
   durationMinutes: number
   /** EUR. */
   price: number
+  /** Active staff members who offer this service. */
+  staffIds: number[]
 }
 
 export interface StaffMember {
   id: number
   displayName: string
   color: string
+}
+
+/** Booking/GetAvailableSlots/GetAvailableSlotsResult */
+export interface SlotsResult {
+  shopSlug: string
+  serviceId: number
+  /** "yyyy-MM-dd" */
+  localDate: string
+  timeZone: string
+  staff: StaffAvailability[]
+  /** All free start times of the day; staffIds = who is free then. */
+  slots: Slot[]
+}
+
+export interface StaffAvailability {
+  staffId: number
+  displayName: string
+  color: string
+  slots: { startUtc: string; startLocal: string }[]
+}
+
+export interface Slot {
+  startUtc: string
+  /** Shop wall-clock time with offset, e.g. "2027-06-08T10:00:00+02:00". Send it back as is when booking. */
+  startLocal: string
+  staffIds: number[]
 }

@@ -28,7 +28,10 @@ public sealed record PublicDepartmentDto(
     IReadOnlyList<PublicServiceDto> Services,
     IReadOnlyList<PublicStaffDto> Staff);
 
-/// <summary>A bookable service. BufferAfterMinutes is internal and deliberately not exposed.</summary>
+/// <summary>
+/// A bookable service. BufferAfterMinutes is internal and deliberately not exposed.
+/// StaffIds: the active staff members who offer it (the booking widget's staff step).
+/// </summary>
 public sealed record PublicServiceDto(
     int Id,
     string Name,
@@ -36,6 +39,7 @@ public sealed record PublicServiceDto(
     string? Description,
     string? DescriptionEn,
     int DurationMinutes,
-    decimal Price);
+    decimal Price,
+    IReadOnlyList<int> StaffIds);
 
 public sealed record PublicStaffDto(int Id, string DisplayName, string Color);

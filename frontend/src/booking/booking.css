@@ -91,3 +91,353 @@
   opacity: 0.55;
   cursor: not-allowed;
 }
+
+/* ---- Helpers ------------------------------------------------------------------------------- */
+
+/* Hidden on screen, still read by screen readers. */
+.bb-visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.bb-message {
+  background: var(--bb-bg);
+  border: 1px solid var(--bb-line);
+  border-radius: var(--bb-radius);
+  padding: 1.25rem;
+}
+
+.bb-message p {
+  margin: 0 0 1rem;
+}
+
+a.bb-button {
+  display: inline-block;
+  text-decoration: none;
+}
+
+/* ---- Step frame: back button, progress, heading, summary ------------------------------------ */
+
+.bb-step__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.75rem;
+}
+
+.bb-back {
+  appearance: none;
+  background: none;
+  border: 0;
+  color: var(--bb-text);
+  font: inherit;
+  font-weight: 500;
+  padding: 0.6rem 0.25rem; /* 44 px tall touch target */
+  cursor: pointer;
+}
+
+.bb-back:hover {
+  color: var(--bb-accent-strong);
+}
+
+.bb-progress__text {
+  color: var(--bb-muted);
+  font-size: 0.875rem;
+}
+
+.bb-progress {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 4px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--bb-bg-raised);
+  overflow: hidden;
+  margin: 0.25rem 0 1.5rem;
+}
+
+.bb-progress::-webkit-progress-bar {
+  background: var(--bb-bg-raised);
+}
+
+.bb-progress::-webkit-progress-value {
+  background: var(--bb-accent);
+  transition: width 0.25s ease;
+}
+
+.bb-progress::-moz-progress-bar {
+  background: var(--bb-accent);
+}
+
+.bb-title:focus {
+  outline: none; /* focused by script for screen readers, not a control */
+}
+
+.bb-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0;
+  margin: -0.5rem 0 1.25rem;
+  color: var(--bb-muted);
+  font-size: 0.95rem;
+}
+
+.bb-summary > span + span::before {
+  content: "·";
+  margin: 0 0.5rem;
+}
+
+/* ---- Option lists (department, service, staff) --------------------------------------------- */
+
+.bb-options {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.bb-option {
+  appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  text-align: left;
+  font: inherit;
+  color: var(--bb-text);
+  background: var(--bb-bg);
+  border: 1px solid var(--bb-line);
+  border-radius: var(--bb-radius);
+  padding: 1rem 1.125rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.bb-option:hover {
+  border-color: var(--bb-accent);
+  background: var(--bb-bg-raised);
+}
+
+.bb-option--card {
+  flex-wrap: wrap;
+  padding: 1.5rem 1.25rem;
+}
+
+.bb-option--card .bb-option__name {
+  font-family: var(--bb-serif);
+  font-size: 1.5rem;
+  flex-basis: 100%;
+}
+
+.bb-option--card .bb-option__meta {
+  flex: 1;
+}
+
+.bb-option__main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.bb-option__name {
+  font-weight: 600;
+}
+
+.bb-option__description {
+  color: var(--bb-muted);
+  font-size: 0.9rem;
+  /* at most two lines */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.bb-option__side {
+  display: grid;
+  justify-items: end;
+  gap: 0.2rem;
+  white-space: nowrap;
+}
+
+.bb-option__price {
+  color: var(--bb-accent-strong);
+  font-weight: 600;
+}
+
+.bb-option__meta {
+  color: var(--bb-muted);
+  font-size: 0.9rem;
+}
+
+.bb-option__chevron {
+  color: var(--bb-accent);
+  font-size: 1.25rem;
+}
+
+.bb-avatar {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-weight: 600;
+}
+
+.bb-avatar--any {
+  background: var(--bb-bg-raised);
+  color: var(--bb-accent);
+  border: 1px solid var(--bb-accent);
+}
+
+/* ---- Date strip ---------------------------------------------------------------------------- */
+
+.bb-days {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-behavior: smooth;
+  padding: 0.25rem 0.25rem 0.75rem; /* room for the focus outline */
+  margin: 0 -0.25rem 1rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--bb-bg-raised) transparent; /* thumb, track: dark instead of the default white */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bb-days {
+    scroll-behavior: auto;
+  }
+}
+
+.bb-day {
+  appearance: none;
+  flex: none;
+  width: 4.25rem;
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+  padding: 0.6rem 0.25rem;
+  font: inherit;
+  color: var(--bb-text);
+  background: var(--bb-bg);
+  border: 1px solid var(--bb-line);
+  border-radius: 12px;
+  scroll-snap-align: center;
+  cursor: pointer;
+}
+
+.bb-day:hover:not(:disabled) {
+  border-color: var(--bb-accent);
+}
+
+.bb-day[aria-pressed="true"] {
+  background: var(--bb-accent);
+  border-color: var(--bb-accent);
+  color: var(--bb-accent-ink);
+}
+
+.bb-day:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.bb-day__weekday,
+.bb-day__month {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.bb-day__number {
+  font-family: var(--bb-serif);
+  font-size: 1.4rem;
+  line-height: 1.2;
+}
+
+/* ---- Free times ---------------------------------------------------------------------------- */
+
+.bb-slot-group + .bb-slot-group {
+  margin-top: 1.25rem;
+}
+
+.bb-slot-group__title {
+  font-family: var(--bb-sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--bb-muted);
+  margin: 0 0 0.6rem;
+}
+
+.bb-times {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
+  gap: 0.5rem;
+}
+
+.bb-time {
+  appearance: none;
+  min-height: 2.75rem; /* 44 px touch target */
+  font: inherit;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--bb-text);
+  background: var(--bb-bg);
+  border: 1px solid var(--bb-line);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.bb-time:hover {
+  border-color: var(--bb-accent);
+  color: var(--bb-accent-strong);
+}
+
+/* Loading placeholders in the shape of the real content. */
+.bb-skeleton {
+  display: block;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--bb-bg) 25%, var(--bb-bg-raised) 50%, var(--bb-bg) 75%);
+  background-size: 200% 100%;
+  animation: bb-shimmer 1.4s ease-in-out infinite;
+}
+
+.bb-skeleton--label {
+  width: 6rem;
+  height: 0.8rem;
+  margin-bottom: 0.75rem;
+}
+
+.bb-skeleton--time {
+  height: 2.75rem;
+}
+
+@keyframes bb-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bb-skeleton {
+    animation: none;
+  }
+}
+
+.bb-chosen-time {
+  font-family: var(--bb-serif);
+  font-size: 1.25rem;
+}

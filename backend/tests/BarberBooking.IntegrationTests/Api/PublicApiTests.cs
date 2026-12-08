@@ -24,6 +24,28 @@ public class PublicApiTests(DatabaseFixture fixture) : IntegrationTest(fixture)
     }
 
     [Fact]
+    public async Task Shop_info_lists_the_staff_who_offer_each_service()
+    {
+        var (arbenId, dritonId, eliraId) = await QueryDbAsync(async db =>
+        {
+            var staff = await db.Staff.ToDictionaryAsync(s => s.DisplayName, s => s.Id);
+            return (staff["Arben"], staff["Driton"], staff["Elira"]);
+        });
+
+        var shop = await Client.GetFromJsonAsync<JsonElement>("/api/public/olluri-hair", TestContext.Current.CancellationToken);
+
+        var services = shop.GetProperty("departments").EnumerateArray()
+            .SelectMany(d => d.GetProperty("services").EnumerateArray())
+            .ToDictionary(
+                s => s.GetProperty("nameEn").GetString()!,
+                s => s.GetProperty("staffIds").EnumerateArray().Select(id => id.GetInt32()).ToList());
+
+        Assert.Equal([arbenId, dritonId], services["Haircut"]);
+        Assert.Equal([arbenId], services["Hot towel shave"]);   // Driton does not shave
+        Assert.Equal([eliraId], services["Balayage"]);          // Blerta does not do balayage
+    }
+
+    [Fact]
     public async Task Unknown_shop_returns_404_problem_details()
     {
         var response = await Client.GetAsync("/api/public/no-such-shop", TestContext.Current.CancellationToken);
