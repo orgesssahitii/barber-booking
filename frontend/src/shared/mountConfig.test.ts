@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { readMountConfig } from './mountConfig'
+import { manageUrl, readMountConfig } from './mountConfig'
 
 function element(attributes: Record<string, string>): HTMLElement {
   const div = document.createElement('div')
@@ -20,7 +20,15 @@ describe('readMountConfig', () => {
       apiBase: '/api/public',
       mode: 'book',
       manageToken: null,
+      manageUrlTemplate: null,
     })
+  })
+
+  it('builds the manage link from the template', () => {
+    const config = readMountConfig(
+      element({ 'data-shop-slug': 's', 'data-api-base': '/api', 'data-manage-url': '/sq/rezervimi/{token}' }),
+    )
+    expect(manageUrl(config, 'a-b_c')).toBe('/sq/rezervimi/a-b_c')
   })
 
   it('falls back to Albanian for a missing or unknown language', () => {

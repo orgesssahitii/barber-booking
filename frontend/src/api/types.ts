@@ -82,3 +82,33 @@ export interface Slot {
   startLocal: string
   staffIds: number[]
 }
+
+/** Body of POST /api/public/{slug}/appointments (Web/Api/CreateAppointmentRequest). */
+export interface CreateAppointmentRequest {
+  serviceId: number
+  /** null = anyone available */
+  staffId: number | null
+  /** Shop wall-clock time, "2027-06-08T10:00". */
+  startLocal: string
+  customerName: string
+  customerPhone: string
+  customerEmail: string | null
+  notes: string | null
+  /** Honeypot: always empty for people. */
+  website: string
+}
+
+/** Booking/Common/AppointmentConfirmation */
+export interface AppointmentConfirmation {
+  appointmentId: number
+  serviceId: number
+  serviceName: string
+  serviceNameEn: string | null
+  staffId: number
+  staffName: string
+  /** "2027-06-08T10:00:00+02:00" */
+  startLocal: string
+  endLocal: string
+  price: number
+  manageToken: string
+}

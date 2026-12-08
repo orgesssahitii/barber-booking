@@ -9,9 +9,10 @@ public class BookingPageTests(DatabaseFixture fixture) : IntegrationTest(fixture
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     [Theory]
-    [InlineData("/sq/rezervo", "sq")]
-    [InlineData("/en/book", "en")]
-    public async Task Booking_page_renders_the_widget_mount_point_with_shop_language_and_api_base(string path, string language)
+    [InlineData("/sq/rezervo", "sq", "/sq/rezervimi/{token}")]
+    [InlineData("/en/book", "en", "/en/booking/{token}")]
+    public async Task Booking_page_renders_the_widget_mount_point_with_shop_language_and_api_base(
+        string path, string language, string manageUrl)
     {
         var html = await Client.GetStringAsync(path, Ct);
 
@@ -19,6 +20,7 @@ public class BookingPageTests(DatabaseFixture fixture) : IntegrationTest(fixture
         Assert.Contains("data-shop-slug=\"olluri-hair\"", html);
         Assert.Contains($"data-language=\"{language}\"", html);
         Assert.Contains("data-api-base=\"/api/public\"", html);
+        Assert.Contains($"data-manage-url=\"{manageUrl}\"", html);
         Assert.Contains("data-mode=\"book\"", html);
     }
 

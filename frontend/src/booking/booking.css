@@ -441,3 +441,176 @@ a.bb-button {
   font-family: var(--bb-serif);
   font-size: 1.25rem;
 }
+
+/* ---- Buttons (extra variants) -------------------------------------------------------------- */
+
+.bb-button--block {
+  display: block;
+  width: 100%;
+  margin-top: 1rem;
+}
+
+.bb-link-button {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0.75rem 0;
+  font: inherit;
+  color: var(--bb-accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.bb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1.5rem 0 0.5rem;
+}
+
+/* ---- Details form -------------------------------------------------------------------------- */
+
+.bb-form {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.bb-field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.bb-field__label {
+  font-weight: 600;
+}
+
+.bb-field__input {
+  width: 100%;
+  font: inherit;
+  font-size: 1rem; /* 16 px or more: iOS does not zoom into the field */
+  color: var(--bb-text);
+  background: var(--bb-bg);
+  border: 1px solid rgba(243, 238, 230, 0.25);
+  border-radius: 10px;
+  padding: 0.75rem 0.9rem;
+}
+
+.bb-field__input::placeholder {
+  color: var(--bb-muted);
+  opacity: 0.7;
+}
+
+.bb-field__input:focus-visible {
+  border-color: var(--bb-accent);
+}
+
+textarea.bb-field__input {
+  resize: vertical;
+  min-height: 5rem;
+}
+
+.bb-field__hint {
+  margin: 0;
+  color: var(--bb-muted);
+  font-size: 0.875rem;
+}
+
+/* Errors: red-ish text that still has good contrast on charcoal, plus a red border (never colour alone:
+   the message text says what is wrong). */
+.bb-field--invalid .bb-field__input {
+  border-color: #f08b7f;
+}
+
+.bb-field__error {
+  margin: 0;
+  color: #f4a297;
+  font-size: 0.9rem;
+}
+
+.bb-form__summary:empty {
+  display: none;
+}
+
+.bb-form__summary {
+  margin: 0;
+  color: #f4a297;
+  font-weight: 600;
+}
+
+/* Honeypot: off-screen instead of display:none (some bots skip display:none fields). */
+.bb-honeypot {
+  position: absolute;
+  left: -10000px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* ---- Summary + confirmation ---------------------------------------------------------------- */
+
+.bb-review {
+  margin: 0 0 1rem;
+  background: var(--bb-bg);
+  border: 1px solid var(--bb-line);
+  border-radius: var(--bb-radius);
+  padding: 0.25rem 1.25rem;
+}
+
+.bb-review__row {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, 35%) 1fr;
+  gap: 1rem;
+  padding: 0.75rem 0;
+}
+
+.bb-review__row + .bb-review__row {
+  border-top: 1px solid var(--bb-line);
+}
+
+.bb-review dt {
+  color: var(--bb-muted);
+  font-weight: 400;
+}
+
+.bb-review dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.bb-alert {
+  border: 1px solid #f08b7f;
+  border-left-width: 4px;
+  background: rgba(240, 139, 127, 0.08);
+  border-radius: var(--bb-radius);
+  padding: 1rem 1.25rem;
+  margin: 1rem 0;
+}
+
+.bb-alert > p {
+  margin: 0 0 1rem;
+  font-weight: 600;
+}
+
+.bb-alert .bb-slots {
+  margin-bottom: 1rem;
+}
+
+.bb-confirmation__icon {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1.75rem;
+  background: var(--bb-accent);
+  color: var(--bb-accent-ink);
+  margin-bottom: 1rem;
+}
+
+.bb-confirmation__lead {
+  color: var(--bb-muted);
+  font-size: 1.05rem;
+  margin: -0.5rem 0 1.25rem;
+}

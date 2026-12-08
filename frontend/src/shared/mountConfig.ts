@@ -1,8 +1,8 @@
 // The MVC page tells the React app what to show through data-* attributes on the element React mounts
 // into. This keeps the server in charge of routing, language and the shop; React only reads them.
 //
-//   <div id="booking-root" data-shop-slug="olluri-hair" data-language="sq"
-//        data-api-base="/api/public" data-mode="book"></div>
+//   <div id="booking-root" data-shop-slug="olluri-hair" data-language="sq" data-api-base="/api/public"
+//        data-manage-url="/sq/rezervimi/{token}" data-mode="book"></div>
 
 export type Language = 'sq' | 'en'
 
@@ -16,11 +16,13 @@ export interface MountConfig {
   mode: MountMode
   /** The appointment's manage token (mode "manage" only). */
   manageToken: string | null
+  /** Address of the manage-booking page with a "{token}" placeholder, or null if the page gave none. */
+  manageUrlTemplate: string | null
 }
 
 export function readMountConfig(element: HTMLElement): MountConfig {
   // element.dataset turns data-shop-slug into dataset.shopSlug.
-  const { shopSlug, language, apiBase, mode, token } = element.dataset
+  const { shopSlug, language, apiBase, mode, token, manageUrl } = element.dataset
 
   if (!shopSlug) throw new Error(`#${element.id}: data-shop-slug is required.`)
   if (!apiBase) throw new Error(`#${element.id}: data-api-base is required.`)
@@ -35,5 +37,11 @@ export function readMountConfig(element: HTMLElement): MountConfig {
     apiBase: apiBase.replace(/\/+$/, ''),
     mode: resolvedMode,
     manageToken: resolvedMode === 'manage' ? (token ?? null) : null,
+    manageUrlTemplate: manageUrl?.includes('{token}') ? manageUrl : null,
   }
+}
+
+/** "/sq/rezervimi/{token}" + token -> "/sq/rezervimi/abc" (the token is URL-safe Base64, encoded anyway). */
+export function manageUrl(config: MountConfig, token: string): string | null {
+  return config.manageUrlTemplate?.replace('{token}', encodeURIComponent(token)) ?? null
 }

@@ -35,6 +35,16 @@ public static class SitePages
         [SitePage.Booking] = (BookingSq, BookingEn)
     };
 
+    /// <summary>
+    /// The customer's manage-booking page (link in the confirmation). Not a SitePage: personal, so not in
+    /// the navigation or the sitemap. "{token}" is the appointment's ManageToken.
+    /// </summary>
+    public const string ManageBookingSq = "/sq/rezervimi/{token}";
+    public const string ManageBookingEn = "/en/booking/{token}";
+
+    public static string ManageBookingTemplate(SiteLanguage language) =>
+        language == SiteLanguage.English ? ManageBookingEn : ManageBookingSq;
+
     public static IEnumerable<SitePage> AllPages => Paths.Keys;
 
     public static string Path(SitePage page, SiteLanguage language) =>

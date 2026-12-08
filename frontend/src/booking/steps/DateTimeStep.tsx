@@ -6,8 +6,9 @@ import { useApp } from '../../shared/appContext'
 import type { IsoDate } from '../../shared/dates'
 import { formatDayParts, formatLongDate, phoneHref } from '../../shared/format'
 import { useTexts } from '../../shared/i18n'
-import { bookableDates, firstOpenDate, groupByDayPart, isOpenOn, nextOpenDate } from '../bookingState'
+import { bookableDates, firstOpenDate, isOpenOn, nextOpenDate } from '../bookingState'
 import { slotsQuery } from '../queries'
+import { SlotGroups } from '../SlotGroups'
 
 interface DateTimeStepProps {
   shop: PublicShop
@@ -171,22 +172,8 @@ function SlotsPanel({ shop, today, serviceId, staffId, date, onSelectDate, onSel
     )
   }
 
-  return (
-    <section className="bb-slots" aria-label={heading}>
-      {groupByDayPart(slots.data.slots).map(({ part, times }) => (
-        <div key={part} className="bb-slot-group" role="group" aria-labelledby={`bb-slots-${part}`}>
-          <h3 id={`bb-slots-${part}`} className="bb-slot-group__title">{t(`slots.${part}`)}</h3>
-          <div className="bb-times">
-            {times.map((time) => (
-              <button key={time} type="button" className="bb-time" onClick={() => { onSelectTime(date, time) }}>
-                {time}
-              </button>
-            ))}
-          </div>
-        </div>
-      ))}
-    </section>
-  )
+  return <SlotGroups slots={slots.data.slots} label={heading} onSelect={(time) => { onSelectTime(date, time) }} />
+
 }
 
 function ignore() {}

@@ -15,12 +15,12 @@ import {
 // ignored, together with every choice after it, and the flow simply resumes at that step.
 
 /** Query string names, in the order they are chosen. */
-export const choiceParams = ['department', 'service', 'staff', 'date', 'time'] as const
+export const choiceParams = ['department', 'service', 'staff', 'date', 'time', 'review'] as const
 export type ChoiceParam = (typeof choiceParams)[number]
 
-export type StepId = 'department' | 'service' | 'staff' | 'datetime' | 'details'
+export type StepId = 'department' | 'service' | 'staff' | 'datetime' | 'details' | 'summary'
 
-/** All steps of the flow, for the progress indicator ("Step 2 of 6"); summary comes in Part 3. */
+/** All steps of the flow, for the progress indicator ("Step 2 of 6"). */
 export const allSteps = ['department', 'service', 'staff', 'datetime', 'details', 'summary'] as const
 
 /** How far ahead the date strip goes (the API allows 28 days; two weeks is plenty for a salon). */
@@ -37,6 +37,8 @@ export interface Selection {
   date: IsoDate | null
   /** "HH:mm" shop time. */
   time: string | null
+  /** review=1: the details are filled in, show the summary. */
+  review: boolean
 }
 
 export function bookableDates(today: IsoDate): IsoDate[] {
@@ -72,7 +74,7 @@ export function bookableDepartments(shop: PublicShop): Department[] {
 }
 
 export function resolveSelection(shop: PublicShop, params: URLSearchParams, today: IsoDate): Selection {
-  const selection: Selection = { department: null, service: null, staff: null, date: null, time: null }
+  const selection: Selection = { department: null, service: null, staff: null, date: null, time: null, review: false }
 
   const department = bookableDepartments(shop).find((d) => String(d.id) === params.get('department'))
   if (!department) return selection
@@ -93,7 +95,10 @@ export function resolveSelection(shop: PublicShop, params: URLSearchParams, toda
   selection.date = date
 
   const time = params.get('time')
-  if (time && /^\d{2}:\d{2}$/.test(time)) selection.time = time
+  if (!time || !/^\d{2}:\d{2}$/.test(time)) return selection
+  selection.time = time
+
+  selection.review = params.get('review') === '1'
   return selection
 }
 
@@ -102,7 +107,8 @@ export function currentStep(selection: Selection): StepId {
   if (!selection.service) return 'service'
   if (!selection.staff) return 'staff'
   if (!selection.time) return 'datetime'
-  return 'details'
+  if (!selection.review) return 'details'
+  return 'summary'
 }
 
 export type ChoiceChanges = Partial<Record<ChoiceParam, string | null>>
@@ -145,4 +151,5 @@ export const backChanges: Record<StepId, ChoiceChanges | null> = {
   staff: { service: null },
   datetime: { staff: null },
   details: { time: null },
+  summary: { review: null },
 }

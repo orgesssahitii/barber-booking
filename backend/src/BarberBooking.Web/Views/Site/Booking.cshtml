@@ -14,6 +14,7 @@
              data-shop-slug="@Model.Shop.Slug"
              data-language="@SiteLanguage.Current.Code"
              data-api-base="@Url.Content("~/api/public")"
+             data-manage-url="@Url.Content("~" + SitePages.ManageBookingTemplate(SiteLanguage.Current))"
              data-mode="book">
             <div class="notice">
                 <p class="prose mb-4">@T["Booking.Text"]</p>

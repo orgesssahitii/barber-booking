@@ -64,6 +64,17 @@ describe('resolveSelection', () => {
     expect(
       currentStep(resolveSelection(shop, params('department=1&service=10&staff=2&date=2027-06-08&time=10:00'), monday)),
     ).toBe('details')
+    expect(
+      currentStep(
+        resolveSelection(shop, params('department=1&service=10&staff=2&date=2027-06-08&time=10:00&review=1'), monday),
+      ),
+    ).toBe('summary')
+  })
+
+  it('ignores review without a valid time', () => {
+    const selection = resolveSelection(shop, params('department=1&service=10&staff=2&date=2027-06-08&review=1'), monday)
+    expect(selection.review).toBe(false)
+    expect(currentStep(selection)).toBe('datetime')
   })
 
   it('ignores a choice that does not fit, and everything after it', () => {
@@ -94,6 +105,13 @@ describe('applyChoices', () => {
   it('sets several choices at once without clearing them', () => {
     const next = applyChoices(params('department=1&service=10&staff=any'), { date: '2027-06-08', time: '10:00' })
     expect(next.toString()).toBe('department=1&service=10&staff=any&date=2027-06-08&time=10%3A00')
+  })
+
+  it('a new time clears the review flag', () => {
+    const next = applyChoices(params('department=1&service=10&staff=any&date=2027-06-08&time=10:00&review=1'), {
+      time: '11:00',
+    })
+    expect(next.get('review')).toBeNull()
   })
 
   it('removes a choice set to null (going back)', () => {

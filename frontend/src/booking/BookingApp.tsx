@@ -1,7 +1,7 @@
-import { useEffect, useRef } from 'react'
+﻿import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { NetworkError } from '../api/client'
-import type { PublicShop } from '../api/types'
+import type { AppointmentConfirmation, PublicShop } from '../api/types'
 import { useApp } from '../shared/appContext'
 import { todayInTimeZone } from '../shared/dates'
 import { formatDuration, formatLongDate, formatPrice } from '../shared/format'
@@ -18,11 +18,22 @@ import {
   type ChoiceChanges,
   type Selection,
 } from './bookingState'
+import { ConfirmationView } from './ConfirmationView'
+import {
+  emptyDetails,
+  hasErrors,
+  validateDetails,
+  type CustomerDetails,
+  type DetailsErrors,
+  type DetailsField,
+} from './customerDetails'
 import { StepLayout } from './StepLayout'
 import { DateTimeStep } from './steps/DateTimeStep'
 import { DepartmentStep } from './steps/DepartmentStep'
+import { DetailsStep } from './steps/DetailsStep'
 import { ServiceStep } from './steps/ServiceStep'
 import { StaffStep } from './steps/StaffStep'
+import { SummaryStep } from './steps/SummaryStep'
 import { shopQuery } from './queries'
 
 // The booking widget. It loads the shop once, then shows one step at a time. Which step is decided
@@ -59,24 +70,37 @@ export function BookingApp() {
   return <BookingFlow shop={shop.data} />
 }
 
+
 function BookingFlow({ shop }: { shop: PublicShop }) {
   const { t, pick, language } = useTexts()
   const params = useSearchParams()
   const today = todayInTimeZone(shop.timeZone)
   const selection = resolveSelection(shop, params, today)
-  const step = currentStep(selection)
+  const urlStep = currentStep(selection)
   const headingRef = useRef<HTMLHeadingElement>(null)
+
+  // What the customer types lives here, in React state: it survives moving between steps (this
+  // component stays mounted) but never goes into the URL, where it would end up in history and logs.
+  const [details, setDetails] = useState<CustomerDetails>(emptyDetails)
+  const [serverErrors, setServerErrors] = useState<DetailsErrors>({})
+  const [website, setWebsite] = useState('')
+  const [confirmation, setConfirmation] = useState<AppointmentConfirmation | null>(null)
+
+  // The summary needs valid details. After a refresh they are gone (not in the URL): show the form.
+  const detailsReady = !hasErrors(validateDetails(details))
+  const step = urlStep === 'summary' && !detailsReady ? 'details' : urlStep
 
   // Move keyboard focus to the new step's heading whenever the step changes, but not on the first
   // render (that would scroll the page to the widget and steal focus on page load).
   const isFirstRender = useRef(true)
+  const view = confirmation ? 'confirmation' : step
   useEffect(() => {
     if (isFirstRender.current) {
       isFirstRender.current = false
       return
     }
     headingRef.current?.focus()
-  }, [step])
+  }, [view])
 
   function choose(changes: ChoiceChanges, mode: 'push' | 'replace' = 'push') {
     navigateSearch(applyChoices(params, changes), mode)
@@ -92,17 +116,27 @@ function BookingFlow({ shop }: { shop: PublicShop }) {
     else choose(changes, 'replace')
   }
 
-  const layout = {
-    step,
-    headingRef,
-    summary: summaryOf(selection),
-    ...(step === 'department' ? {} : { onBack: goBack }),
+  if (confirmation) {
+    return (
+      <ConfirmationView
+        confirmation={confirmation}
+        shop={shop}
+        customerName={details.name.trim()}
+        headingRef={headingRef}
+        onBookAnother={() => {
+          // Name and phone stay filled in for the next booking; the notes were for this one.
+          setDetails((current) => ({ ...current, notes: '' }))
+          setConfirmation(null)
+        }}
+      />
+    )
   }
 
   /** The choices made before the current step, as a short line under the heading. */
   function summaryOf(s: Selection): string[] {
     const parts: string[] = []
     const early = step === 'service' || step === 'staff'
+    if (step === 'summary') return parts // the summary lists everything itself
     if (early && s.department) parts.push(pick(s.department.name, s.department.nameEn))
     if (step === 'staff' && s.service) parts.push(pick(s.service.name, s.service.nameEn))
     if (!early && s.service) {
@@ -111,7 +145,15 @@ function BookingFlow({ shop }: { shop: PublicShop }) {
       parts.push(formatPrice(language, s.service.price))
     }
     if (!early && s.staff) parts.push(s.staff === anyStaff ? t('staff.any') : s.staff.displayName)
+    if (step === 'details' && s.date && s.time) parts.push(`${formatLongDate(language, s.date)} · ${s.time}`)
     return parts
+  }
+
+  const layout = {
+    step,
+    headingRef,
+    summary: summaryOf(selection),
+    ...(step === 'department' ? {} : { onBack: goBack }),
   }
 
   switch (step) {
@@ -164,14 +206,58 @@ function BookingFlow({ shop }: { shop: PublicShop }) {
       )
 
     case 'details':
-      // Part 3 replaces this with the details form.
       return (
         <StepLayout {...layout} title={t('step.details.title')}>
-          <p className="bb-chosen-time">
-            {selection.date && formatLongDate(language, selection.date)} · {selection.time}
-          </p>
-          <p className="bb-status">{t('details.next')}</p>
+          <DetailsStep
+            details={details}
+            serverErrors={serverErrors}
+            onChange={(field, value) => {
+              // "Updater" form of setState: builds the new object from the current one.
+              setDetails((current) => ({ ...current, [field]: value }))
+              // Typing in a field the server complained about clears that complaint.
+              setServerErrors((current) => withoutField(current, field))
+            }}
+            onSubmit={(honeypot) => {
+              setWebsite(honeypot)
+              // After a refresh on the summary URL, review=1 is already there: the summary shows by itself
+              // now that the details are valid.
+              if (urlStep !== 'summary') choose({ review: '1' })
+            }}
+          />
+        </StepLayout>
+      )
+
+    case 'summary':
+      return (
+        <StepLayout {...layout} title={t('step.summary.title')}>
+          {selection.service && selection.staff && selection.date && selection.time && (
+            <SummaryStep
+              service={selection.service}
+              staff={selection.staff}
+              date={selection.date}
+              time={selection.time}
+              details={details}
+              website={website}
+              onBooked={(booked) => {
+                setConfirmation(booked)
+                // Clear the choices from the URL: a refresh now starts a new booking instead of
+                // showing this summary again.
+                choose({ department: null }, 'replace')
+              }}
+              onFixDetails={(errors) => {
+                setServerErrors(errors)
+                choose({ review: null }, 'replace')
+              }}
+              onPickTime={(time) => { choose({ time, review: '1' }, 'replace') }}
+              onChooseOtherTime={() => { choose({ time: null }) }}
+            />
+          )}
         </StepLayout>
       )
   }
+}
+
+/** A copy of the errors without one field (state is never changed in place, always replaced). */
+function withoutField(errors: DetailsErrors, field: DetailsField): DetailsErrors {
+  return Object.fromEntries(Object.entries(errors).filter(([name]) => name !== field))
 }
