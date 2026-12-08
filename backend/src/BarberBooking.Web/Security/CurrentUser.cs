@@ -1,12 +1,20 @@
+using System.Security.Claims;
 using BarberBooking.Application.Common;
 
 namespace BarberBooking.Web.Security;
 
 /// <summary>
-/// No login exists yet, so there is never a user. Phase 3: read the user id claim from
-/// IHttpContextAccessor.HttpContext.User (ClaimTypes.NameIdentifier) once Identity is added.
+/// The logged-in user of the current request (Identity user id from the login cookie), or null for
+/// customers on the public site, background jobs and startup code (no HttpContext).
 /// </summary>
-public sealed class CurrentUser : ICurrentUser
+public sealed class CurrentUser(IHttpContextAccessor httpContextAccessor) : ICurrentUser
 {
-    public string? UserId => null;
+    public string? UserId
+    {
+        get
+        {
+            var user = httpContextAccessor.HttpContext?.User;
+            return user?.Identity?.IsAuthenticated == true ? user.FindFirstValue(ClaimTypes.NameIdentifier) : null;
+        }
+    }
 }

@@ -8,13 +8,24 @@ using Microsoft.EntityFrameworkCore;
 namespace BarberBooking.Application.Booking.ManageAppointment;
 
 /// <summary>Shared lookups and rules for the customer's manage link (view, cancel, reschedule).</summary>
-public sealed class ManagedAppointments(IApplicationDbContext db, BookingSchedule schedule)
+public sealed class ManagedAppointments(IApplicationDbContext db, BookingSchedule schedule, ICurrentShop currentShop)
 {
     /// <summary>The appointment for a manage token, tracked (so changes can be saved), plus its shop.</summary>
     public async Task<(Appointment Appointment, ShopInfo Shop)?> FindAsync(string token, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(token) || token.Length > 64)
             return null;
+
+        // The link carries no shop, so the token itself says which shop the request works in. One of the few
+        // tenant-filter bypasses: it reads only the ShopId of the row whose secret token was presented.
+        var shopId = await db.Appointments.AsNoTracking()
+            .IgnoreQueryFilters([TenantFilter.Name])
+            .Where(a => a.ManageToken == token)
+            .Select(a => (int?)a.ShopId)
+            .SingleOrDefaultAsync(cancellationToken);
+        if (shopId is null)
+            return null;
+        currentShop.Use(shopId.Value);
 
         var appointment = await db.Appointments.SingleOrDefaultAsync(a => a.ManageToken == token, cancellationToken);
         if (appointment is null)

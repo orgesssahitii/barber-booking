@@ -1,4 +1,6 @@
+using BarberBooking.Application.Common;
 using BarberBooking.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace BarberBooking.IntegrationTests.Infrastructure;
@@ -18,10 +20,18 @@ public abstract class IntegrationTest(DatabaseFixture fixture) : IAsyncLifetime
         return ValueTask.CompletedTask;
     }
 
-    /// <summary>Runs a query against the test database through the app's own DbContext.</summary>
-    protected async Task<T> QueryDbAsync<T>(Func<BarberBookingDbContext, Task<T>> query)
+    /// <summary>
+    /// Runs a query against the test database through the app's own DbContext, working in the seeded shop
+    /// (or <paramref name="shopId"/>): tenant-filtered sets only show that shop's rows, as in the app.
+    /// </summary>
+    protected async Task<T> QueryDbAsync<T>(Func<BarberBookingDbContext, Task<T>> query, int? shopId = null)
     {
         await using var scope = Fixture.Factory.Services.CreateAsyncScope();
-        return await query(scope.ServiceProvider.GetRequiredService<BarberBookingDbContext>());
+        var db = scope.ServiceProvider.GetRequiredService<BarberBookingDbContext>();
+        scope.ServiceProvider.GetRequiredService<ICurrentShop>().Use(shopId ?? await SeedShopIdAsync(db));
+        return await query(db);
     }
+
+    private static Task<int> SeedShopIdAsync(BarberBookingDbContext db) =>
+        db.Shops.Where(s => s.Slug == Seed.Slug).Select(s => s.Id).SingleAsync();
 }

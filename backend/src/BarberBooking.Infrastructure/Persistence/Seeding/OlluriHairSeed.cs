@@ -1,3 +1,4 @@
+using BarberBooking.Application.Common;
 using BarberBooking.Domain.Entities;
 using BarberBooking.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -48,9 +49,12 @@ public static class OlluriHairSeed
     {
         shop.HeroImageUrl ??= HeroImageUrl;
 
-        if (!await context.Set<GalleryImage>().AnyAsync(g => g.ShopId == shop.Id, cancellationToken))
+        // The seed runs outside any request, so no shop is current: it ignores the tenant filter and names
+        // the shop explicitly instead.
+        if (!await context.Set<GalleryImage>().IgnoreQueryFilters([TenantFilter.Name]).AnyAsync(g => g.ShopId == shop.Id, cancellationToken))
         {
             var departments = await context.Set<Department>()
+                .IgnoreQueryFilters([TenantFilter.Name])
                 .Where(d => d.ShopId == shop.Id)
                 .ToDictionaryAsync(d => d.Name, d => d.Id, cancellationToken);
 

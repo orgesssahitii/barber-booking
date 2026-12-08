@@ -1,0 +1,25 @@
+@model LogoutPageModel
+<section class="page-header">
+    <div class="container auth-container">
+        <span class="kicker">@T["Login.Kicker"]</span>
+        <h1>@T["Logout.Title"]</h1>
+    </div>
+</section>
+
+<section class="pb-5 pt-3">
+    <div class="container auth-container">
+        @if (Model.DisplayName is not null)
+        {
+            <p class="prose">@T["Logout.Confirm", Model.DisplayName]</p>
+            <form method="post" asp-antiforgery="true" action="@SitePages.Logout(SiteLanguage.Current)" class="d-flex flex-wrap gap-2 mt-4">
+                <button type="submit" class="btn btn-accent">@T["Logout.Submit"]</button>
+                <a class="btn btn-ghost" href="@SitePages.Dashboard">@T["Logout.Cancel"]</a>
+            </form>
+        }
+        else
+        {
+            <p class="prose" role="status">@T["Logout.Done"]</p>
+            <a class="btn btn-accent mt-3" href="@SitePages.Login(SiteLanguage.Current)">@T["Login.Submit"]</a>
+        }
+    </div>
+</section>

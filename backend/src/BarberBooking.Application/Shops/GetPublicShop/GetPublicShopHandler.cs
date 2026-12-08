@@ -8,12 +8,17 @@ namespace BarberBooking.Application.Shops.GetPublicShop;
 /// shown on the website, and their active staff. One projection; EF runs it as a few simple SQL queries
 /// (split queries are the default, see Infrastructure) so the collections don't multiply each other's rows.
 /// </summary>
-public sealed class GetPublicShopHandler(IApplicationDbContext db)
+public sealed class GetPublicShopHandler(IApplicationDbContext db, ShopResolver shops)
 {
     public async Task<Result<PublicShopDto>> HandleAsync(string slug, CancellationToken cancellationToken = default)
     {
+        // First the shop from the slug: the departments, services and staff below are tenant-filtered.
+        var shopId = await shops.UseShopAsync(slug, cancellationToken);
+        if (shopId is null)
+            return Error.NotFound("shop.not_found", $"Shop '{slug}' was not found.");
+
         var shop = await db.Shops.AsNoTracking()
-            .Where(s => s.Slug == slug)
+            .Where(s => s.Id == shopId)
             .Select(s => new PublicShopDto(
                 s.Slug,
                 s.Name,

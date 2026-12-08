@@ -84,7 +84,7 @@ public class AuditLogTests(DatabaseFixture fixture) : IntegrationTest(fixture)
         await Client.PostAsync($"/api/public/appointments/{token}/cancel", null, Ct);
         await Client.PostAsync($"/api/public/appointments/{token}/cancel", null, Ct);
 
-        var modified = await QueryDbAsync(db => db.AuditLogs.CountAsync(a => a.Action == AuditAction.Modified, Ct));
+        var modified = await QueryDbAsync(db => db.AuditLogs.CountAsync(a => a.EntityName == "Appointment" && a.Action == AuditAction.Modified, Ct));
         Assert.Equal(1, modified);
     }
 

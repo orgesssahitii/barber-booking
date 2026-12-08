@@ -45,6 +45,21 @@ public static class SitePages
     public static string ManageBookingTemplate(SiteLanguage language) =>
         language == SiteLanguage.English ? ManageBookingEn : ManageBookingSq;
 
+    /// <summary>
+    /// Staff login and logout. Not SitePages either: no navigation link, not in the sitemap, noindex.
+    /// </summary>
+    public const string LoginSq = "/sq/hyrje";
+    public const string LoginEn = "/en/login";
+    public const string LogoutSq = "/sq/dalje";
+    public const string LogoutEn = "/en/logout";
+
+    public static string Login(SiteLanguage language) => language == SiteLanguage.English ? LoginEn : LoginSq;
+
+    public static string Logout(SiteLanguage language) => language == SiteLanguage.English ? LogoutEn : LogoutSq;
+
+    /// <summary>The staff dashboard (React app from Part 4; a placeholder page until then).</summary>
+    public const string Dashboard = "/admin";
+
     public static IEnumerable<SitePage> AllPages => Paths.Keys;
 
     public static string Path(SitePage page, SiteLanguage language) =>

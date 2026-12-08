@@ -62,4 +62,20 @@
   <data name="Page.NotFound.Title" xml:space="preserve"><value>Faqja nuk u gjet</value></data>
   <data name="Page.NotFound.Text" xml:space="preserve"><value>Faqja që kërkuat nuk ekziston ose është zhvendosur.</value></data>
   <data name="Footer.Rights" xml:space="preserve"><value>Të gjitha të drejtat e rezervuara.</value></data>
+  <data name="Login.Kicker" xml:space="preserve"><value>Për stafin</value></data>
+  <data name="Login.Title" xml:space="preserve"><value>Hyni</value></data>
+  <data name="Login.Email" xml:space="preserve"><value>Email</value></data>
+  <data name="Login.Password" xml:space="preserve"><value>Fjalëkalimi</value></data>
+  <data name="Login.RememberMe" xml:space="preserve"><value>Më mbaj të kyçur (14 ditë)</value></data>
+  <data name="Login.Submit" xml:space="preserve"><value>Hyni</value></data>
+  <data name="Login.Hint" xml:space="preserve"><value>Llogaritë krijohen nga pronari i sallonit. Keni harruar fjalëkalimin? Pyesni pronarin.</value></data>
+  <data name="Login.Required" xml:space="preserve"><value>Shkruani emailin dhe fjalëkalimin.</value></data>
+  <data name="Login.Failed" xml:space="preserve"><value>Email ose fjalëkalim i gabuar. Pas 5 provave të gabuara llogaria bllokohet për 15 minuta.</value></data>
+  <data name="Logout.Title" xml:space="preserve"><value>Dilni</value></data>
+  <data name="Logout.Confirm" xml:space="preserve"><value>Jeni kyçur si {0}. Dëshironi të dilni?</value></data>
+  <data name="Logout.Submit" xml:space="preserve"><value>Dilni</value></data>
+  <data name="Logout.Cancel" xml:space="preserve"><value>Kthehu</value></data>
+  <data name="Logout.Done" xml:space="preserve"><value>Keni dalë nga llogaria.</value></data>
+  <data name="Dashboard.Title" xml:space="preserve"><value>Paneli i stafit</value></data>
+  <data name="Dashboard.Welcome" xml:space="preserve"><value>Mirë se vini, {0}. Kalendari vjen së shpejti.</value></data>
 </root>

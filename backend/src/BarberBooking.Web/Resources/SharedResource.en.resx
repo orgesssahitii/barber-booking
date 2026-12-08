@@ -62,4 +62,20 @@
   <data name="Page.NotFound.Title" xml:space="preserve"><value>Page not found</value></data>
   <data name="Page.NotFound.Text" xml:space="preserve"><value>The page you are looking for does not exist or has moved.</value></data>
   <data name="Footer.Rights" xml:space="preserve"><value>All rights reserved.</value></data>
+  <data name="Login.Kicker" xml:space="preserve"><value>For staff</value></data>
+  <data name="Login.Title" xml:space="preserve"><value>Log in</value></data>
+  <data name="Login.Email" xml:space="preserve"><value>Email</value></data>
+  <data name="Login.Password" xml:space="preserve"><value>Password</value></data>
+  <data name="Login.RememberMe" xml:space="preserve"><value>Keep me logged in (14 days)</value></data>
+  <data name="Login.Submit" xml:space="preserve"><value>Log in</value></data>
+  <data name="Login.Hint" xml:space="preserve"><value>Accounts are created by the salon owner. Forgot your password? Ask the owner.</value></data>
+  <data name="Login.Required" xml:space="preserve"><value>Enter your email and password.</value></data>
+  <data name="Login.Failed" xml:space="preserve"><value>Wrong email or password. After 5 wrong attempts the account is locked for 15 minutes.</value></data>
+  <data name="Logout.Title" xml:space="preserve"><value>Log out</value></data>
+  <data name="Logout.Confirm" xml:space="preserve"><value>You are logged in as {0}. Do you want to log out?</value></data>
+  <data name="Logout.Submit" xml:space="preserve"><value>Log out</value></data>
+  <data name="Logout.Cancel" xml:space="preserve"><value>Go back</value></data>
+  <data name="Logout.Done" xml:space="preserve"><value>You have logged out.</value></data>
+  <data name="Dashboard.Title" xml:space="preserve"><value>Staff dashboard</value></data>
+  <data name="Dashboard.Welcome" xml:space="preserve"><value>Welcome, {0}. The calendar is coming soon.</value></data>
 </root>

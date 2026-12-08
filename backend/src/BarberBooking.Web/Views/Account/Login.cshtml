@@ -1,0 +1,40 @@
+@model LoginPageModel
+@* Staff login. Not a SitePage: the layout adds noindex. The antiforgery token is added by the form tag helper. *@
+<section class="page-header">
+    <div class="container auth-container">
+        <span class="kicker">@T["Login.Kicker"]</span>
+        <h1>@T["Login.Title"]</h1>
+    </div>
+</section>
+
+<section class="pb-5 pt-3">
+    <div class="container auth-container">
+        @if (Model.LoggedOut)
+        {
+            <p class="auth-notice" role="status">@T["Logout.Done"]</p>
+        }
+        @if (Model.Error is not null)
+        {
+            <p class="auth-error" role="alert" id="login-error">@Model.Error</p>
+        }
+        <form method="post" asp-antiforgery="true" action="@SitePages.Login(SiteLanguage.Current)" class="auth-form" novalidate>
+            <input type="hidden" name="ReturnUrl" value="@Model.Form.ReturnUrl" />
+            <div class="auth-field">
+                <label for="email">@T["Login.Email"]</label>
+                <input id="email" name="Email" type="email" value="@Model.Form.Email" autocomplete="username"
+                       inputmode="email" autocapitalize="none" spellcheck="false" required autofocus
+                       aria-describedby="@(Model.Error is null ? null : "login-error")" />
+            </div>
+            <div class="auth-field">
+                <label for="password">@T["Login.Password"]</label>
+                <input id="password" name="Password" type="password" autocomplete="current-password" required />
+            </div>
+            <label class="auth-check">
+                <input type="checkbox" name="RememberMe" value="true" checked="@Model.Form.RememberMe" />
+                <span>@T["Login.RememberMe"]</span>
+            </label>
+            <button type="submit" class="btn btn-accent w-100">@T["Login.Submit"]</button>
+            <p class="auth-hint">@T["Login.Hint"]</p>
+        </form>
+    </div>
+</section>

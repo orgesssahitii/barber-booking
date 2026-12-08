@@ -1,0 +1,17 @@
+@model DashboardPageModel
+@* Placeholder until the React dashboard (entry "admin") is mounted here. *@
+<section class="page-header">
+    <div class="container auth-container">
+        <span class="kicker">@Model.Role</span>
+        <h1>@T["Dashboard.Title"]</h1>
+    </div>
+</section>
+
+<section class="pb-5 pt-3">
+    <div class="container auth-container">
+        <p class="prose">@T["Dashboard.Welcome", Model.DisplayName]</p>
+        <form method="post" asp-antiforgery="true" action="@SitePages.Logout(SiteLanguage.Current)" class="mt-4">
+            <button type="submit" class="btn btn-ghost">@T["Logout.Submit"]</button>
+        </form>
+    </div>
+</section>

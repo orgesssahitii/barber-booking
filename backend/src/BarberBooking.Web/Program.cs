@@ -58,6 +58,7 @@ builder.Services.AddHttpContextAccessor();
 var connectionString = builder.Configuration.GetConnectionString("BarberBooking")
     ?? throw new InvalidOperationException("Connection string 'BarberBooking' is not configured.");
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
+builder.Services.AddScoped<ICurrentShop, CurrentShop>();
 builder.Services.AddApplication();
 // Placeholder seed data only where it belongs; Production gets the real shop data.
 builder.Services.AddInfrastructure(connectionString,
@@ -65,6 +66,9 @@ builder.Services.AddInfrastructure(connectionString,
 
 // Abuse protection for public booking, cancel and reschedule.
 builder.Services.AddPublicRateLimits(builder.Configuration);
+
+// Staff logins: Identity + cookie, antiforgery for the cookie-authenticated API, named policies.
+builder.Services.AddStaffAuthentication();
 
 var app = builder.Build();
 
@@ -109,11 +113,14 @@ app.UseRequestLocalization();
 app.UseRouting();
 app.UseRateLimiter();
 
+// Who is calling (reads the login cookie), then whether they may (policies on the endpoint).
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
 
 app.MapPublicApi();
+app.MapStaffApi();
 
 // Website pages use attribute routes (SiteController + SitePages).
 app.MapControllers();
@@ -129,5 +136,8 @@ app.MapMethods("/", getOrHead, () => Results.Redirect(SitePages.Path(SitePage.Ho
 foreach (var (from, to) in SitePages.LegacyRedirects)
     app.MapMethods(from, getOrHead, () => Results.Redirect(to, permanent: true)).ExcludeFromDescription();
 
+// A login for the placeholder owner (from user secrets), where the placeholder data is seeded too.
+if (app.Environment.IsDevelopment() || app.Environment.IsStaging())
+    await app.EnsureDevelopmentOwnerAsync();
 
 app.Run();

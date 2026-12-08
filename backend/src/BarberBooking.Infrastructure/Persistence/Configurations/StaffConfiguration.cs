@@ -1,4 +1,5 @@
 using BarberBooking.Domain.Entities;
+using BarberBooking.Infrastructure.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -26,6 +27,11 @@ public class StaffConfiguration : IEntityTypeConfiguration<Staff>
                 "StaffServices",
                 r => r.HasOne<Service>().WithMany().HasForeignKey("ServiceId").OnDelete(DeleteBehavior.ClientCascade),
                 l => l.HasOne<Staff>().WithMany().HasForeignKey("StaffId").OnDelete(DeleteBehavior.Cascade));
+
+        // Optional login. One login = at most one staff member (unique; SQL Server filters out NULLs for
+        // a unique index on a nullable column). Deleting the login keeps the staff member and its history.
+        builder.HasOne<AppUser>().WithOne().HasForeignKey<Staff>(s => s.UserId).OnDelete(DeleteBehavior.SetNull);
+        builder.HasIndex(s => s.UserId).IsUnique();
 
         builder.HasMany(s => s.WorkingHours).WithOne(w => w.Staff).HasForeignKey(w => w.StaffId).OnDelete(DeleteBehavior.Cascade);
         builder.HasMany(s => s.TimeOffs).WithOne(t => t.Staff).HasForeignKey(t => t.StaffId).OnDelete(DeleteBehavior.Cascade);

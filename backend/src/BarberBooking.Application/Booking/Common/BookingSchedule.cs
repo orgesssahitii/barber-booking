@@ -24,16 +24,22 @@ public sealed record StaffDaySchedule(IReadOnlyList<AvailableSlot> Slots, int Ap
 /// Shared booking rules and the data loading for the SlotCalculator. Used by the slots query and by
 /// every command that books or moves an appointment, so all of them see availability the same way.
 /// </summary>
-public sealed class BookingSchedule(IApplicationDbContext db)
+public sealed class BookingSchedule(IApplicationDbContext db, ICurrentShop currentShop)
 {
     public const int MaxDaysAhead = 28;
     public const int MinimumLeadMinutes = 60;
 
-    public Task<ShopInfo?> FindShopAsync(string slug, CancellationToken cancellationToken) =>
-        db.Shops.AsNoTracking()
+    /// <summary>Public requests: the shop named in the URL, which also becomes the request's shop (query filters).</summary>
+    public async Task<ShopInfo?> FindShopAsync(string slug, CancellationToken cancellationToken)
+    {
+        var shop = await db.Shops.AsNoTracking()
             .Where(s => s.Slug == slug)
             .Select(s => new ShopInfo(s.Id, s.Slug, s.Name, s.TimeZone, s.SlotIntervalMinutes, s.CancellationCutoffHours))
             .SingleOrDefaultAsync(cancellationToken);
+        if (shop is not null)
+            currentShop.Use(shop.Id);
+        return shop;
+    }
 
     public Task<ShopInfo?> FindShopAsync(int shopId, CancellationToken cancellationToken) =>
         db.Shops.AsNoTracking()

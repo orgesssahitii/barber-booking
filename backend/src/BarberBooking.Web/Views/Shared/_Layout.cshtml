@@ -165,8 +165,8 @@
         </div>
     </footer>
 
-    @* Phones: booking and calling always one tap away. Hidden on the booking page itself. *@
-    @if (current?.Page != SitePage.Booking)
+    @* Phones: booking and calling always one tap away. Hidden on the booking page itself and staff pages. *@
+    @if (current?.Page != SitePage.Booking && ViewData["HideMobileCta"] is not true)
     {
         <div class="mobile-cta">
             @if (site?.PhoneHref is { } phoneHref)

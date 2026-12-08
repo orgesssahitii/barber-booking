@@ -13,7 +13,7 @@ public static class DependencyInjection
     /// Registers everything Infrastructure provides (database now; email, file storage later).
     /// <paramref name="seedPlaceholderData"/>: run the Olluri Hair placeholder seed on migrate. Only for
     /// Development and Staging; never in Production, where real data is entered by the shop.
-    /// Needs an <see cref="ICurrentUser"/> registration (for the audit trail).
+    /// Needs <see cref="ICurrentUser"/> (audit trail) and <see cref="ICurrentShop"/> (tenant query filters) registrations.
     /// </summary>
     public static IServiceCollection AddInfrastructure(
         this IServiceCollection services, string connectionString, bool seedPlaceholderData)

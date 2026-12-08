@@ -23,7 +23,7 @@ public sealed class AuditSaveChangesInterceptor(ICurrentUser currentUser, TimePr
 {
     private static readonly HashSet<Type> AuditedTypes =
     [
-        typeof(Appointment), typeof(Customer), typeof(Service), typeof(Staff),
+        typeof(Shop), typeof(Appointment), typeof(Customer), typeof(Service), typeof(Staff),
         typeof(OpeningHours), typeof(WorkingHours), typeof(TimeOff)
     ];
 
@@ -210,7 +210,8 @@ public sealed class AuditSaveChangesInterceptor(ICurrentUser currentUser, TimePr
 
             logs.Add(new AuditLog
             {
-                ShopId = await shops.ShopIdOf(snapshot!),
+                // A Shop row is its own tenant.
+                ShopId = pending.Entry.Entity is Shop ? (int)snapshot!["Id"]! : await shops.ShopIdOf(snapshot!),
                 EntityName = pending.Entry.Metadata.ClrType.Name,
                 EntityId = KeyOf(pending.Entry, snapshot!),
                 Action = pending.Action,
@@ -278,7 +279,9 @@ public sealed class AuditSaveChangesInterceptor(ICurrentUser currentUser, TimePr
                 .FirstOrDefault(e => Equals(e.Property("Id").CurrentValue, id))?.Entity;
             var shopId = tracked is not null
                 ? shopOf(tracked)
+                // Tenant filter ignored: this only reads the owner of a row being saved (the seed has no current shop).
                 : await _single(_context.Set<T>().AsNoTracking()
+                    .IgnoreQueryFilters([TenantFilter.Name])
                     .Where(e => EF.Property<int>(e, "Id") == id)
                     .Select(e => EF.Property<int>(e, "ShopId")));
 

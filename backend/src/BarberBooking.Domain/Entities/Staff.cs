@@ -12,6 +12,9 @@ public class Staff
     public string Color { get; set; } = "#3B82F6";   // calendar colour (hex)
     public bool IsActive { get; set; } = true;
 
+    /// <summary>The login of this person (Identity user id); null = no login (e.g. a stylist who never uses the dashboard).</summary>
+    public int? UserId { get; set; }
+
     public Shop Shop { get; set; } = null!;
 
     // Many-to-many (EF skip navigations; join tables are generated)
