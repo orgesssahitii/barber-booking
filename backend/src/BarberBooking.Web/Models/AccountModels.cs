@@ -1,3 +1,5 @@
+using BarberBooking.Web.Localization;
+
 namespace BarberBooking.Web.Models;
 
 /// <summary>The login form. Only what the form posts; the page adds the error and notices.</summary>
@@ -15,4 +17,5 @@ public sealed record LoginPageModel(LoginForm Form, string? Error, bool LoggedOu
 public sealed record LogoutPageModel(string? DisplayName);
 
 /// <summary>Placeholder dashboard page until the React dashboard arrives.</summary>
-public sealed record DashboardPageModel(string DisplayName, string Role);
+/// <summary>The dashboard page: only the language; the React app loads everything else from /api/staff.</summary>
+public sealed record DashboardPageModel(SiteLanguage Language);

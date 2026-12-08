@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using BarberBooking.Application.Calendar.Common;
 using BarberBooking.Application.Calendar.GetCalendar;
+using BarberBooking.Application.Calendar.GetCalendarSetup;
 using BarberBooking.Application.Calendar.QuickAdd;
 using BarberBooking.Application.Calendar.TimeOff;
 using BarberBooking.Application.Calendar.UpdateAppointment;
@@ -63,6 +64,11 @@ public static class StaffApi
             .WithSummary("Change the slot interval and the customers' cancellation cutoff (Owner only).")
             .Produces<ShopSettingsDto>()
             .ProducesValidationProblem();
+
+        group.MapGet("/calendar-setup", GetCalendarSetup)
+            .WithName("GetCalendarSetup")
+            .WithSummary("What the calendar needs once: shop clock settings, opening hours, departments, services, staff with shifts.")
+            .Produces<CalendarSetupDto>();
 
         group.MapGet("/appointments", GetCalendar)
             .WithName("GetCalendar")
@@ -183,6 +189,12 @@ public static class StaffApi
     }
 
     // ---------- appointments ----------
+
+    private static async Task<IResult> GetCalendarSetup(GetCalendarSetupHandler handler, CancellationToken cancellationToken)
+    {
+        var result = await handler.HandleAsync(cancellationToken);
+        return result.IsSuccess ? TypedResults.Ok(result.Value) : result.Error!.ToProblem();
+    }
 
     private static async Task<IResult> GetCalendar(
         string? from, string? to, int? departmentId, int? staffId, bool? includeCancelled,

@@ -1,3 +1,4 @@
+using BarberBooking.Application.Calendar.GetCalendarSetup;
 using BarberBooking.Application.Booking.Common;
 using BarberBooking.Application.Common;
 using BarberBooking.Application.Booking.CreateAppointment;
@@ -44,6 +45,7 @@ public static class DependencyInjection
         services.AddScoped<StaffAppointments>();
         services.AddScoped<StaffBookingRules>();
         services.AddScoped<GetCalendarHandler>();
+        services.AddScoped<GetCalendarSetupHandler>();
         services.AddScoped<QuickAddAppointmentHandler>();
         services.AddScoped<UpdateStaffAppointmentHandler>();
         services.AddScoped<TimeOffHandlers>();

@@ -5,6 +5,7 @@ using BarberBooking.Application;
 using BarberBooking.Application.Common;
 using BarberBooking.Infrastructure;
 using BarberBooking.Web.Api;
+using BarberBooking.Web.Diagnostics;
 using BarberBooking.Web.Frontend;
 using BarberBooking.Web.Localization;
 using BarberBooking.Web.Realtime;
@@ -85,6 +86,9 @@ app.UseSerilogRequestLogging(options => options.EnrichDiagnosticContext = (diagn
     diagnostics.Set("RequestId", http.TraceIdentifier);
     diagnostics.Set("ClientIp", http.Connection.RemoteIpAddress?.ToString());
 });
+
+// Inside request logging: a cancelled request is logged as one quiet 499 line, not as an error.
+app.UseMiddleware<ClientAbortMiddleware>();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

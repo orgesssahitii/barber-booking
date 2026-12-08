@@ -70,7 +70,7 @@ public partial class AuthenticationTests(DatabaseFixture fixture) : IntegrationT
             me.GetProperty("shopId").GetInt32());
 
         var dashboard = await session.Client.GetStringAsync("/admin", Ct);
-        Assert.Contains("Arben", dashboard);
+        Assert.Contains("id=\"admin-root\"", dashboard);
     }
 
     [Fact]

@@ -6,9 +6,10 @@ import react from '@vitejs/plugin-react'
 // The React parts of the site are "islands" inside server-rendered MVC pages, not a single-page app
 // with its own index.html. Each island has an entry file; the MVC page loads the entry it needs.
 //   booking - booking widget on /sq/rezervo, /en/booking and the manage-booking page
-//   (later) admin - staff dashboard on /admin
+//   admin   - staff dashboard on /admin (React Router inside, basename /admin)
 const entries = {
   booking: 'src/entries/booking.tsx',
+  admin: 'src/entries/admin.tsx',
 }
 
 // Where `npm run build` writes: the MVC app's wwwroot, served at /app/.

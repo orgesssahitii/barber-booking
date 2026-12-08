@@ -77,5 +77,6 @@
   <data name="Logout.Cancel" xml:space="preserve"><value>Kthehu</value></data>
   <data name="Logout.Done" xml:space="preserve"><value>Keni dalë nga llogaria.</value></data>
   <data name="Dashboard.Title" xml:space="preserve"><value>Paneli i stafit</value></data>
-  <data name="Dashboard.Welcome" xml:space="preserve"><value>Mirë se vini, {0}. Kalendari vjen së shpejti.</value></data>
+  <data name="Dashboard.Loading" xml:space="preserve"><value>Duke ngarkuar kalendarin…</value></data>
+  <data name="Dashboard.NoScript" xml:space="preserve"><value>Paneli i stafit ka nevojë për JavaScript. Aktivizojeni dhe rifreskoni faqen.</value></data>
 </root>

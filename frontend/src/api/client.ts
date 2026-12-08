@@ -47,9 +47,17 @@ export class NetworkError extends Error {
 
 export type QueryParams = Record<string, string | number | null | undefined>
 
+export interface SendOptions {
+  body?: unknown
+  headers?: Record<string, string>
+  signal?: AbortSignal
+}
+
 export interface ApiClient {
   get<T>(path: string, params?: QueryParams, signal?: AbortSignal): Promise<T>
   post<T>(path: string, body?: unknown, signal?: AbortSignal): Promise<T>
+  /** Any method (PUT, PATCH, DELETE...), with extra headers: the staff API adds its antiforgery header. */
+  send<T>(method: string, path: string, options?: SendOptions): Promise<T>
 }
 
 export function createApiClient(baseUrl: string, fetchImpl: typeof fetch = (...args) => fetch(...args)): ApiClient {
@@ -80,6 +88,15 @@ export function createApiClient(baseUrl: string, fetchImpl: typeof fetch = (...a
   }
 
   return {
+    send: (method, path, options = {}) =>
+      send(method, path, {
+        headers: {
+          ...(options.body === undefined ? {} : { 'Content-Type': 'application/json' }),
+          ...options.headers,
+        },
+        ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }),
+        ...(options.signal ? { signal: options.signal } : {}),
+      }),
     get: (path, params, signal) => send('GET', path + toQueryString(params), signal ? { signal } : {}),
     post: (path, body, signal) =>
       send('POST', path, {

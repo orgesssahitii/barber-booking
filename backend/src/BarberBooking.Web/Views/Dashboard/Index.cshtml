@@ -1,17 +1,29 @@
 @model DashboardPageModel
-@* Placeholder until the React dashboard (entry "admin") is mounted here. *@
-<section class="page-header">
-    <div class="container auth-container">
-        <span class="kicker">@Model.Role</span>
-        <h1>@T["Dashboard.Title"]</h1>
+@*
+    The staff dashboard is a React island (entry "admin"). React mounts into #admin-root, reads the data-*
+    attributes and replaces the loading text. Everything else comes from /api/staff and /hubs/calendar.
+*@
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = T["Dashboard.Title"];
+}
+<div id="admin-root"
+     class="admin-boot"
+     data-language="@Model.Language.Code"
+     data-base-path="@SitePages.Dashboard"
+     data-api-base="/api/staff"
+     data-hub-url="/hubs/calendar"
+     data-login-url="@SitePages.Login(Model.Language)"
+     data-logout-url-sq="@SitePages.Logout(SiteLanguage.Albanian)"
+     data-logout-url-en="@SitePages.Logout(SiteLanguage.English)"
+     data-site-url-sq="@SitePages.Path(SitePage.Home, SiteLanguage.Albanian)"
+     data-site-url-en="@SitePages.Path(SitePage.Home, SiteLanguage.English)">
+    <div>
+        <p>@T["Dashboard.Loading"]</p>
+        <noscript><p>@T["Dashboard.NoScript"]</p></noscript>
     </div>
-</section>
+</div>
 
-<section class="pb-5 pt-3">
-    <div class="container auth-container">
-        <p class="prose">@T["Dashboard.Welcome", Model.DisplayName]</p>
-        <form method="post" asp-antiforgery="true" action="@SitePages.Logout(SiteLanguage.Current)" class="mt-4">
-            <button type="submit" class="btn btn-ghost">@T["Logout.Submit"]</button>
-        </form>
-    </div>
-</section>
+@section Scripts {
+    <vite-entry name="admin" />
+}

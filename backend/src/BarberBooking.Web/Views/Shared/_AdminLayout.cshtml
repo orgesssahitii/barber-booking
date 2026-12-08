@@ -1,0 +1,25 @@
+@* Layout of the staff dashboard: no public navigation, footer or SEO tags; the React app fills the screen. *@
+<!DOCTYPE html>
+<html lang="@SiteLanguage.Current.Code">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>@ViewData["Title"]</title>
+    <meta name="theme-color" content="#f6f4ef" />
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap" />
+    <style>
+        /* Until the app's own styles load: a calm loading screen, no flash of unstyled text. */
+        html, body { margin: 0; min-height: 100%; background: #f6f4ef; color: #1c1b19; font-family: Inter, system-ui, sans-serif; }
+        .admin-boot { display: grid; place-items: center; min-height: 100vh; padding: 1.5rem; text-align: center; }
+        .admin-boot a { color: inherit; }
+    </style>
+</head>
+<body>
+    @RenderBody()
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
