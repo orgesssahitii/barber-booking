@@ -1,0 +1,93 @@
+/* Booking widget. It lives inside the MVC layout, which already loads site.css (colour + font
+   variables in :root) and Bootstrap. Everything here is scoped under .bb so it cannot leak into the
+   rest of the page, and it uses the site's variables so it looks like part of the site. The fallback
+   values after the comma only matter when the variables are missing (e.g. in tests). */
+
+.bb {
+  --bb-bg: var(--charcoal-2, #1f1f23);
+  --bb-bg-raised: var(--charcoal-3, #2a2a2f);
+  --bb-line: var(--line, rgba(255, 255, 255, 0.09));
+  --bb-text: var(--cream, #f3eee6);
+  --bb-muted: var(--muted, #aba497);
+  --bb-accent: var(--accent, #c9a46a);
+  --bb-accent-strong: var(--accent-strong, #dcb97e);
+  --bb-accent-ink: var(--accent-ink, #1b1509);
+  --bb-radius: var(--radius, 14px);
+  --bb-serif: var(--font-serif, Georgia, serif);
+  --bb-sans: var(--font-sans, system-ui, sans-serif);
+
+  color: var(--bb-text);
+  font-family: var(--bb-sans);
+}
+
+.bb *,
+.bb *::before,
+.bb *::after {
+  box-sizing: border-box;
+}
+
+.bb :focus-visible {
+  outline: 2px solid var(--bb-accent-strong);
+  outline-offset: 3px;
+}
+
+.bb-title {
+  font-family: var(--bb-serif);
+  font-size: 1.6rem;
+  margin: 0 0 1rem;
+}
+
+.bb-status {
+  color: var(--bb-muted);
+  padding: 1rem 0;
+}
+
+.bb-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.bb-list > li {
+  background: var(--bb-bg);
+  border: 1px solid var(--bb-line);
+  border-radius: var(--bb-radius);
+  padding: 1rem 1.25rem;
+}
+
+/* Buttons: same pill shape as the site's .btn-accent / .btn-ghost, without depending on Bootstrap. */
+.bb-button {
+  appearance: none;
+  border-radius: 999px;
+  border: 1px solid var(--bb-accent);
+  background: var(--bb-accent);
+  color: var(--bb-accent-ink);
+  font: inherit;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 0.75rem 1.5rem;
+  cursor: pointer;
+}
+
+.bb-button:hover {
+  background: var(--bb-accent-strong);
+  border-color: var(--bb-accent-strong);
+}
+
+.bb-button--ghost {
+  background: transparent;
+  color: var(--bb-text);
+  border-color: rgba(243, 238, 230, 0.35);
+}
+
+.bb-button--ghost:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--bb-text);
+}
+
+.bb-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

@@ -13,7 +13,7 @@ public sealed class SeoController(IOptions<SiteOptions> options) : Controller
     private static readonly XNamespace Sitemap = "http://www.sitemaps.org/schemas/sitemap/0.9";
     private static readonly XNamespace Xhtml = "http://www.w3.org/1999/xhtml";
 
-    [HttpGet("/sitemap.xml")]
+    [HttpGetOrHead("/sitemap.xml")]
     [ResponseCache(Duration = 3600)]
     public IActionResult SitemapXml()
     {
@@ -37,7 +37,7 @@ public sealed class SeoController(IOptions<SiteOptions> options) : Controller
         return Content(document.Declaration + Environment.NewLine + document.Root, "application/xml", Encoding.UTF8);
     }
 
-    [HttpGet("/robots.txt")]
+    [HttpGetOrHead("/robots.txt")]
     [ResponseCache(Duration = 3600)]
     public IActionResult RobotsTxt() => Content(
         $"""

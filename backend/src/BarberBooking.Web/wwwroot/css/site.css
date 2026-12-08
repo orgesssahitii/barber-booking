@@ -203,3 +203,6 @@ a.contact-value:hover { color: var(--accent-strong); }
 /* ---------- misc ---------- */
 .prose { max-width: 42rem; font-size: 1.1rem; color: rgba(243, 238, 230, 0.88); }
 .notice { border-left: 3px solid var(--accent); padding: 1.25rem 1.5rem; background: var(--charcoal-2); border-radius: 0 var(--radius) var(--radius) 0; }
+
+/* Booking page: the React widget (#booking-root) gets a comfortable reading width. */
+.booking-container { max-width: 44rem; }

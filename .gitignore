@@ -488,3 +488,8 @@ CLAUDE.local.md
 
 # Application log files (Serilog rolling files)
 logs/
+
+# Frontend: build output (npm run build writes the React islands into the MVC app's wwwroot)
+backend/src/BarberBooking.Web/wwwroot/app/
+frontend/coverage/
+frontend/*.tsbuildinfo

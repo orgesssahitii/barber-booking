@@ -27,7 +27,7 @@
   <data name="Meta.Contact.Title" xml:space="preserve"><value>Kontakti, orari dhe vendndodhja</value></data>
   <data name="Meta.Contact.Description" xml:space="preserve"><value>Adresa, numri i telefonit, orari i punës dhe harta për të na gjetur në Prishtinë.</value></data>
   <data name="Meta.Booking.Title" xml:space="preserve"><value>Rezervo online</value></data>
-  <data name="Meta.Booking.Description" xml:space="preserve"><value>Rezervimi online vjen së shpejti. Deri atëherë, na telefononi për të caktuar termin.</value></data>
+  <data name="Meta.Booking.Description" xml:space="preserve"><value>Rezervoni terminin online për një minutë: zgjidhni shërbimin, stilistin dhe një orar të lirë.</value></data>
   <data name="Home.Hero.Kicker" xml:space="preserve"><value>Sallon flokësh · Prishtinë</value></data>
   <data name="Home.Hero.Tagline" xml:space="preserve"><value>Qethje, mjekër, ngjyrosje dhe stilim – për meshkuj dhe femra.</value></data>
   <data name="Home.About.Title" xml:space="preserve"><value>Mirë se vini</value></data>
@@ -53,8 +53,8 @@
   <data name="Contact.Email" xml:space="preserve"><value>Email</value></data>
   <data name="Contact.Social" xml:space="preserve"><value>Na ndiqni</value></data>
   <data name="Contact.MapTitle" xml:space="preserve"><value>Harta e vendndodhjes së {0}</value></data>
-  <data name="Booking.Title" xml:space="preserve"><value>Rezervimi online vjen së shpejti</value></data>
-  <data name="Booking.Text" xml:space="preserve"><value>Së shpejti do të mund të zgjidhni shërbimin, stilistin dhe orarin direkt këtu. Deri atëherë, na telefononi dhe ne ju gjejmë një termin.</value></data>
+  <data name="Booking.Title" xml:space="preserve"><value>Rezervoni një termin</value></data>
+  <data name="Booking.Text" xml:space="preserve"><value>Formulari i rezervimit po ngarkohet. Nëse nuk shfaqet, na telefononi dhe ne ju gjejmë një termin.</value></data>
   <data name="Page.Error.Title" xml:space="preserve"><value>Diçka shkoi keq</value></data>
   <data name="Page.Error.Text" xml:space="preserve"><value>Na vjen keq, ndodhi një gabim. Ju lutemi provoni përsëri.</value></data>
   <data name="Page.NotFound.Title" xml:space="preserve"><value>Faqja nuk u gjet</value></data>

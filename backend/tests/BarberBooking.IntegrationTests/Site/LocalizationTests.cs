@@ -47,6 +47,16 @@ public class LocalizationTests(DatabaseFixture fixture) : IntegrationTest(fixtur
         Assert.Equal("/sq/rezervo", response.Headers.Location?.OriginalString);
     }
 
+    [Fact]
+    public async Task Website_page_answers_head_requests()
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Head, "/sq/sherbimet");
+        var response = await Client.SendAsync(request, Ct);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("text/html", response.Content.Headers.ContentType?.MediaType);
+    }
+
     [Theory]
     [InlineData("/sherbimet", "/sq/sherbimet")]
     [InlineData("/galeria", "/sq/galeria")]

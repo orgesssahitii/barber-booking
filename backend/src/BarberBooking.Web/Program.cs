@@ -5,6 +5,7 @@ using BarberBooking.Application;
 using BarberBooking.Application.Common;
 using BarberBooking.Infrastructure;
 using BarberBooking.Web.Api;
+using BarberBooking.Web.Frontend;
 using BarberBooking.Web.Localization;
 using BarberBooking.Web.Security;
 using BarberBooking.Web.Site;
@@ -48,6 +49,11 @@ builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadReq
 builder.Services.AddOpenApi();
 
 builder.Services.Configure<SiteOptions>(builder.Configuration.GetSection(SiteOptions.Section));
+
+// React islands (booking widget, later the dashboard): <vite-entry> tag helper + the build's manifest.
+builder.Services.Configure<ViteOptions>(builder.Configuration.GetSection(ViteOptions.Section));
+builder.Services.AddSingleton<ViteManifest>();
+builder.Services.AddHttpContextAccessor();
 
 var connectionString = builder.Configuration.GetConnectionString("BarberBooking")
     ?? throw new InvalidOperationException("Connection string 'BarberBooking' is not configured.");

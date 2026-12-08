@@ -22,4 +22,37 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <!--
+    Frontend (React islands in ../../../frontend). `npm run build` writes into wwwroot/app/ (gitignored).
+    `dotnet publish` builds it automatically; a normal `dotnet build` does not (during development the Vite
+    dev server serves the scripts). Force it with -p:BuildFrontend=true, skip it with -p:BuildFrontend=false.
+  -->
+  <PropertyGroup>
+    <FrontendRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '..', '..', '..', 'frontend'))</FrontendRoot>
+    <FrontendOutput>wwwroot\app\</FrontendOutput>
+    <!-- _IsPublishing is set by `dotnet publish`. -->
+    <BuildFrontend Condition="'$(BuildFrontend)' == '' and '$(_IsPublishing)' == 'true'">true</BuildFrontend>
+  </PropertyGroup>
+
+  <!--
+    Runs before the static web assets are collected, so the freshly built files are part of the build's
+    static asset manifest (served by MapStaticAssets with caching headers) and are copied on publish.
+  -->
+  <Target Name="BuildFrontend" BeforeTargets="ResolveProjectStaticWebAssets" Condition="'$(BuildFrontend)' == 'true'">
+    <Exec Command="node --version" ContinueOnError="true" StandardOutputImportance="low">
+      <Output TaskParameter="ExitCode" PropertyName="NodeExitCode" />
+    </Exec>
+    <Error Condition="'$(NodeExitCode)' != '0'" Text="Node.js is required to build the frontend (https://nodejs.org). Skip it with -p:BuildFrontend=false." />
+
+    <Message Importance="high" Text="Building the frontend (npm ci + npm run build) in $(FrontendRoot)" />
+    <Exec WorkingDirectory="$(FrontendRoot)" Command="npm ci --no-audit --no-fund" />
+    <Exec WorkingDirectory="$(FrontendRoot)" Command="npm run build" />
+
+    <!-- Items are globbed when the project is loaded, before the files above existed: glob again. -->
+    <ItemGroup>
+      <Content Remove="$(FrontendOutput)**" />
+      <Content Include="$(FrontendOutput)**" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+
 </Project>

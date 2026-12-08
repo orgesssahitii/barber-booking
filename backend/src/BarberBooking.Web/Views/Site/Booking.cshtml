@@ -1,5 +1,6 @@
 @model SitePageModel
-@* Placeholder until the React booking widget is mounted here. *@
+@* The booking widget is a React island: React mounts into #booking-root and reads the data-* attributes.
+   The content inside is the fallback shown until React replaces it (or if JavaScript is off or fails). *@
 <section class="page-header">
     <div class="container">
         <span class="kicker">@T["Meta.Booking.Title"]</span>
@@ -8,16 +9,26 @@
 </section>
 
 <section class="pb-5 pt-3">
-    <div class="container">
-        <div class="notice">
-            <p class="prose mb-4">@T["Booking.Text"]</p>
-            <div class="d-flex flex-wrap gap-2">
-                @if (Model.PhoneHref is not null)
-                {
-                    <a class="btn btn-accent" href="@Model.PhoneHref">@T["Button.Call"] · @Model.Shop.Phone</a>
-                }
-                <a class="btn btn-ghost" href="@SitePages.Path(SitePage.Services)">@T["Button.SeeServices"]</a>
+    <div class="container booking-container">
+        <div id="booking-root"
+             data-shop-slug="@Model.Shop.Slug"
+             data-language="@SiteLanguage.Current.Code"
+             data-api-base="@Url.Content("~/api/public")"
+             data-mode="book">
+            <div class="notice">
+                <p class="prose mb-4">@T["Booking.Text"]</p>
+                <div class="d-flex flex-wrap gap-2">
+                    @if (Model.PhoneHref is not null)
+                    {
+                        <a class="btn btn-accent" href="@Model.PhoneHref">@T["Button.Call"] · @Model.Shop.Phone</a>
+                    }
+                    <a class="btn btn-ghost" href="@SitePages.Path(SitePage.Services)">@T["Button.SeeServices"]</a>
+                </div>
             </div>
         </div>
     </div>
 </section>
+
+@section Scripts {
+    <vite-entry name="booking" />
+}

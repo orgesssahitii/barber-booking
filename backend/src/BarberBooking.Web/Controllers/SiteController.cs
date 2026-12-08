@@ -23,8 +23,8 @@ public sealed class SiteController(
 
     private string ShopSlug => options.Value.ShopSlug;
 
-    [HttpGet(SitePages.HomeSq)]
-    [HttpGet(SitePages.HomeEn)]
+    [HttpGetOrHead(SitePages.HomeSq)]
+    [HttpGetOrHead(SitePages.HomeEn)]
     public async Task<IActionResult> Home(CancellationToken cancellationToken)
     {
         var site = await LoadSiteAsync(cancellationToken);
@@ -32,13 +32,13 @@ public sealed class SiteController(
         return View(new HomePageModel(site.Shop, site.Today, images));
     }
 
-    [HttpGet(SitePages.ServicesSq)]
-    [HttpGet(SitePages.ServicesEn)]
+    [HttpGetOrHead(SitePages.ServicesSq)]
+    [HttpGetOrHead(SitePages.ServicesEn)]
     public async Task<IActionResult> Services(CancellationToken cancellationToken) =>
         View(await LoadSiteAsync(cancellationToken));
 
-    [HttpGet(SitePages.GallerySq)]
-    [HttpGet(SitePages.GalleryEn)]
+    [HttpGetOrHead(SitePages.GallerySq)]
+    [HttpGetOrHead(SitePages.GalleryEn)]
     public async Task<IActionResult> Gallery(CancellationToken cancellationToken)
     {
         var site = await LoadSiteAsync(cancellationToken);
@@ -46,13 +46,13 @@ public sealed class SiteController(
         return View(new GalleryPageModel(site.Shop, site.Today, images));
     }
 
-    [HttpGet(SitePages.ContactSq)]
-    [HttpGet(SitePages.ContactEn)]
+    [HttpGetOrHead(SitePages.ContactSq)]
+    [HttpGetOrHead(SitePages.ContactEn)]
     public async Task<IActionResult> Contact(CancellationToken cancellationToken) =>
         View(await LoadSiteAsync(cancellationToken));
 
-    [HttpGet(SitePages.BookingSq)]
-    [HttpGet(SitePages.BookingEn)]
+    [HttpGetOrHead(SitePages.BookingSq)]
+    [HttpGetOrHead(SitePages.BookingEn)]
     public async Task<IActionResult> Booking(CancellationToken cancellationToken) =>
         View(await LoadSiteAsync(cancellationToken));
 
