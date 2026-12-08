@@ -1,5 +1,6 @@
 using BarberBooking.Application.Common;
 using BarberBooking.Domain.Enums;
+using BarberBooking.Domain.Scheduling;
 using Microsoft.EntityFrameworkCore;
 
 namespace BarberBooking.Application.Booking.ManageAppointment;
@@ -12,6 +13,7 @@ namespace BarberBooking.Application.Booking.ManageAppointment;
 public sealed class CancelAppointmentHandler(
     IApplicationDbContext db,
     ManagedAppointments appointments,
+    ICalendarNotifier notifier,
     TimeProvider clock)
 {
     public async Task<Result<AppointmentDetails>> HandleAsync(string token, CancellationToken cancellationToken = default)
@@ -37,6 +39,10 @@ public sealed class CancelAppointmentHandler(
             {
                 return ManagedAppointments.ChangedConcurrently();
             }
+
+            await notifier.NotifyAsync(new CalendarChange(shop.Id, CalendarChangeKinds.AppointmentUpdated,
+                [appointment.StaffId], [ShopTime.LocalDate(appointment.StartUtc, shop.TimeZone)], appointment.Id, appointment.Source),
+                cancellationToken);
         }
 
         return await appointments.ToDetailsAsync(appointment, shop, nowUtc, cancellationToken);

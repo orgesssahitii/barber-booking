@@ -31,7 +31,7 @@ public partial class AuthenticationTests(DatabaseFixture fixture) : IntegrationT
     [InlineData("/en/login", "Log in", "/sq/hyrje")]
     public async Task Login_page_renders_in_both_languages_and_is_not_indexed(string path, string heading, string otherLanguage)
     {
-        using var session = StaffSession.Create(Fixture);
+        await using var session = StaffSession.Create(Fixture);
         var response = await session.Client.GetAsync(path, Ct);
         var html = WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync(Ct));
 
@@ -48,7 +48,7 @@ public partial class AuthenticationTests(DatabaseFixture fixture) : IntegrationT
     public async Task Correct_password_signs_in_with_a_secure_session_cookie_and_claims()
     {
         var userId = await CreateOwnerAsync();
-        using var session = StaffSession.Create(Fixture);
+        await using var session = StaffSession.Create(Fixture);
 
         var response = await session.PostLoginAsync(OwnerEmail, StaffSession.Password);
 
@@ -77,7 +77,7 @@ public partial class AuthenticationTests(DatabaseFixture fixture) : IntegrationT
     public async Task Remember_me_makes_the_cookie_last_14_days()
     {
         await CreateOwnerAsync();
-        using var session = StaffSession.Create(Fixture);
+        await using var session = StaffSession.Create(Fixture);
 
         var response = await session.PostLoginAsync(OwnerEmail, StaffSession.Password, rememberMe: true);
 
@@ -90,7 +90,7 @@ public partial class AuthenticationTests(DatabaseFixture fixture) : IntegrationT
     public async Task Wrong_password_and_unknown_email_get_the_same_generic_message()
     {
         await CreateOwnerAsync();
-        using var session = StaffSession.Create(Fixture);
+        await using var session = StaffSession.Create(Fixture);
 
         var wrongPassword = await session.PostLoginAsync(OwnerEmail, "not-the-password");
         var unknownEmail = await session.PostLoginAsync("nobody@example.test", "not-the-password");
@@ -109,7 +109,7 @@ public partial class AuthenticationTests(DatabaseFixture fixture) : IntegrationT
     public async Task Five_wrong_passwords_lock_the_account_for_15_minutes()
     {
         var userId = await CreateOwnerAsync();
-        using var session = StaffSession.Create(Fixture);
+        await using var session = StaffSession.Create(Fixture);
         var token = await session.GetFormTokenAsync("/sq/hyrje");
 
         for (var i = 0; i < 5; i++)
@@ -132,7 +132,7 @@ public partial class AuthenticationTests(DatabaseFixture fixture) : IntegrationT
     {
         await CreateOwnerAsync();
         await QueryDbAsync(db => db.Staff.Where(s => s.Id == Seed.Arben).ExecuteUpdateAsync(u => u.SetProperty(s => s.IsActive, false), Ct));
-        using var session = StaffSession.Create(Fixture);
+        await using var session = StaffSession.Create(Fixture);
 
         var response = await session.PostLoginAsync(OwnerEmail, StaffSession.Password);
 
@@ -144,7 +144,7 @@ public partial class AuthenticationTests(DatabaseFixture fixture) : IntegrationT
     public async Task Login_without_the_form_token_is_rejected()
     {
         await CreateOwnerAsync();
-        using var session = StaffSession.Create(Fixture);
+        await using var session = StaffSession.Create(Fixture);
 
         var response = await session.Client.PostAsync("/sq/hyrje", new FormUrlEncodedContent(new Dictionary<string, string>
         {
@@ -163,7 +163,7 @@ public partial class AuthenticationTests(DatabaseFixture fixture) : IntegrationT
     public async Task Return_url_must_stay_on_this_site(string returnUrl, string expected)
     {
         await CreateOwnerAsync();
-        using var session = StaffSession.Create(Fixture);
+        await using var session = StaffSession.Create(Fixture);
 
         var response = await session.PostLoginAsync(OwnerEmail, StaffSession.Password, returnUrl: returnUrl);
 
@@ -175,7 +175,7 @@ public partial class AuthenticationTests(DatabaseFixture fixture) : IntegrationT
     public async Task Logout_ends_the_session()
     {
         await CreateOwnerAsync();
-        using var session = StaffSession.Create(Fixture);
+        await using var session = StaffSession.Create(Fixture);
         await session.LoginAsync(OwnerEmail);
 
         var page = await session.Client.GetStringAsync("/en/logout", Ct);
@@ -193,7 +193,7 @@ public partial class AuthenticationTests(DatabaseFixture fixture) : IntegrationT
     [Fact]
     public async Task Dashboard_page_redirects_to_the_login_page_when_logged_out()
     {
-        using var session = StaffSession.Create(Fixture);
+        await using var session = StaffSession.Create(Fixture);
 
         var response = await session.Client.GetAsync("/admin", Ct);
 
@@ -205,7 +205,7 @@ public partial class AuthenticationTests(DatabaseFixture fixture) : IntegrationT
     public async Task Changes_by_a_logged_in_user_are_stamped_with_their_user_id()
     {
         var userId = await CreateOwnerAsync();
-        using var session = StaffSession.Create(Fixture);
+        await using var session = StaffSession.Create(Fixture);
         await session.LoginAsync(OwnerEmail);
 
         var response = await session.Client.PostAsJsonAsync($"/api/public/{Seed.Slug}/appointments", new

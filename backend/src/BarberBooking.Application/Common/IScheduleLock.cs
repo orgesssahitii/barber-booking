@@ -27,6 +27,13 @@ public static class ScheduleLockKeys
 
     public static string Customer(int shopId, string normalizedPhone) => $"customer:{shopId}:{normalizedPhone}";
 
+    /// <summary>
+    /// Staff-day locks for several days (a move to another day, a time off over a week): ordered by date, then
+    /// staff. The single-day helpers below produce the same order, so all writers agree (no deadlocks).
+    /// </summary>
+    public static IReadOnlyList<string> ForStaffDays(IEnumerable<(int StaffId, DateOnly LocalDate)> staffDays) =>
+        [.. staffDays.Distinct().OrderBy(d => d.LocalDate).ThenBy(d => d.StaffId).Select(d => StaffDay(d.StaffId, d.LocalDate))];
+
     /// <summary>Staff-day locks in ascending staff order (one global order = no deadlocks).</summary>
     public static IReadOnlyList<string> ForStaffDays(IEnumerable<int> staffIds, DateOnly localDate) =>
         [.. staffIds.Distinct().Order().Select(id => StaffDay(id, localDate))];

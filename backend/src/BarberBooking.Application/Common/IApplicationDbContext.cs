@@ -1,5 +1,6 @@
 using BarberBooking.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 
 namespace BarberBooking.Application.Common;
 
@@ -21,4 +22,7 @@ public interface IApplicationDbContext
     DbSet<GalleryImage> GalleryImages { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Change-tracking details of an entity, e.g. to set the RowVersion the client last saw.</summary>
+    EntityEntry<TEntity> Entry<TEntity>(TEntity entity) where TEntity : class;
 }

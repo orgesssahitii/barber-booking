@@ -4,7 +4,12 @@ using BarberBooking.Application.Booking.CreateAppointment;
 using BarberBooking.Application.Booking.GetAvailableSlots;
 using BarberBooking.Application.Booking.ManageAppointment;
 using BarberBooking.Application.Gallery.GetPublishedGallery;
-using BarberBooking.Application.Calendar.GetStaffAppointment;
+using BarberBooking.Application.Calendar.Common;
+using BarberBooking.Application.Calendar.GetCalendar;
+using BarberBooking.Application.Calendar.QuickAdd;
+using BarberBooking.Application.Calendar.TimeOff;
+using BarberBooking.Application.Calendar.UpdateAppointment;
+using BarberBooking.Application.Customers.SearchCustomers;
 using BarberBooking.Application.Settings.GetShopSettings;
 using BarberBooking.Application.Settings.UpdateShopSettings;
 using BarberBooking.Application.Shops.GetPublicShop;
@@ -36,7 +41,13 @@ public static class DependencyInjection
         services.AddScoped<GetPublishedGalleryHandler>();
         services.AddScoped<GetShopSettingsHandler>();
         services.AddScoped<UpdateShopSettingsHandler>();
-        services.AddScoped<GetStaffAppointmentHandler>();
+        services.AddScoped<StaffAppointments>();
+        services.AddScoped<StaffBookingRules>();
+        services.AddScoped<GetCalendarHandler>();
+        services.AddScoped<QuickAddAppointmentHandler>();
+        services.AddScoped<UpdateStaffAppointmentHandler>();
+        services.AddScoped<TimeOffHandlers>();
+        services.AddScoped<SearchCustomersHandler>();
 
         return services;
     }

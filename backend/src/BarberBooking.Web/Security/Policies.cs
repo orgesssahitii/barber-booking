@@ -21,19 +21,26 @@ public static class Policies
 
     /// <summary>
     /// Change one appointment (status, time, staff): Owner/Reception any in their shop, Staff only their own.
-    /// Resource-based: call IAuthorizationService.AuthorizeAsync(user, new AppointmentResource(...), CanEditAppointment).
+    /// Resource-based: call IAuthorizationService.AuthorizeAsync(user, new StaffCalendarResource(...), CanEditAppointment).
     /// </summary>
     public const string CanEditAppointment = nameof(CanEditAppointment);
 
+    /// <summary>Add or remove time off: Owner/Reception for anyone in their shop, Staff for themselves. Resource-based like above.</summary>
+    public const string CanEditTimeOff = nameof(CanEditTimeOff);
+
     public static IServiceCollection AddStaffPolicies(this IServiceCollection services)
     {
-        services.AddSingleton<IAuthorizationHandler, AppointmentAuthorizationHandler>();
+        services.AddSingleton<IAuthorizationHandler, StaffCalendarAuthorizationHandler>();
 
         services.AddAuthorizationBuilder()
             .AddPolicy(CanEditAppointment, policy => policy
                 .RequireAuthenticatedUser()
                 .RequireClaim(AppClaimTypes.ShopId)
-                .AddRequirements(new EditAppointmentRequirement()))
+                .AddRequirements(new EditStaffCalendarRequirement()))
+            .AddPolicy(CanEditTimeOff, policy => policy
+                .RequireAuthenticatedUser()
+                .RequireClaim(AppClaimTypes.ShopId)
+                .AddRequirements(new EditStaffCalendarRequirement()))
             .AddPolicy(CanManageSettings, policy => policy
                 .RequireAuthenticatedUser()
                 .RequireClaim(AppClaimTypes.ShopId)

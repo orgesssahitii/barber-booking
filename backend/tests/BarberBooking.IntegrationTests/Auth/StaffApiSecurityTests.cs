@@ -38,7 +38,7 @@ public class StaffApiSecurityTests(DatabaseFixture fixture) : IntegrationTest(fi
     [InlineData("PUT", "/api/staff/me/language")]
     public async Task Logged_out_requests_get_401_problem_details(string method, string path)
     {
-        using var session = StaffSession.Create(Fixture);
+        await using var session = StaffSession.Create(Fixture);
 
         var response = await session.Client.SendAsync(new HttpRequestMessage(new HttpMethod(method), path)
         {
@@ -54,7 +54,7 @@ public class StaffApiSecurityTests(DatabaseFixture fixture) : IntegrationTest(fi
     public async Task Only_the_owner_may_read_settings(int staffId, string role)
     {
         await StaffSession.CreateLoginAsync(Fixture, staffId, "someone@example.test");
-        using var session = StaffSession.Create(Fixture);
+        await using var session = StaffSession.Create(Fixture);
         await session.LoginAsync("someone@example.test");
 
         var me = await session.Client.GetFromJsonAsync<JsonElement>("/api/staff/me", Ct);
@@ -67,7 +67,7 @@ public class StaffApiSecurityTests(DatabaseFixture fixture) : IntegrationTest(fi
     public async Task Owner_reads_settings()
     {
         await StaffSession.CreateLoginAsync(Fixture, Seed.Arben, "arben@example.test");
-        using var session = StaffSession.Create(Fixture);
+        await using var session = StaffSession.Create(Fixture);
         await session.LoginAsync("arben@example.test");
 
         var settings = await session.Client.GetFromJsonAsync<JsonElement>("/api/staff/settings", Ct);
@@ -80,7 +80,7 @@ public class StaffApiSecurityTests(DatabaseFixture fixture) : IntegrationTest(fi
     public async Task Writes_need_the_antiforgery_header()
     {
         var userId = await StaffSession.CreateLoginAsync(Fixture, Seed.Arben, "arben@example.test");
-        using var session = StaffSession.Create(Fixture);
+        await using var session = StaffSession.Create(Fixture);
         await session.LoginAsync("arben@example.test");
 
         // Logged in, cookie sent, but no header: what a forged cross-site request looks like.
@@ -102,8 +102,8 @@ public class StaffApiSecurityTests(DatabaseFixture fixture) : IntegrationTest(fi
     {
         await StaffSession.CreateLoginAsync(Fixture, Seed.Arben, "arben@example.test");
         await StaffSession.CreateLoginAsync(Fixture, Seed.Vjosa, "vjosa@example.test");
-        using var arben = StaffSession.Create(Fixture);
-        using var vjosa = StaffSession.Create(Fixture);
+        await using var arben = StaffSession.Create(Fixture);
+        await using var vjosa = StaffSession.Create(Fixture);
         await arben.LoginAsync("arben@example.test");
         await vjosa.LoginAsync("vjosa@example.test");
 
@@ -116,7 +116,7 @@ public class StaffApiSecurityTests(DatabaseFixture fixture) : IntegrationTest(fi
     public async Task Invalid_language_is_a_validation_problem()
     {
         await StaffSession.CreateLoginAsync(Fixture, Seed.Arben, "arben@example.test");
-        using var session = StaffSession.Create(Fixture);
+        await using var session = StaffSession.Create(Fixture);
         await session.LoginAsync("arben@example.test");
 
         var response = await session.Client.SendAsync(SetLanguage("de", await session.GetApiTokenAsync()), Ct);

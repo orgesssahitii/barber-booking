@@ -5,7 +5,9 @@ using System.Text.RegularExpressions;
 using BarberBooking.Infrastructure.Identity;
 using BarberBooking.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.Http.Connections;
+using Microsoft.AspNetCore.Mvc.Testing.Handlers;
+using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -15,18 +17,42 @@ namespace BarberBooking.IntegrationTests.Infrastructure;
 /// A browser-like client for staff tests: HTTPS (the login cookie is Secure-only), keeps cookies, does not
 /// follow redirects (so tests can check them), plus helpers to log in and get antiforgery tokens.
 /// </summary>
-public sealed partial class StaffSession(HttpClient client) : IDisposable
+public sealed partial class StaffSession(HttpClient client, CookieContainer cookies, DatabaseFixture fixture) : IAsyncDisposable
 {
     public const string Password = "long-enough-password";
+    private static readonly Uri BaseAddress = new("https://localhost");
+
+    private string? _apiToken;
 
     public HttpClient Client { get; } = client;
 
-    public static StaffSession Create(DatabaseFixture fixture) =>
-        new(fixture.Factory.CreateClient(new WebApplicationFactoryClientOptions
-        {
-            BaseAddress = new Uri("https://localhost"),
-            AllowAutoRedirect = false
-        }));
+    /// <summary>Our own cookie jar (not the factory's hidden one), so a SignalR connection can share the login.</summary>
+    public static StaffSession Create(DatabaseFixture fixture)
+    {
+        var cookies = new CookieContainer();
+        var client = fixture.Factory.CreateDefaultClient(BaseAddress, new CookieContainerHandler(cookies));
+        return new StaffSession(client, cookies, fixture);
+    }
+
+    /// <summary>A SignalR connection to the calendar hub with this session's login cookie (long polling over the test server).</summary>
+    public HubConnection CreateHubConnection() =>
+        new HubConnectionBuilder()
+            .WithUrl(new Uri(BaseAddress, "/hubs/calendar"), options =>
+            {
+                options.Transports = HttpTransportType.LongPolling;
+                options.HttpMessageHandlerFactory = _ =>
+                    new CookieContainerHandler(cookies) { InnerHandler = fixture.Factory.Server.CreateHandler() };
+            })
+            .Build();
+
+    /// <summary>JSON request with the antiforgery header, as the dashboard sends it.</summary>
+    public async Task<HttpResponseMessage> SendJsonAsync(HttpMethod method, string url, object? body = null)
+    {
+        _apiToken ??= await GetApiTokenAsync();
+        var request = new HttpRequestMessage(method, url) { Content = body is null ? null : JsonContent.Create(body) };
+        request.Headers.Add("X-XSRF-TOKEN", _apiToken);
+        return await Client.SendAsync(request);
+    }
 
     /// <summary>Creates a login for a seeded staff member and links it (Staff.UserId). Returns the user id.</summary>
     public static async Task<int> CreateLoginAsync(DatabaseFixture fixture, int staffId, string email, string password = Password)
@@ -85,7 +111,11 @@ public sealed partial class StaffSession(HttpClient client) : IDisposable
         return body.GetProperty("token").GetString()!;
     }
 
-    public void Dispose() => Client.Dispose();
+    public ValueTask DisposeAsync()
+    {
+        Client.Dispose();
+        return ValueTask.CompletedTask;
+    }
 
     [GeneratedRegex("name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"")]
     private static partial Regex FormTokenRegex();

@@ -36,7 +36,7 @@ public class AuthorizationRuleTests(DatabaseFixture fixture) : IntegrationTest(f
     [InlineData(Seed.Driton)]   // Staff
     public async Task Only_the_owner_may_change_settings(int staffId)
     {
-        using var session = await LoginAsync(staffId, "someone@example.test");
+        await using var session = await LoginAsync(staffId, "someone@example.test");
 
         var response = await PutSettingsAsync(session, new { slotIntervalMinutes = 30, cancellationCutoffHours = 24 });
 
@@ -47,7 +47,7 @@ public class AuthorizationRuleTests(DatabaseFixture fixture) : IntegrationTest(f
     [Fact]
     public async Task Settings_are_validated()
     {
-        using var session = await LoginAsync(Seed.Arben, "arben@example.test");
+        await using var session = await LoginAsync(Seed.Arben, "arben@example.test");
 
         var response = await PutSettingsAsync(session, new { slotIntervalMinutes = 7 });
 
@@ -67,7 +67,7 @@ public class AuthorizationRuleTests(DatabaseFixture fixture) : IntegrationTest(f
     public async Task Appointment_shows_whether_the_user_may_change_it(int userStaffId, int appointmentStaffId, bool canEdit)
     {
         var appointmentId = await TestData.AddSeedAppointmentAsync(Fixture, appointmentStaffId, 10, "+38344100100");
-        using var session = await LoginAsync(userStaffId, "someone@example.test");
+        await using var session = await LoginAsync(userStaffId, "someone@example.test");
 
         var appointment = await session.Client.GetFromJsonAsync<JsonElement>($"/api/staff/appointments/{appointmentId}", Ct);
 
@@ -88,7 +88,7 @@ public class AuthorizationRuleTests(DatabaseFixture fixture) : IntegrationTest(f
     private async Task<bool> MayEditAsync(ClaimsPrincipal user, int shopId, int staffId)
     {
         var authorization = Fixture.Factory.Services.GetRequiredService<IAuthorizationService>();
-        var result = await authorization.AuthorizeAsync(user, new AppointmentResource(shopId, staffId), Policies.CanEditAppointment);
+        var result = await authorization.AuthorizeAsync(user, new StaffCalendarResource(shopId, staffId), Policies.CanEditAppointment);
         return result.Succeeded;
     }
 

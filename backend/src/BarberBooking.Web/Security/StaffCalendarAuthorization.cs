@@ -3,11 +3,13 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace BarberBooking.Web.Security;
 
-/// <summary>What the rule needs to know about an appointment: whose shop and whose calendar it is in.</summary>
-public sealed record AppointmentResource(int ShopId, int StaffId);
+/// <summary>
+/// Something in a staff member's calendar (an appointment, a time off): whose shop and whose calendar.
+/// </summary>
+public sealed record StaffCalendarResource(int ShopId, int StaffId);
 
-/// <summary>"May change this appointment": the requirement behind the CanEditAppointment policy.</summary>
-public sealed class EditAppointmentRequirement : IAuthorizationRequirement;
+/// <summary>"May change this calendar item": behind the CanEditAppointment and CanEditTimeOff policies.</summary>
+public sealed class EditStaffCalendarRequirement : IAuthorizationRequirement;
 
 /// <summary>
 /// Resource-based rule: a role alone cannot decide it, the appointment matters too.
@@ -15,10 +17,10 @@ public sealed class EditAppointmentRequirement : IAuthorizationRequirement;
 /// Moving an appointment to another staff member is checked twice (old and new calendar), so a Staff user
 /// can neither take a colleague's booking nor push their own into a colleague's column.
 /// </summary>
-public sealed class AppointmentAuthorizationHandler : AuthorizationHandler<EditAppointmentRequirement, AppointmentResource>
+public sealed class StaffCalendarAuthorizationHandler : AuthorizationHandler<EditStaffCalendarRequirement, StaffCalendarResource>
 {
     protected override Task HandleRequirementAsync(
-        AuthorizationHandlerContext context, EditAppointmentRequirement requirement, AppointmentResource resource)
+        AuthorizationHandlerContext context, EditStaffCalendarRequirement requirement, StaffCalendarResource resource)
     {
         var user = context.User;
 

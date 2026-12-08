@@ -7,6 +7,7 @@ using BarberBooking.Infrastructure;
 using BarberBooking.Web.Api;
 using BarberBooking.Web.Frontend;
 using BarberBooking.Web.Localization;
+using BarberBooking.Web.Realtime;
 using BarberBooking.Web.Security;
 using BarberBooking.Web.Site;
 using Microsoft.AspNetCore.Localization;
@@ -69,6 +70,12 @@ builder.Services.AddPublicRateLimits(builder.Configuration);
 
 // Staff logins: Identity + cookie, antiforgery for the cookie-authenticated API, named policies.
 builder.Services.AddStaffAuthentication();
+builder.Services.AddScoped<CalendarAccess>();
+
+// Live calendar updates (SignalR). Same JSON conventions as the API (enums as text).
+builder.Services.AddSignalR().AddJsonProtocol(options =>
+    options.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+builder.Services.AddSingleton<ICalendarNotifier, SignalRCalendarNotifier>();
 
 var app = builder.Build();
 
@@ -113,6 +120,9 @@ app.UseRequestLocalization();
 app.UseRouting();
 app.UseRateLimiter();
 
+// Hubs: refuse WebSocket/negotiate requests from other sites (no CORS or antiforgery header there).
+app.UseMiddleware<SameOriginHubMiddleware>();
+
 // Who is calling (reads the login cookie), then whether they may (policies on the endpoint).
 app.UseAuthentication();
 app.UseAuthorization();
@@ -121,6 +131,8 @@ app.MapStaticAssets();
 
 app.MapPublicApi();
 app.MapStaffApi();
+// A connection ends when its login expires, instead of living on with an expired identity.
+app.MapHub<CalendarHub>(CalendarHub.Path, options => options.CloseOnAuthenticationExpiration = true);
 
 // Website pages use attribute routes (SiteController + SitePages).
 app.MapControllers();

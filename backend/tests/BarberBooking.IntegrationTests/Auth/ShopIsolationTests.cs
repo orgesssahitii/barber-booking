@@ -99,7 +99,7 @@ public class ShopIsolationTests(DatabaseFixture fixture) : IntegrationTest(fixtu
         var other = await TestData.AddSecondShopAsync(Fixture);
         var seedAppointment = await TestData.AddSeedAppointmentAsync(Fixture, Seed.Arben, 8, "+38344100100");
         await StaffSession.CreateLoginAsync(Fixture, other.OwnerStaffId, OtherOwnerEmail);
-        using var session = StaffSession.Create(Fixture);
+        await using var session = StaffSession.Create(Fixture);
         await session.LoginAsync(OtherOwnerEmail);
 
         var foreign = await session.Client.GetAsync($"/api/staff/appointments/{seedAppointment}", Ct);
@@ -115,7 +115,7 @@ public class ShopIsolationTests(DatabaseFixture fixture) : IntegrationTest(fixtu
     {
         var other = await TestData.AddSecondShopAsync(Fixture);
         var otherUserId = await StaffSession.CreateLoginAsync(Fixture, other.OwnerStaffId, OtherOwnerEmail);
-        using var session = StaffSession.Create(Fixture);
+        await using var session = StaffSession.Create(Fixture);
         await session.LoginAsync(OtherOwnerEmail);
 
         var request = new HttpRequestMessage(HttpMethod.Put, "/api/staff/settings")
@@ -145,7 +145,7 @@ public class ShopIsolationTests(DatabaseFixture fixture) : IntegrationTest(fixtu
     {
         var other = await TestData.AddSecondShopAsync(Fixture);
         await StaffSession.CreateLoginAsync(Fixture, Seed.Arben, "arben@example.test");
-        using var session = StaffSession.Create(Fixture);
+        await using var session = StaffSession.Create(Fixture);
         await session.LoginAsync("arben@example.test");   // logged in to Olluri Hair
 
         var shop = await session.Client.GetFromJsonAsync<JsonElement>($"/api/public/{other.Slug}", Ct);

@@ -26,6 +26,7 @@ public sealed class CreateAppointmentHandler(
     IScheduleLock scheduleLock,
     IValidator<CreateAppointmentCommand> validator,
     GetAvailableSlotsHandler slotsHandler,
+    ICalendarNotifier notifier,
     TimeProvider clock)
 {
     public async Task<Result<AppointmentConfirmation>> HandleAsync(
@@ -111,6 +112,10 @@ public sealed class CreateAppointmentHandler(
 
         await db.SaveChangesAsync(cancellationToken);
         await scope.CommitAsync(cancellationToken);
+
+        // Open dashboards show the new online booking right away.
+        await notifier.NotifyAsync(new CalendarChange(shop.Id, CalendarChangeKinds.AppointmentCreated,
+            [chosen.Id], [localDate], appointment.Id, BookingSource.Online), cancellationToken);
 
         return new AppointmentConfirmation(
             appointment.Id,
