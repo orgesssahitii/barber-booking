@@ -27,6 +27,26 @@ public class LocalizationTests(DatabaseFixture fixture) : IntegrationTest(fixtur
         Assert.Equal("/sq", response.Headers.Location?.OriginalString);
     }
 
+    [Fact]
+    public async Task Root_redirect_answers_head_requests()
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Head, "/");
+        var response = await _noRedirects.SendAsync(request, Ct);
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal("/sq", response.Headers.Location?.OriginalString);
+    }
+
+    [Fact]
+    public async Task Old_albanian_address_redirect_answers_head_requests()
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Head, "/rezervo");
+        var response = await _noRedirects.SendAsync(request, Ct);
+
+        Assert.Equal(HttpStatusCode.MovedPermanently, response.StatusCode);
+        Assert.Equal("/sq/rezervo", response.Headers.Location?.OriginalString);
+    }
+
     [Theory]
     [InlineData("/sherbimet", "/sq/sherbimet")]
     [InlineData("/galeria", "/sq/galeria")]

@@ -112,13 +112,16 @@ app.MapPublicApi();
 // Website pages use attribute routes (SiteController + SitePages).
 app.MapControllers();
 
+// Redirects answer HEAD as well as GET: uptime monitors and link checkers often send HEAD.
+string[] getOrHead = [HttpMethods.Get, HttpMethods.Head];
+
 // "/" goes to the default language. Temporary (302): the choice of default may change later.
-app.MapGet("/", () => Results.Redirect(SitePages.Path(SitePage.Home, SiteLanguage.Default)))
+app.MapMethods("/", getOrHead, () => Results.Redirect(SitePages.Path(SitePage.Home, SiteLanguage.Default)))
     .ExcludeFromDescription();
 
 // Albanian addresses from the original plan without the /sq prefix: permanent redirects.
 foreach (var (from, to) in SitePages.LegacyRedirects)
-    app.MapGet(from, () => Results.Redirect(to, permanent: true)).ExcludeFromDescription();
+    app.MapMethods(from, getOrHead, () => Results.Redirect(to, permanent: true)).ExcludeFromDescription();
 
 
 app.Run();
