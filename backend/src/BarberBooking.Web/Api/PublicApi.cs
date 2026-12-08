@@ -23,7 +23,8 @@ public static class PublicApi
 
         group.MapGet("/slots", GetSlots)
             .WithName("GetAvailableSlots")
-            .WithSummary("Free start times for a service on a date (yyyy-MM-dd). Omit staffId for anyone available.")
+            .WithSummary("Free start times for a service on a date (yyyy-MM-dd). Omit staffId for anyone available. " +
+                "Pass the manage token when moving a booking, so its own time counts as free.")
             .Produces<GetAvailableSlotsResult>()
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound);
@@ -81,6 +82,7 @@ public static class PublicApi
         int? serviceId,
         int? staffId,
         string? date,
+        string? token,
         GetAvailableSlotsHandler handler,
         CancellationToken cancellationToken)
     {
@@ -94,7 +96,7 @@ public static class PublicApi
         }
 
         var result = await handler.HandleAsync(
-            new GetAvailableSlotsQuery(slug, serviceId ?? 0, staffId, localDate), cancellationToken);
+            new GetAvailableSlotsQuery(slug, serviceId ?? 0, staffId, localDate, token), cancellationToken);
 
         return result.IsSuccess
             ? TypedResults.Ok(result.Value)
@@ -217,7 +219,8 @@ public static class PublicApi
         [nameof(GetAvailableSlotsQuery.ShopSlug)] = "slug",
         [nameof(GetAvailableSlotsQuery.ServiceId)] = "serviceId",
         [nameof(GetAvailableSlotsQuery.StaffId)] = "staffId",
-        [nameof(GetAvailableSlotsQuery.LocalDate)] = "date"
+        [nameof(GetAvailableSlotsQuery.LocalDate)] = "date",
+        [nameof(GetAvailableSlotsQuery.ManageToken)] = "token"
     };
 
     private static IReadOnlyDictionary<string, string[]>? RenameFields(

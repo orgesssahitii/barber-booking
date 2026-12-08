@@ -143,7 +143,8 @@ export function ConfirmChange(props: ConfirmChangeProps) {
         const fresh = availableSlotsOf(error)
         if (fresh) {
           queryClient.setQueryData(
-            slotsQuery(api, config.shopSlug, { serviceId: appointment.serviceId, staffId, date }).queryKey,
+            slotsQuery(api, config.shopSlug, { serviceId: appointment.serviceId, staffId, date, manageToken: token })
+              .queryKey,
             fresh,
           )
         }

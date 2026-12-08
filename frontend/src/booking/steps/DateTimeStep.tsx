@@ -95,7 +95,9 @@ function SlotsPanel({ shop, today, serviceId, staffId, date, onSelectDate, onSel
   const queryClient = useQueryClient()
   const [search, setSearch] = useState<'idle' | 'searching' | 'none' | 'failed'>('idle')
 
-  const request = { serviceId, staffId, date }
+  // On the manage page the config carries the booking's token: its own time then shows as free.
+  const { manageToken } = config
+  const request = { serviceId, staffId, date, manageToken }
   const slots = useQuery(slotsQuery(api, config.shopSlug, request))
   const nextDate = nextOpenDate(shop, today, date)
 
@@ -103,8 +105,8 @@ function SlotsPanel({ shop, today, serviceId, staffId, date, onSelectDate, onSel
   // queryClient.query() fills the cache (or returns what is cached and fresh); useQuery for that day
   // later finds the data there. A failed prefetch does not matter: the day loads normally when tapped.
   useEffect(() => {
-    if (nextDate) queryClient.query(slotsQuery(api, config.shopSlug, { serviceId, staffId, date: nextDate })).catch(ignore)
-  }, [queryClient, api, config.shopSlug, serviceId, staffId, nextDate])
+    if (nextDate) queryClient.query(slotsQuery(api, config.shopSlug, { serviceId, staffId, manageToken, date: nextDate })).catch(ignore)
+  }, [queryClient, api, config.shopSlug, serviceId, staffId, manageToken, nextDate])
 
   // Empty day: walk forward through the open days (fetchQuery uses the cache where it can) and jump to
   // the first one with free times.
@@ -113,7 +115,7 @@ function SlotsPanel({ shop, today, serviceId, staffId, date, onSelectDate, onSel
     try {
       for (let candidate = nextDate; candidate; candidate = nextOpenDate(shop, today, candidate)) {
         const result = await queryClient.query(
-          slotsQuery(api, config.shopSlug, { serviceId, staffId, date: candidate }),
+          slotsQuery(api, config.shopSlug, { ...request, date: candidate }),
         )
         if (result.slots.length > 0) {
           onSelectDate(candidate)

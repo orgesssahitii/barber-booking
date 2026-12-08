@@ -17,7 +17,8 @@ export function shopQuery(api: ApiClient, slug: string) {
 
 export function slotsQuery(api: ApiClient, slug: string, request: SlotsRequest) {
   return queryOptions({
-    queryKey: ['slots', slug, request.serviceId, request.staffId ?? 'any', request.date],
+    // The token changes the answer (the booking being moved counts as free), so it is part of the key.
+    queryKey: ['slots', slug, request.serviceId, request.staffId ?? 'any', request.date, request.manageToken ?? null],
     queryFn: ({ signal }) => getSlots(api, slug, request, signal),
     staleTime: 30_000, // free times change when others book: refresh after 30 s
   })

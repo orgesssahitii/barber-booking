@@ -47,8 +47,14 @@ public sealed class GetAvailableSlotsHandler(
                 $"Staff member {query.StaffId} was not found or does not offer this service.");
         }
 
+        // Moving a booking: leave it out, so its own time (and what overlaps it) shows as free. An unknown or
+        // unrelated token is ignored rather than reported: the list is then simply the normal one.
+        var ignoreAppointmentId = string.IsNullOrEmpty(query.ManageToken)
+            ? null
+            : await schedule.FindBookedAppointmentIdAsync(shop.Id, service.Id, query.ManageToken, cancellationToken);
+
         var perStaffSchedule = await schedule.ComputeAsync(
-            shop, service, staff.Select(st => st.Id).ToList(), query.LocalDate, nowUtc, null, cancellationToken);
+            shop, service, staff.Select(st => st.Id).ToList(), query.LocalDate, nowUtc, ignoreAppointmentId, cancellationToken);
 
         return BuildResult(shop, service, query.LocalDate, staff, perStaffSchedule);
     }

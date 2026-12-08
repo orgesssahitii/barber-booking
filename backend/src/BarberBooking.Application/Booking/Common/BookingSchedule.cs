@@ -98,6 +98,15 @@ public sealed class BookingSchedule(IApplicationDbContext db)
             .ToListAsync(cancellationToken);
     }
 
+    /// <summary>The Id of a Booked appointment of this shop and service with this manage token, or null.</summary>
+    public Task<int?> FindBookedAppointmentIdAsync(
+        int shopId, int serviceId, string manageToken, CancellationToken cancellationToken) =>
+        db.Appointments.AsNoTracking()
+            .Where(a => a.ManageToken == manageToken && a.ShopId == shopId && a.ServiceId == serviceId
+                && a.Status == AppointmentStatus.Booked)
+            .Select(a => (int?)a.Id)
+            .SingleOrDefaultAsync(cancellationToken);
+
     /// <summary>
     /// Free start times per staff member for one local date. Loads only that day's data (small no-tracking
     /// projections). <paramref name="ignoreAppointmentId"/> leaves one appointment out, so a booking being

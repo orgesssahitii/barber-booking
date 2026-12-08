@@ -14,5 +14,6 @@ public sealed class GetAvailableSlotsQueryValidator : AbstractValidator<GetAvail
         RuleFor(q => q.ServiceId).GreaterThan(0);
         RuleFor(q => q.StaffId).GreaterThan(0).When(q => q.StaffId is not null);
         RuleFor(q => q.LocalDate).NotEqual(default(DateOnly)).WithMessage("A date is required.");
+        RuleFor(q => q.ManageToken).MaximumLength(64);
     }
 }

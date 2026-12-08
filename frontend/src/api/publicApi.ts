@@ -20,12 +20,14 @@ export interface SlotsRequest {
   staffId: number | null
   /** "yyyy-MM-dd", shop local date */
   date: string
+  /** Moving a booking: its manage token, so the booking's own time counts as free. */
+  manageToken?: string | null
 }
 
 export function getSlots(api: ApiClient, slug: string, request: SlotsRequest, signal?: AbortSignal): Promise<SlotsResult> {
   return api.get<SlotsResult>(
     `/${encodeURIComponent(slug)}/slots`,
-    { serviceId: request.serviceId, staffId: request.staffId, date: request.date },
+    { serviceId: request.serviceId, staffId: request.staffId, date: request.date, token: request.manageToken ?? null },
     signal,
   )
 }

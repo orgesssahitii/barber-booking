@@ -173,6 +173,59 @@ public class ManageBookingTests(DatabaseFixture fixture) : IntegrationTest(fixtu
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
+    // ---------- slots while moving a booking ----------
+
+    private async Task<HttpResponseMessage> SlotsAsync(int serviceId, string? token) =>
+        await Client.GetAsync(
+            $"/api/public/{Seed.Slug}/slots?serviceId={serviceId}&staffId={Seed.Arben}&date={Seed.Tuesday}" +
+            (token is null ? "" : $"&token={Uri.EscapeDataString(token)}"), Ct);
+
+    private async Task<List<string>> SlotTimesAsync(int serviceId, string? token)
+    {
+        var response = await SlotsAsync(serviceId, token);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return (await JsonAsync(response)).GetProperty("slots").EnumerateArray()
+            .Select(s => s.GetProperty("startLocal").GetString()![11..16])
+            .ToList();
+    }
+
+    [Fact]
+    public async Task Slots_with_the_manage_token_count_the_bookings_own_time_as_free()
+    {
+        // 10:00–10:30 (+5 buffer) blocks 10:00 and 10:15 for everyone else...
+        var token = await BookAsync("10:00");
+        var withoutToken = await SlotTimesAsync(Seed.Haircut, token: null);
+        Assert.DoesNotContain("10:00", withoutToken);
+        Assert.DoesNotContain("10:15", withoutToken);
+
+        // ...but not for the customer moving it: the same times reschedule would accept.
+        var withToken = await SlotTimesAsync(Seed.Haircut, token);
+        Assert.Contains("10:00", withToken);
+        Assert.Contains("10:15", withToken);
+    }
+
+    [Fact]
+    public async Task Slots_ignore_an_unknown_token_or_one_for_another_service()
+    {
+        var token = await BookAsync("10:00");
+        const int hotTowelShave = 5; // also Arben
+
+        Assert.DoesNotContain("10:00", await SlotTimesAsync(hotTowelShave, token));
+        Assert.DoesNotContain("10:00", await SlotTimesAsync(Seed.Haircut, "unknown-token"));
+    }
+
+    [Fact]
+    public async Task Slots_ignore_the_token_of_a_cancelled_booking_and_reject_an_overlong_one()
+    {
+        var token = await BookAsync("10:00");
+        Assert.Equal(HttpStatusCode.OK, (await CancelAsync(token)).StatusCode);
+        Assert.Contains("10:00", await SlotTimesAsync(Seed.Haircut, token)); // free anyway: it is cancelled
+
+        var response = await SlotsAsync(Seed.Haircut, new string('a', 65));
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.True((await JsonAsync(response)).GetProperty("errors").TryGetProperty("token", out _));
+    }
+
     [Fact]
     public async Task Reschedule_into_a_taken_slot_returns_409_and_changes_nothing()
     {
