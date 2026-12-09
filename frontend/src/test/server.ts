@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import type { AppointmentConfirmation, AppointmentDetails, CreateAppointmentRequest, RescheduleRequest } from '../api/types'
+import { staffHandlers } from './adminServer'
 import { API_BASE, appointment, shop, SLUG, slotsResult, TOKEN } from './fixtures'
 
 // MSW ("Mock Service Worker") answers the widget's fetch() calls inside the test process, so the real
@@ -56,10 +57,10 @@ export const handlers = [
   }),
 ]
 
-export const server = setupServer(...handlers)
+export const server = setupServer(...handlers, ...staffHandlers)
 
 /** The bodies of the requests a test sent to one endpoint, in order (for "what did we send?" checks). */
-export function recordRequests(method: 'GET' | 'POST', urlPart: string): Request[] {
+export function recordRequests(method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE', urlPart: string): Request[] {
   const seen: Request[] = []
   server.events.on('request:start', ({ request }) => {
     if (request.method === method && request.url.includes(urlPart)) seen.push(request.clone())

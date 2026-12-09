@@ -1,9 +1,13 @@
 import '@testing-library/jest-dom/vitest'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll, vi } from 'vitest'
 import { server } from './server'
 
 // Runs before every test file (vite.config.ts -> test.setupFiles).
+
+// findBy…/waitFor give up after 1 s by default. With every test file running in parallel (and on a slow CI
+// machine) a long typed-in flow can take longer than that; 5 s only matters when something is really wrong.
+configure({ asyncUtilTimeout: 5_000 })
 
 // jest-dom (imported above) adds DOM matchers to expect(): toBeInTheDocument, toHaveAccessibleDescription...
 
