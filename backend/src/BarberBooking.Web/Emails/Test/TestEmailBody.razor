@@ -1,0 +1,14 @@
+<EmailLayout Email="Email" Title="@Email.Texts.TestSubject(Email.Shop.Name)" Preheader="@Email.Texts.TestIntro">
+    <p style="margin:0 0 16px;">@Email.Texts.Greeting(Model.Name)</p>
+    <p style="margin:0 0 16px;">@Email.Texts.TestIntro</p>
+    <EmailDetails>
+        <EmailDetailRow Label="@Email.Texts.TestLanguage" Value="@Email.Language.NativeName" />
+        <EmailDetailRow Label="@Email.Texts.TestQueuedAt" Value="@Model.WrittenLocal" />
+    </EmailDetails>
+    <EmailButton Href="@TestEmailTemplate.SecretLink(Email)" Text="@Email.Texts.TestSecretLink" />
+</EmailLayout>
+
+@code {
+    [Parameter, EditorRequired] public TestEmail Model { get; set; } = null!;
+    [Parameter, EditorRequired] public EmailContext Email { get; set; } = null!;
+}

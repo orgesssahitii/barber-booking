@@ -65,6 +65,7 @@ describe('booking widget', () => {
       customerPhone: '044 123 456',
       customerEmail: null,
       notes: null,
+      language: 'sq', // the page's language: the confirmation email is written in it
       website: '',
     })
   })

@@ -1,0 +1,12 @@
+@* A label/value list (service, date, price...) between two thin lines. Rows: EmailDetailRow. *@
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 16px;border-top:1px solid @EmailStyles.Line;border-bottom:1px solid @EmailStyles.Line;">
+    <tr><td style="padding:8px 0;">
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+            @ChildContent
+        </table>
+    </td></tr>
+</table>
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

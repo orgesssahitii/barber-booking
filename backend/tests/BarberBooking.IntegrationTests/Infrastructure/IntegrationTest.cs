@@ -1,4 +1,6 @@
 using BarberBooking.Application.Common;
+using BarberBooking.Domain.Entities;
+using BarberBooking.Infrastructure.Email;
 using BarberBooking.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -11,6 +13,7 @@ public abstract class IntegrationTest(DatabaseFixture fixture) : IAsyncLifetime
     protected DatabaseFixture Fixture { get; } = fixture;
     protected HttpClient Client { get; } = fixture.Factory.CreateClient();
     protected TestClock Clock => Fixture.Clock;
+    protected FakeEmailSender Emails => Fixture.Emails;
 
     public async ValueTask InitializeAsync() => await Fixture.ResetAsync();
 
@@ -30,6 +33,21 @@ public abstract class IntegrationTest(DatabaseFixture fixture) : IAsyncLifetime
         var db = scope.ServiceProvider.GetRequiredService<BarberBookingDbContext>();
         scope.ServiceProvider.GetRequiredService<ICurrentShop>().Use(shopId ?? await SeedShopIdAsync(db));
         return await query(db);
+    }
+
+    /// <summary>What the background sender does every few seconds: one round of the outbox processor.</summary>
+    protected async Task<int> ProcessEmailsAsync()
+    {
+        await using var scope = Fixture.Factory.Services.CreateAsyncScope();
+        return await scope.ServiceProvider.GetRequiredService<EmailOutboxProcessor>().ProcessDueAsync();
+    }
+
+    /// <summary>Every outbox row, all shops (the outbox processor's view).</summary>
+    protected async Task<List<EmailMessage>> OutboxAsync()
+    {
+        await using var scope = Fixture.Factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<BarberBookingDbContext>();
+        return await db.EmailMessages.IgnoreQueryFilters([TenantFilter.Name]).AsNoTracking().OrderBy(m => m.Id).ToListAsync();
     }
 
     private static Task<int> SeedShopIdAsync(BarberBookingDbContext db) =>

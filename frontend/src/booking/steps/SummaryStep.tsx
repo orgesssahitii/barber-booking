@@ -49,6 +49,7 @@ export function SummaryStep(props: SummaryStepProps) {
         customerPhone: details.phone.trim(),
         customerEmail: details.email.trim() || null,
         notes: details.notes.trim() || null,
+        language,
         website: props.website,
       })
       // 202 without a body only happens when the honeypot was filled (a bot).

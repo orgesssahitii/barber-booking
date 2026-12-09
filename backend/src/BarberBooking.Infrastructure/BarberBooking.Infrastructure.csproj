@@ -4,7 +4,14 @@
     <ProjectReference Include="..\BarberBooking.Application\BarberBooking.Application.csproj" />
   </ItemGroup>
 
+  <!-- Data Protection (secrets in the email outbox) and hosted services (the email sender) come from ASP.NET Core:
+       Infrastructure always runs inside the Web host. -->
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MailKit" Version="5.0.0" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.15" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.15" />
   </ItemGroup>

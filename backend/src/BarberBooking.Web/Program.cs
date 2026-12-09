@@ -6,6 +6,7 @@ using BarberBooking.Application.Common;
 using BarberBooking.Infrastructure;
 using BarberBooking.Web.Api;
 using BarberBooking.Web.Diagnostics;
+using BarberBooking.Web.Emails;
 using BarberBooking.Web.Frontend;
 using BarberBooking.Web.Localization;
 using BarberBooking.Web.Realtime;
@@ -65,6 +66,9 @@ builder.Services.AddApplication();
 // Placeholder seed data only where it belongs; Production gets the real shop data.
 builder.Services.AddInfrastructure(connectionString,
     seedPlaceholderData: builder.Environment.IsDevelopment() || builder.Environment.IsStaging());
+
+// Email: written to an outbox in the same transaction as the change, sent by a background service.
+builder.Services.AddEmails(builder.Configuration);
 
 // Abuse protection for public booking, cancel and reschedule.
 builder.Services.AddPublicRateLimits(builder.Configuration);
@@ -140,6 +144,8 @@ app.MapStaticAssets();
 
 app.MapPublicApi();
 app.MapStaffApi();
+if (app.Environment.IsDevelopment())
+    app.MapDevelopmentApi();   // POST /api/dev/test-email
 // A connection ends when its login expires, instead of living on with an expired identity.
 app.MapHub<CalendarHub>(CalendarHub.Path, options => options.CloseOnAuthenticationExpiration = true);
 

@@ -23,11 +23,12 @@ public sealed class DatabaseFixture : IAsyncLifetime
     private Respawner _respawner = null!;
 
     public TestClock Clock { get; } = new();
+    public FakeEmailSender Emails { get; } = new();
     public BarberBookingApiFactory Factory { get; private set; } = null!;
 
     public async ValueTask InitializeAsync()
     {
-        Factory = new BarberBookingApiFactory(ConnectionString, Clock);
+        Factory = new BarberBookingApiFactory(ConnectionString, Clock, Emails);
 
         await using var scope = Factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<BarberBookingDbContext>();
@@ -50,7 +51,7 @@ public sealed class DatabaseFixture : IAsyncLifetime
         });
     }
 
-    /// <summary>Empties every table, puts the seed data back and resets the clock.</summary>
+    /// <summary>Empties every table, puts the seed data back and resets the clock and the fake mail server.</summary>
     public async Task ResetAsync()
     {
         await using (var connection = new SqlConnection(ConnectionString))
@@ -64,6 +65,7 @@ public sealed class DatabaseFixture : IAsyncLifetime
         await OlluriHairSeed.SeedAsync(db, CancellationToken.None);
 
         Clock.UtcNow = TestClock.DefaultNow;
+        Emails.Reset();
     }
 
     public async ValueTask DisposeAsync() => await Factory.DisposeAsync();

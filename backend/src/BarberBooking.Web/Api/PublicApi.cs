@@ -4,6 +4,7 @@ using BarberBooking.Application.Booking.Common;
 using BarberBooking.Application.Booking.CreateAppointment;
 using BarberBooking.Application.Booking.GetAvailableSlots;
 using BarberBooking.Application.Booking.ManageAppointment;
+using BarberBooking.Application.Common;
 using BarberBooking.Application.Shops.GetPublicShop;
 
 namespace BarberBooking.Web.Api;
@@ -136,7 +137,8 @@ public static class PublicApi
             request.CustomerName ?? "",
             request.CustomerPhone ?? "",
             request.CustomerEmail,
-            request.Notes);
+            request.Notes,
+            string.IsNullOrWhiteSpace(request.Language) ? Bilingual.Albanian : request.Language.Trim().ToLowerInvariant());
 
         var result = await handler.HandleAsync(command, cancellationToken);
         if (!result.IsSuccess)

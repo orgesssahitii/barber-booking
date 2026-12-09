@@ -94,6 +94,8 @@ export interface CreateAppointmentRequest {
   customerPhone: string
   customerEmail: string | null
   notes: string | null
+  /** The page's language: the customer's emails (confirmation, reminder) are written in it. */
+  language: 'sq' | 'en'
   /** Honeypot: always empty for people. */
   website: string
 }

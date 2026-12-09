@@ -1,3 +1,4 @@
+using BarberBooking.Application.Common;
 using BarberBooking.Domain.Customers;
 using FluentValidation;
 
@@ -31,5 +32,9 @@ public sealed class CreateAppointmentCommandValidator : AbstractValidator<Create
             .When(c => !string.IsNullOrWhiteSpace(c.CustomerEmail));
 
         RuleFor(c => c.Notes).MaximumLength(500);
+
+        RuleFor(c => c.Language)
+            .Must(language => language is Bilingual.Albanian or Bilingual.English)
+            .WithMessage("Language must be 'sq' or 'en'.");
     }
 }

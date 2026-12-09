@@ -93,6 +93,9 @@ public sealed class CreateAppointmentHandler(
             customer.Email = email;   // keep the name staff know them by; only fill in what is missing
         }
 
+        // The language of their latest online booking: reminders and changes made by staff use it later.
+        customer.PreferredLanguage = command.Language;
+
         var appointment = new Appointment
         {
             ShopId = shop.Id,

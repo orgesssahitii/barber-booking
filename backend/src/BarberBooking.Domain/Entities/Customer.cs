@@ -11,6 +11,12 @@ public class Customer
     public string? Notes { get; set; }
     public int NoShowCount { get; set; }
 
+    /// <summary>
+    /// "sq" or "en": the language of the customer's last online booking. Emails written later (reminders,
+    /// changes made by staff) use it, so they arrive in the language the customer chose.
+    /// </summary>
+    public string PreferredLanguage { get; set; } = "sq";
+
     public Shop Shop { get; set; } = null!;
     public ICollection<Appointment> Appointments { get; set; } = new List<Appointment>();
 }

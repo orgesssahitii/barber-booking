@@ -1,0 +1,19 @@
+<tr>
+    <td style="padding:6px 16px 6px 0;font-family:@EmailStyles.Sans;font-size:14px;color:@EmailStyles.Muted;vertical-align:top;white-space:nowrap;">@Label</td>
+    <td style="padding:6px 0;font-family:@EmailStyles.Sans;font-size:16px;color:@EmailStyles.Ink;vertical-align:top;">
+        @if (ChildContent is not null)
+        {
+            @ChildContent
+        }
+        else
+        {
+            @Value
+        }
+    </td>
+</tr>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

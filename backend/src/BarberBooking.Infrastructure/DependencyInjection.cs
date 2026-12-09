@@ -1,8 +1,11 @@
 using BarberBooking.Application.Common;
+using BarberBooking.Application.Common.Emails;
+using BarberBooking.Infrastructure.Email;
 using BarberBooking.Infrastructure.Persistence;
 using BarberBooking.Infrastructure.Persistence.Auditing;
 using BarberBooking.Infrastructure.Persistence.Seeding;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace BarberBooking.Infrastructure;
@@ -42,6 +45,26 @@ public static class DependencyInjection
         // Use cases depend on the interface; it resolves to the same scoped DbContext instance.
         services.AddScoped<IApplicationDbContext>(sp => sp.GetRequiredService<BarberBookingDbContext>());
         services.AddScoped<IScheduleLock, SqlServerScheduleLock>();
+
+        return services;
+    }
+
+    /// <summary>
+    /// Outgoing email: SMTP sender, outbox processor and (when Email:SendingEnabled) the background service
+    /// that runs it. Needs an IEmailOutbox registration (Web, where the templates live) for writing emails.
+    /// </summary>
+    public static IServiceCollection AddEmail(this IServiceCollection services, IConfiguration configuration)
+    {
+        var section = configuration.GetSection(EmailOptions.Section);
+        services.Configure<EmailOptions>(section);
+
+        services.AddDataProtection();
+        services.AddSingleton<EmailSecretProtector>();
+        services.AddSingleton<IEmailSender, SmtpEmailSender>();
+        services.AddScoped<EmailOutboxProcessor>();
+
+        if (section.GetValue(nameof(EmailOptions.SendingEnabled), defaultValue: true))
+            services.AddHostedService<EmailOutboxService>();
 
         return services;
     }

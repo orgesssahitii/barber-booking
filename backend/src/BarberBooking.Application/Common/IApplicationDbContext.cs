@@ -22,6 +22,9 @@ public interface IApplicationDbContext
     DbSet<GalleryImage> GalleryImages { get; }
     DbSet<StaffInvitation> StaffInvitations { get; }
 
+    /// <summary>The email outbox. Add rows through IEmailOutbox (it renders them), not directly.</summary>
+    DbSet<EmailMessage> EmailMessages { get; }
+
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 
     /// <summary>Change-tracking details of an entity, e.g. to set the RowVersion the client last saw.</summary>

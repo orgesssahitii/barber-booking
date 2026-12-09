@@ -31,6 +31,7 @@ public class BarberBookingDbContext(DbContextOptions<BarberBookingDbContext> opt
     public DbSet<Appointment> Appointments => Set<Appointment>();
     public DbSet<GalleryImage> GalleryImages => Set<GalleryImage>();
     public DbSet<StaffInvitation> StaffInvitations => Set<StaffInvitation>();
+    public DbSet<EmailMessage> EmailMessages => Set<EmailMessage>();
 
     /// <summary>Written by AuditSaveChangesInterceptor only; not part of IApplicationDbContext.</summary>
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
@@ -64,6 +65,7 @@ public class BarberBookingDbContext(DbContextOptions<BarberBookingDbContext> opt
         modelBuilder.Entity<GalleryImage>().HasQueryFilter(tenant, g => g.ShopId == CurrentShopId);
         modelBuilder.Entity<AuditLog>().HasQueryFilter(tenant, a => a.ShopId == CurrentShopId);
         modelBuilder.Entity<StaffInvitation>().HasQueryFilter(tenant, i => i.ShopId == CurrentShopId);
+        modelBuilder.Entity<EmailMessage>().HasQueryFilter(tenant, m => m.ShopId == CurrentShopId);
         modelBuilder.Entity<Service>().HasQueryFilter(tenant, s => s.Department.ShopId == CurrentShopId);
         modelBuilder.Entity<WorkingHours>().HasQueryFilter(tenant, w => w.Staff.ShopId == CurrentShopId);
         modelBuilder.Entity<TimeOff>().HasQueryFilter(tenant, t => t.Staff.ShopId == CurrentShopId);

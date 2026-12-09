@@ -1,0 +1,14 @@
+@* A "bulletproof" button: a table cell with a background colour plus a padded link, so it looks like a
+   button in Outlook too (which ignores padding on links alone). *@
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0;">
+    <tr>
+        <td style="border-radius:999px;background-color:@EmailStyles.Accent;">
+            <a href="@Href" style="display:inline-block;padding:13px 26px;font-family:@EmailStyles.Sans;font-size:16px;font-weight:600;color:@EmailStyles.AccentInk;text-decoration:none;border-radius:999px;">@Text</a>
+        </td>
+    </tr>
+</table>
+
+@code {
+    [Parameter, EditorRequired] public string Href { get; set; } = "";
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+}

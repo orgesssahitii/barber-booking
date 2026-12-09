@@ -163,6 +163,54 @@ public class BookingTests(DatabaseFixture fixture) : IntegrationTest(fixture)
 
     // ---------- validation ----------
 
+    [Theory]
+    [InlineData(null, "sq")]   // older clients send no language: the shop's default
+    [InlineData("en", "en")]
+    [InlineData("EN", "en")]
+    public async Task Booking_stores_the_language_the_customer_booked_in(string? language, string expected)
+    {
+        var response = await PostAsync(new
+        {
+            serviceId = Seed.Haircut, staffId = Seed.Arben, startLocal = $"{Seed.Tuesday}T10:00",
+            customerName = "Besa", customerPhone = "044 123 456", language
+        });
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Equal(expected, await QueryDbAsync(db => db.Customers.Select(c => c.PreferredLanguage).SingleAsync()));
+    }
+
+    [Fact]
+    public async Task A_later_booking_in_another_language_updates_the_customers_language()
+    {
+        var first = await PostAsync(new
+        {
+            serviceId = Seed.Haircut, staffId = Seed.Arben, startLocal = $"{Seed.Tuesday}T10:00",
+            customerName = "Besa", customerPhone = "044 123 456", language = "en"
+        });
+        var second = await PostAsync(new
+        {
+            serviceId = Seed.Haircut, staffId = Seed.Arben, startLocal = $"{Seed.Tuesday}T14:00",   // start of Arben's second shift
+            customerName = "Besa", customerPhone = "044 123 456", language = "sq"
+        });
+
+        Assert.Equal(HttpStatusCode.Created, first.StatusCode);
+        Assert.Equal(HttpStatusCode.Created, second.StatusCode);
+        Assert.Equal("sq", await QueryDbAsync(db => db.Customers.Select(c => c.PreferredLanguage).SingleAsync()));
+    }
+
+    [Fact]
+    public async Task An_unknown_language_returns_400()
+    {
+        var response = await PostAsync(new
+        {
+            serviceId = Seed.Haircut, staffId = Seed.Arben, startLocal = $"{Seed.Tuesday}T10:00",
+            customerName = "Besa", customerPhone = "044 123 456", language = "de"
+        });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.True((await JsonAsync(response)).GetProperty("errors").TryGetProperty("language", out _));
+    }
+
     [Fact]
     public async Task Missing_name_and_invalid_phone_return_400_per_field()
     {
