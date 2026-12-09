@@ -9,6 +9,9 @@ public sealed record StaffLoginInfo(int UserId, string? Email, bool HasPassword)
 /// </summary>
 public interface IStaffLogins
 {
+    /// <summary>The login with this email (user name), or null.</summary>
+    Task<int?> FindByEmailAsync(string email);
+
     Task<IReadOnlyDictionary<int, StaffLoginInfo>> FindAsync(IReadOnlyCollection<int> userIds, CancellationToken cancellationToken);
 
     /// <summary>

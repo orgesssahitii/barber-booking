@@ -2,6 +2,7 @@ using BarberBooking.Application.Common.Emails;
 using BarberBooking.Infrastructure;
 using BarberBooking.Infrastructure.Email;
 using BarberBooking.Web.Emails.Appointments;
+using BarberBooking.Web.Emails.Staff;
 using BarberBooking.Web.Emails.Test;
 using BarberBooking.Web.Site;
 
@@ -35,6 +36,7 @@ public static class EmailServiceCollectionExtensions
         services.AddSingleton<IEmailTemplate, AppointmentChangedTemplate>();
         services.AddSingleton<IEmailTemplate, AppointmentCancelledTemplate>();
         services.AddSingleton<IEmailTemplate, AppointmentReminderTemplate>();
+        services.AddSingleton<IEmailTemplate, PasswordResetTemplate>();
 
         // Reminders: scanned in the background together with sending (both off in integration tests).
         if (configuration.GetSection(EmailOptions.Section).GetValue(nameof(EmailOptions.SendingEnabled), defaultValue: true))

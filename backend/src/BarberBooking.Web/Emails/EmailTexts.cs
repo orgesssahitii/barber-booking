@@ -53,6 +53,14 @@ public sealed class EmailTexts
     public required string ReminderTitle { get; init; }
     public required string ReminderIntro { get; init; }
 
+    // Password reset (staff)
+    public required Func<string, string> ResetSubject { get; init; }
+    public required string ResetTitle { get; init; }
+    public required Func<string, string> ResetIntro { get; init; }
+    public required string ResetButton { get; init; }
+    public required Func<string, string> ResetExpiry { get; init; }
+    public required string ResetIgnore { get; init; }
+
     // Test email (Development)
     public required Func<string, string> TestSubject { get; init; }
     public required string TestIntro { get; init; }
@@ -94,6 +102,12 @@ public sealed class EmailTexts
         ReminderSubject = (service, date, time) => $"Kujtesë: {service}, {date}, ora {time}",
         ReminderTitle = "Ju presim së shpejti",
         ReminderIntro = "Një kujtesë e shkurtër për terminin tuaj:",
+        ResetSubject = shop => $"Fjalëkalimi i ri për {shop}",
+        ResetTitle = "Zgjidhni një fjalëkalim të ri",
+        ResetIntro = shop => $"Dikush (me shumë gjasë ju) kërkoi një fjalëkalim të ri për panelin e stafit të {shop}.",
+        ResetButton = "Zgjidh fjalëkalimin e ri",
+        ResetExpiry = until => $"Lidhja vlen deri {until} dhe mund të përdoret vetëm një herë.",
+        ResetIgnore = "Nëse nuk e keni kërkuar ju, mos bëni asgjë: fjalëkalimi juaj mbetet i njëjtë.",
         TestSubject = shop => $"Email provë nga {shop}",
         TestIntro = "Ky është një email provë. Nëse e lexoni këtë, dërgimi i emailave funksionon.",
         TestLanguage = "Gjuha",
@@ -135,6 +149,12 @@ public sealed class EmailTexts
         ReminderSubject = (service, date, time) => $"Reminder: {service}, {date} at {time}",
         ReminderTitle = "See you soon",
         ReminderIntro = "A quick reminder of your appointment:",
+        ResetSubject = shop => $"Your new password for {shop}",
+        ResetTitle = "Choose a new password",
+        ResetIntro = shop => $"Someone (most likely you) asked for a new password for the {shop} staff dashboard.",
+        ResetButton = "Choose a new password",
+        ResetExpiry = until => $"The link works until {until} and only once.",
+        ResetIgnore = "If this wasn't you, do nothing: your password stays the same.",
         TestSubject = shop => $"Test email from {shop}",
         TestIntro = "This is a test email. If you can read it, sending emails works.",
         TestLanguage = "Language",

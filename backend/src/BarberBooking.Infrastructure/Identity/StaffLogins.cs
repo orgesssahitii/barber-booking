@@ -7,6 +7,8 @@ namespace BarberBooking.Infrastructure.Identity;
 /// <summary><see cref="IStaffLogins"/> on top of ASP.NET Core Identity's UserManager (same DbContext as the rest).</summary>
 public sealed class StaffLogins(UserManager<AppUser> users) : IStaffLogins
 {
+    public async Task<int?> FindByEmailAsync(string email) => (await users.FindByEmailAsync(email))?.Id;
+
     public async Task<IReadOnlyDictionary<int, StaffLoginInfo>> FindAsync(IReadOnlyCollection<int> userIds, CancellationToken cancellationToken)
     {
         if (userIds.Count == 0)

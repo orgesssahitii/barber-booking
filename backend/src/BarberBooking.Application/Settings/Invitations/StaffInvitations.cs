@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using BarberBooking.Application.Common;
 using BarberBooking.Application.Settings.Team;
 using BarberBooking.Domain.Entities;
+using BarberBooking.Domain.Enums;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 
@@ -21,15 +22,16 @@ public sealed class CreateInvitationCommandValidator : AbstractValidator<CreateI
 /// <summary>The secret goes into the link once and is never stored or shown again.</summary>
 public sealed record CreatedInvitation(string Token, DateTime ExpiresUtc, SettingsStaffDto Staff);
 
-/// <summary>What the set-password page shows before the password is chosen.</summary>
-public sealed record InvitationView(string StaffName, string ShopName, string? Email);
+/// <summary>What the set-password page shows before the password is chosen. IsPasswordReset: asked for by email.</summary>
+public sealed record InvitationView(string StaffName, string ShopName, string? Email, bool IsPasswordReset = false);
 
 /// <summary>
 /// One-time set-password links for staff ("invite"). The owner creates one, copies it and sends it to the person
 /// (WhatsApp, SMS; by email once emails exist). The link holds 32 random bytes; the database only keeps their
 /// SHA-256 hash. A link works once, for 48 hours, and only while the person is active. A new link for the same
-/// person replaces the old one. With an existing password the same link resets it (there is no "forgot password"
-/// email yet).
+/// person replaces the old one. With an existing password the same link resets it. "Forgot password?" links
+/// (<see cref="PasswordResetHandler"/>) are the same kind of row with Purpose = PasswordReset and 1 hour.
+/// Setting a password with any link ends every other open link of that person.
 /// </summary>
 public sealed class StaffInvitationsHandler(
     IApplicationDbContext db,
@@ -69,22 +71,30 @@ public sealed class StaffInvitationsHandler(
         db.StaffInvitations.RemoveRange(await db.StaffInvitations
             .Where(i => i.StaffId == staff.Id && i.AcceptedUtc == null).ToListAsync(cancellationToken));
 
-        var now = clock.GetUtcNow().UtcDateTime;
+        var (invitation, token) = NewLink(staff, StaffLinkPurpose.Invitation, clock.GetUtcNow().UtcDateTime, Lifetime, currentUser.UserId);
+        db.StaffInvitations.Add(invitation);
+        await db.SaveChangesAsync(cancellationToken);
+
+        var dto = (await team.ListAsync(cancellationToken)).Single(s => s.Id == staff.Id);
+        return new CreatedInvitation(token, DateTime.SpecifyKind(invitation.ExpiresUtc, DateTimeKind.Utc), dto);
+    }
+
+    /// <summary>A new link: 32 random bytes go into the URL (returned once), only their SHA-256 hash is stored.</summary>
+    internal static (StaffInvitation Invitation, string Token) NewLink(
+        Staff staff, StaffLinkPurpose purpose, DateTime now, TimeSpan lifetime, string? createdBy)
+    {
         var secret = RandomNumberGenerator.GetBytes(32);
         var invitation = new StaffInvitation
         {
             ShopId = staff.ShopId,
             StaffId = staff.Id,
+            Purpose = purpose,
             TokenHash = SHA256.HashData(secret),
             CreatedUtc = now,
-            ExpiresUtc = now + Lifetime,
-            CreatedBy = currentUser.UserId
+            ExpiresUtc = now + lifetime,
+            CreatedBy = createdBy
         };
-        db.StaffInvitations.Add(invitation);
-        await db.SaveChangesAsync(cancellationToken);
-
-        var dto = (await team.ListAsync(cancellationToken)).Single(s => s.Id == staff.Id);
-        return new CreatedInvitation(Base64Url.EncodeToString(secret), DateTime.SpecifyKind(invitation.ExpiresUtc, DateTimeKind.Utc), dto);
+        return (invitation, Base64Url.EncodeToString(secret));
     }
 
     public async Task<Result<SettingsStaffDto>> RevokeAsync(int staffId, CancellationToken cancellationToken = default)
@@ -108,7 +118,7 @@ public sealed class StaffInvitationsHandler(
 
         var shopName = await db.Shops.Where(s => s.Id == invitation.ShopId).Select(s => s.Name).SingleAsync(cancellationToken);
         var email = (await logins.FindAsync([invitation.Staff.UserId!.Value], cancellationToken)).GetValueOrDefault(invitation.Staff.UserId.Value)?.Email;
-        return new InvitationView(invitation.Staff.DisplayName, shopName, email);
+        return new InvitationView(invitation.Staff.DisplayName, shopName, email, invitation.Purpose == StaffLinkPurpose.PasswordReset);
     }
 
     /// <summary>Sets the password and uses the link up. Returns the user id, so the page can sign the person in.</summary>
@@ -128,6 +138,10 @@ public sealed class StaffInvitationsHandler(
         // so when the same link is sent twice at once, only one request changes the row; the other gets 0 rows,
         // which EF reports as a concurrency exception. A link can never set two passwords.
         invitation.AcceptedUtc = clock.GetUtcNow().UtcDateTime;
+        // Any other open link of this person (an older reset email, the owner's link) stops working now.
+        db.StaffInvitations.RemoveRange(await db.StaffInvitations
+            .Where(i => i.StaffId == invitation.StaffId && i.Id != invitation.Id && i.AcceptedUtc == null)
+            .ToListAsync(cancellationToken));
         try
         {
             await db.SaveChangesAsync(cancellationToken);

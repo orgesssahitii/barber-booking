@@ -100,6 +100,8 @@ public sealed class AccountController(
 
     [HttpGetOrHead(SitePages.InvitationSq)]
     [HttpGetOrHead(SitePages.InvitationEn)]
+    [HttpGetOrHead(SitePages.ResetPasswordSq)]
+    [HttpGetOrHead(SitePages.ResetPasswordEn)]
     public async Task<IActionResult> Invitation(string? token, [FromServices] StaffInvitationsHandler invitations, CancellationToken cancellationToken)
     {
         var invitation = await invitations.FindAsync(token, cancellationToken);
@@ -112,6 +114,8 @@ public sealed class AccountController(
     /// </summary>
     [HttpPost(SitePages.InvitationSq)]
     [HttpPost(SitePages.InvitationEn)]
+    [HttpPost(SitePages.ResetPasswordSq)]
+    [HttpPost(SitePages.ResetPasswordEn)]
     [ValidateAntiForgeryToken]
     [EnableRateLimiting(PublicRateLimits.PublicWrites)]
     [ActionName(nameof(Invitation))]
@@ -132,7 +136,9 @@ public sealed class AccountController(
                 : InvitationView(null, null, error: null);
         }
 
-        // Whoever was logged in on this device (e.g. the owner testing the link) is logged out first.
+        // SetPassword changed the security stamp: every other session of this person ends at its next cookie
+        // check (someone who knew the old password is out). Whoever was logged in on this device (e.g. the
+        // owner testing the link) is logged out first.
         var user = await userManager.FindByIdAsync(result.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
         await signInManager.SignOutAsync();
         if (user is null || !await signInManager.CanSignInAsync(user))
@@ -146,7 +152,8 @@ public sealed class AccountController(
         }
 
         await signInManager.SignInAsync(user, isPersistent: false);
-        logger.LogInformation("User {UserId} set a password from an invitation and logged in", user.Id);
+        logger.LogInformation("User {UserId} set a password from a {Link} link and logged in", user.Id,
+            invitation.IsPasswordReset ? "password reset" : "invitation");
         return LocalRedirect(SitePages.Dashboard);
     }
 
@@ -154,13 +161,50 @@ public sealed class AccountController(
     {
         // The token is in the address: no Referer header may carry it to the font CDN or anywhere else.
         Response.Headers["Referrer-Policy"] = "no-referrer";
-        ViewData["Title"] = T["Invite.Title"];
-        ViewData["SwitchUrl"] = SitePages.Invitation(SiteLanguage.Current.Other) +
-                                (token is null ? "" : "?token=" + Uri.EscapeDataString(token));
+        var reset = Request.Path.Equals(SitePages.ResetPasswordSq, StringComparison.OrdinalIgnoreCase)
+                    || Request.Path.Equals(SitePages.ResetPasswordEn, StringComparison.OrdinalIgnoreCase);
+        string PagePath(SiteLanguage language) => reset ? SitePages.ResetPassword(language) : SitePages.Invitation(language);
+
+        ViewData["Title"] = invitation?.IsPasswordReset == true ? T["Reset.Title"] : T["Invite.Title"];
+        ViewData["SwitchUrl"] = PagePath(SiteLanguage.Current.Other) + (token is null ? "" : "?token=" + Uri.EscapeDataString(token));
         ViewData["HideMobileCta"] = true;
         if (invitation is null)
             Response.StatusCode = StatusCodes.Status404NotFound;
-        return View(nameof(Invitation), new InvitationPageModel(invitation, invitation is null ? null : token, error));
+        return View(nameof(Invitation), new InvitationPageModel(invitation, invitation is null ? null : token, error, PagePath(SiteLanguage.Current)));
+    }
+
+    // ---------- forgot password ----------
+
+    [HttpGetOrHead(SitePages.ForgotPasswordSq)]
+    [HttpGetOrHead(SitePages.ForgotPasswordEn)]
+    public IActionResult ForgotPassword() => ForgotPasswordView(new ForgotPasswordPageModel(null, Sent: false, Error: null));
+
+    /// <summary>
+    /// Always the same answer for a well-formed email, whether it belongs to an account or not, so the form cannot
+    /// be used to find out who works where. Rate limited per IP address (plus one email per person per 5 minutes).
+    /// </summary>
+    [HttpPost(SitePages.ForgotPasswordSq)]
+    [HttpPost(SitePages.ForgotPasswordEn)]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting(PublicRateLimits.PublicWrites)]
+    [ActionName(nameof(ForgotPassword))]
+    public async Task<IActionResult> ForgotPasswordPost(
+        [FromForm] ForgotPasswordForm form, [FromServices] PasswordResetHandler resets, CancellationToken cancellationToken)
+    {
+        var email = form.Email?.Trim();
+        if (string.IsNullOrEmpty(email) || !email.Contains('@'))
+            return ForgotPasswordView(new ForgotPasswordPageModel(email, Sent: false, T["Forgot.Required"]));
+
+        await resets.RequestAsync(email, SiteLanguage.Current.Code, cancellationToken);
+        return ForgotPasswordView(new ForgotPasswordPageModel(email, Sent: true, Error: null));
+    }
+
+    private ViewResult ForgotPasswordView(ForgotPasswordPageModel model)
+    {
+        ViewData["Title"] = T["Forgot.Title"];
+        ViewData["SwitchUrl"] = SitePages.ForgotPassword(SiteLanguage.Current.Other);
+        ViewData["HideMobileCta"] = true;
+        return View(nameof(ForgotPassword), model);
     }
 
     private ViewResult LoginView(LoginForm form, string? error, bool loggedOut)

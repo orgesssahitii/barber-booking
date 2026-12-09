@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>
@@ -68,7 +68,7 @@
   <data name="Login.Password" xml:space="preserve"><value>Password</value></data>
   <data name="Login.RememberMe" xml:space="preserve"><value>Keep me logged in (14 days)</value></data>
   <data name="Login.Submit" xml:space="preserve"><value>Log in</value></data>
-  <data name="Login.Hint" xml:space="preserve"><value>Accounts are created by the salon owner. Forgot your password? Ask the owner.</value></data>
+  <data name="Login.Hint" xml:space="preserve"><value>Accounts are created by the salon owner.</value></data>
   <data name="Login.Required" xml:space="preserve"><value>Enter your email and password.</value></data>
   <data name="Login.Failed" xml:space="preserve"><value>Wrong email or password. After 5 wrong attempts the account is locked for 15 minutes.</value></data>
   <data name="Logout.Title" xml:space="preserve"><value>Log out</value></data>
@@ -90,6 +90,17 @@
   <data name="Invite.Mismatch" xml:space="preserve"><value>The two passwords do not match.</value></data>
   <data name="Invite.Submit" xml:space="preserve"><value>Save and log in</value></data>
   <data name="Invite.InvalidTitle" xml:space="preserve"><value>This link no longer works</value></data>
-  <data name="Invite.Invalid" xml:space="preserve"><value>This link was already used, has expired (it works for 48 hours) or was replaced by a newer one. Ask the owner for a new link.</value></data>
+  <data name="Invite.Invalid" xml:space="preserve"><value>This link was already used, has expired or was replaced by a newer one. Ask for a new link by email, or ask the owner.</value></data>
   <data name="Invite.ToLogin" xml:space="preserve"><value>Go to the login page</value></data>
+  <data name="Login.Forgot" xml:space="preserve"><value>Forgot your password?</value></data>
+  <data name="Forgot.Title" xml:space="preserve"><value>Forgot your password?</value></data>
+  <data name="Forgot.Intro" xml:space="preserve"><value>Enter the email you log in with. We'll send you a link to choose a new password.</value></data>
+  <data name="Forgot.Email" xml:space="preserve"><value>Email</value></data>
+  <data name="Forgot.Submit" xml:space="preserve"><value>Send the link</value></data>
+  <data name="Forgot.Required" xml:space="preserve"><value>Enter your email.</value></data>
+  <data name="Forgot.Sent" xml:space="preserve"><value>If this email belongs to a staff account, we've just sent a link. It works for 1 hour and only once. Can't find it? Check your spam folder.</value></data>
+  <data name="Forgot.ToLogin" xml:space="preserve"><value>Back to log in</value></data>
+  <data name="Reset.Title" xml:space="preserve"><value>Choose a new password</value></data>
+  <data name="Reset.Intro" xml:space="preserve"><value>Hi {0}! Choose a new password for the {1} staff dashboard. Once saved, every other device you were logged in on is logged out.</value></data>
+  <data name="Invite.NewLink" xml:space="preserve"><value>Ask for a new link</value></data>
 </root>

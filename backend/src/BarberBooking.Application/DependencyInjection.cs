@@ -49,6 +49,7 @@ public static class DependencyInjection
         services.AddScoped<ServiceCatalogHandler>();
         services.AddScoped<TeamHandler>();
         services.AddScoped<StaffInvitationsHandler>();
+        services.AddScoped<PasswordResetHandler>();
         services.AddScoped<StaffAppointments>();
         services.AddScoped<StaffBookingRules>();
         services.AddScoped<GetCalendarHandler>();

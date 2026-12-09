@@ -63,6 +63,18 @@ public static class SitePages
 
     public static string Invitation(SiteLanguage language) => language == SiteLanguage.English ? InvitationEn : InvitationSq;
 
+    /// <summary>"Forgot password?": the form that emails a reset link.</summary>
+    public const string ForgotPasswordSq = "/sq/harrova-fjalekalimin";
+    public const string ForgotPasswordEn = "/en/forgot-password";
+
+    public static string ForgotPassword(SiteLanguage language) => language == SiteLanguage.English ? ForgotPasswordEn : ForgotPasswordSq;
+
+    /// <summary>Where a reset email's link leads: the invitation's set-password page under its own name (?token=).</summary>
+    public const string ResetPasswordSq = "/sq/fjalekalim-i-ri";
+    public const string ResetPasswordEn = "/en/new-password";
+
+    public static string ResetPassword(SiteLanguage language) => language == SiteLanguage.English ? ResetPasswordEn : ResetPasswordSq;
+
     /// <summary>The staff dashboard (React app from Part 4; a placeholder page until then).</summary>
     public const string Dashboard = "/admin";
 

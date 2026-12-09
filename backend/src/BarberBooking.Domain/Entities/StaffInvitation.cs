@@ -1,7 +1,10 @@
+using BarberBooking.Domain.Enums;
+
 namespace BarberBooking.Domain.Entities;
 
 /// <summary>
-/// A one-time link the owner gives a staff member to set their password (first login, or a forgotten password).
+/// A one-time link to set a staff member's password: from the owner (first login) or asked for by email
+/// ("Forgot password?"), see <see cref="Purpose"/>.
 /// Only a hash of the secret is stored: whoever reads the database (or a backup) still cannot use a link.
 /// </summary>
 public class StaffInvitation
@@ -9,6 +12,7 @@ public class StaffInvitation
     public int Id { get; set; }
     public int ShopId { get; set; }
     public int StaffId { get; set; }
+    public StaffLinkPurpose Purpose { get; set; }
 
     /// <summary>SHA-256 of the secret in the link (32 bytes).</summary>
     public byte[] TokenHash { get; set; } = [];

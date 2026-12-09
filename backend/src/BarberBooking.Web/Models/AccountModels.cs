@@ -28,5 +28,16 @@ public sealed class InvitationForm
     public string? ConfirmPassword { get; set; }
 }
 
-/// <summary>Invitation null = the link does not work (used, expired, replaced, unknown).</summary>
-public sealed record InvitationPageModel(InvitationView? Invitation, string? Token, string? Error);
+/// <summary>
+/// Invitation null = the link does not work (used, expired, replaced, unknown). FormPath: the address the page
+/// was opened at (invitation or reset), where the form posts back.
+/// </summary>
+public sealed record InvitationPageModel(InvitationView? Invitation, string? Token, string? Error, string FormPath);
+
+public sealed class ForgotPasswordForm
+{
+    public string? Email { get; set; }
+}
+
+/// <summary>Sent = the request was taken (the same answer whether or not the email belongs to an account).</summary>
+public sealed record ForgotPasswordPageModel(string? Email, bool Sent, string? Error);

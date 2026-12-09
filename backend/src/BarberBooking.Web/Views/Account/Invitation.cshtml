@@ -4,7 +4,7 @@
 <section class="page-header">
     <div class="container auth-container">
         <span class="kicker">@T["Invite.Kicker"]</span>
-        <h1>@(Model.Invitation is null ? T["Invite.InvalidTitle"] : T["Invite.Title"])</h1>
+        <h1>@(Model.Invitation is null ? T["Invite.InvalidTitle"] : Model.Invitation.IsPasswordReset ? T["Reset.Title"] : T["Invite.Title"])</h1>
     </div>
 </section>
 
@@ -13,16 +13,19 @@
         @if (Model.Invitation is null)
         {
             <p class="auth-error" role="alert">@T["Invite.Invalid"]</p>
-            <a class="btn btn-accent w-100" href="@SitePages.Login(SiteLanguage.Current)">@T["Invite.ToLogin"]</a>
+            <a class="btn btn-accent w-100" href="@SitePages.ForgotPassword(SiteLanguage.Current)">@T["Invite.NewLink"]</a>
+            <p class="mt-3"><a href="@SitePages.Login(SiteLanguage.Current)">@T["Invite.ToLogin"]</a></p>
         }
         else
         {
-            <p>@T["Invite.Intro", Model.Invitation.StaffName, Model.Invitation.ShopName]</p>
+            <p>@(Model.Invitation.IsPasswordReset
+                     ? T["Reset.Intro", Model.Invitation.StaffName, Model.Invitation.ShopName]
+                     : T["Invite.Intro", Model.Invitation.StaffName, Model.Invitation.ShopName])</p>
             @if (Model.Error is not null)
             {
                 <p class="auth-error" role="alert" id="invite-error">@Model.Error</p>
             }
-            <form method="post" asp-antiforgery="true" action="@SitePages.Invitation(SiteLanguage.Current)" class="auth-form" novalidate>
+            <form method="post" asp-antiforgery="true" action="@Model.FormPath" class="auth-form" novalidate>
                 <input type="hidden" name="Token" value="@Model.Token" />
                 <div class="auth-field">
                     <label for="email">@T["Invite.Email"]</label>

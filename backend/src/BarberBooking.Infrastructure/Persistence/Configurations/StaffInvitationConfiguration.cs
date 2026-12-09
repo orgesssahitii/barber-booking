@@ -10,6 +10,7 @@ public class StaffInvitationConfiguration : IEntityTypeConfiguration<StaffInvita
     {
         builder.Property(i => i.TokenHash).HasMaxLength(32).IsFixedLength().IsRequired();
         builder.Property(i => i.CreatedBy).HasMaxLength(450);
+        builder.Property(i => i.Purpose).HasConversion<string>().HasMaxLength(20);
 
         // Part of the UPDATE's WHERE clause, so a link can only be used once even by two requests at the same moment.
         builder.Property(i => i.AcceptedUtc).IsConcurrencyToken();

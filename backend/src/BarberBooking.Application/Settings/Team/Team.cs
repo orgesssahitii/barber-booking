@@ -246,7 +246,9 @@ public sealed class TeamHandler(
         var now = clock.GetUtcNow().UtcDateTime;
         var staffIds = rows.Select(r => r.Id).ToList();
         var openLinks = await db.StaffInvitations.AsNoTracking()
-            .Where(i => staffIds.Contains(i.StaffId) && i.AcceptedUtc == null && i.ExpiresUtc > now)
+            // Only the owner's links make someone "invited"; a reset link someone asked for is not shown here.
+            .Where(i => staffIds.Contains(i.StaffId) && i.AcceptedUtc == null && i.ExpiresUtc > now
+                && i.Purpose == StaffLinkPurpose.Invitation)
             .GroupBy(i => i.StaffId)
             .Select(g => new { StaffId = g.Key, ExpiresUtc = g.Max(i => i.ExpiresUtc) })
             .ToDictionaryAsync(x => x.StaffId, x => x.ExpiresUtc, cancellationToken);

@@ -85,7 +85,7 @@ public class InvitationTests(DatabaseFixture fixture) : StaffApiTest(fixture)
         await using var attacker = StaffSession.Create(Fixture);
         var again = await attacker.Client.GetAsync(PathOf(url), Ct);
         Assert.Equal(HttpStatusCode.NotFound, again.StatusCode);
-        Assert.Contains("48", await again.Content.ReadAsStringAsync(Ct));
+        Assert.Contains("href=\"/sq/harrova-fjalekalimin\"", await again.Content.ReadAsStringAsync(Ct));   // ask for a new link
     }
 
     [Fact]
