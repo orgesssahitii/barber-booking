@@ -38,7 +38,13 @@ public static class ScheduleLockKeys
     public static IReadOnlyList<string> ForStaffDays(IEnumerable<int> staffIds, DateOnly localDate) =>
         [.. staffIds.Distinct().Order().Select(id => StaffDay(id, localDate))];
 
-    /// <summary>Staff-day locks in ascending staff order, then the customer lock (one global order = no deadlocks).</summary>
-    public static IReadOnlyList<string> ForBooking(IEnumerable<int> staffIds, DateOnly localDate, int shopId, string normalizedPhone) =>
-        [.. staffIds.Distinct().Order().Select(id => StaffDay(id, localDate)), Customer(shopId, normalizedPhone)];
+    /// <summary>
+    /// Staff-day locks in ascending staff order, then the customer lock (one global order = no deadlocks).
+    /// No phone (a walk-in without one) = no customer lock: such a booking always creates its own customer,
+    /// so there is nobody to find-or-create twice.
+    /// </summary>
+    public static IReadOnlyList<string> ForBooking(IEnumerable<int> staffIds, DateOnly localDate, int shopId, string? normalizedPhone) =>
+        normalizedPhone is null
+            ? [.. staffIds.Distinct().Order().Select(id => StaffDay(id, localDate))]
+            : [.. staffIds.Distinct().Order().Select(id => StaffDay(id, localDate)), Customer(shopId, normalizedPhone)];
 }

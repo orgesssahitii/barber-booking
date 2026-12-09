@@ -67,6 +67,35 @@ describe('quick add', () => {
     expect(sent).toHaveLength(0)
   })
 
+  it('books a walk-in without a phone number: only the name is needed', async () => {
+    const sent = recordRequests('POST', '/api/staff/appointments')
+    const view = renderAdmin()
+    await view.user.click(await screen.findByRole('button', { name: 'Rezervim i ri te Arben' }))
+    const drawer = await screen.findByRole('dialog', { name: 'Rezervim i ri' })
+    const form = within(drawer)
+    fireEvent.change(form.getByLabelText('Ora'), { target: { value: '11:00' } })
+
+    // A phone call needs the number...
+    await view.user.click(form.getByRole('button', { name: /^Rezervo/ }))
+    const phone = form.getByRole('combobox', { name: 'Telefoni ose emri' })
+    expect(phone).toHaveAccessibleDescription(/Shkruani numrin e telefonit/)
+    expect(sent).toHaveLength(0)
+
+    // ...someone at the desk does not.
+    await view.user.click(form.getByRole('radio', { name: 'Në sallon' }))
+    expect(phone).toHaveAccessibleDescription(/numri nuk është i detyrueshëm/)
+    await view.user.type(form.getByLabelText(/^Emri i klientit/), 'Klient pa numër')
+    await view.user.click(form.getByRole('button', { name: /^Rezervo/ }))
+
+    expect(await screen.findByText(/^U rezervua: Klient pa numër/)).toBeInTheDocument()
+    await waitFor(() => { expect(drawer).not.toBeInTheDocument() })
+    expect(await bodies<QuickAddBody>(sent)).toEqual([expect.objectContaining({
+      customerPhone: null,
+      customerName: 'Klient pa numër',
+      source: 'WalkIn',
+    })])
+  })
+
   it('asks before breaking a soft rule, then books with overrideWarnings', async () => {
     const sent = recordRequests('POST', '/api/staff/appointments')
     server.use(http.post(`${STAFF_API}/appointments`, async ({ request }) => {
@@ -196,5 +225,19 @@ describe('moving an appointment', () => {
       { rowVersion: 'AAAAAAAAB9E=', staffId: DRITON, startLocal: `${DAY}T15:00`, overrideWarnings: false },
       { rowVersion: 'AAAAAAAAB9E=', staffId: DRITON, startLocal: `${DAY}T15:30`, overrideWarnings: false },
     ])
+  })
+})
+
+describe('walk-ins without a phone', () => {
+  it('show "no phone number" in the panel instead of a call link', async () => {
+    const walkIn = appointment({ customerName: 'Klient pa numër', customerPhone: null, source: 'WalkIn' })
+    server.use(
+      http.get(`${STAFF_API}/appointments`, () => HttpResponse.json([walkIn])),
+      http.get(`${STAFF_API}/appointments/:id`, () => HttpResponse.json(walkIn)))
+    renderAdmin({ path: `/day/${DAY}?appointment=41` })
+
+    const panel = await screen.findByRole('region', { name: 'Klienti' })
+    expect(await within(panel).findByText('Pa numër telefoni')).toBeInTheDocument()
+    expect(within(panel).queryByRole('link')).not.toBeInTheDocument()
   })
 })

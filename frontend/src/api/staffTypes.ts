@@ -62,7 +62,8 @@ export interface StaffAppointment {
   departmentId: number
   customerId: number
   customerName: string
-  customerPhone: string
+  /** null: a walk-in added without a phone number. */
+  customerPhone: string | null
   customerNoShowCount: number
   startLocal: string
   endLocal: string
@@ -76,7 +77,8 @@ export interface StaffAppointment {
 }
 
 export interface QuickAddBody {
-  customerPhone: string
+  /** null only for a walk-in without a phone (then customerName is required). */
+  customerPhone: string | null
   customerName: string | null
   serviceId: number
   staffId: number

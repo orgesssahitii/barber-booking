@@ -16,6 +16,8 @@ import type { AdminTextKey } from './texts'
 //   type the phone number -> a known customer appears, Enter picks them (name filled in)
 //   service and staff are pre-chosen from the column you clicked, the time from where you clicked
 //   Enter books. If the time breaks a soft rule, the answer says which and "Book anyway" confirms.
+// Someone walking in may give no phone number (source Walk-in, phone left empty): then only the name is needed,
+// and they become a new customer every time (without a number nobody can tell two visits apart).
 
 const sources: StaffBookingSource[] = ['Phone', 'Instagram', 'WalkIn']
 const sourceKey = 'bb.admin.source'
@@ -84,10 +86,11 @@ function QuickAddForm({ prefill, defaultDate, departmentId, onDone }: {
   const services = servicesFor(null)
   const staffOptions = setup.staff.filter((s) => serviceId !== null && s.serviceIds.includes(serviceId))
   const selectedService = services.find((s) => s.id === serviceId)
+  const noPhone = !customer && source === 'WalkIn' && lookup.trim() === ''
 
   const book = useMutation({
     mutationFn: (overrideWarnings: boolean) => api.quickAdd({
-      customerPhone: customer?.phone ?? lookup,
+      customerPhone: customer?.phone ?? (noPhone ? null : lookup),
       customerName: customer ? null : name.trim() || null,
       serviceId: serviceId ?? 0,
       staffId: staffId ?? 0,
@@ -119,7 +122,9 @@ function QuickAddForm({ prefill, defaultDate, departmentId, onDone }: {
 
   const validate = (): Partial<Record<FieldName, string>> => {
     const found: Partial<Record<FieldName, string>> = {}
-    if (!customer && !normalizePhone(lookup)) found.phone = t('quick.phone.invalid')
+    if (!customer && !noPhone && !normalizePhone(lookup)) {
+      found.phone = lookup.trim() === '' ? t('quick.phone.required') : t('quick.phone.invalid')
+    }
     if (!customer && !name.trim()) found.name = t('quick.name.required')
     if (serviceId === null) found.service = t('quick.service.required')
     if (staffId === null) found.staff = staffOptions.length ? t('quick.staff.required') : t('quick.noStaffForService')
@@ -159,6 +164,7 @@ function QuickAddForm({ prefill, defaultDate, departmentId, onDone }: {
         onPick={(match) => { setCustomer(match); setLookup(match.phone); setName(match.name) }}
         inputProps={errorProps('phone')}
         error={errorText('phone')}
+        hint={source === 'WalkIn' ? t('quick.phone.optionalHint') : t('quick.phone.hint')}
       />
 
       {customer ? (
@@ -228,7 +234,8 @@ function QuickAddForm({ prefill, defaultDate, departmentId, onDone }: {
         <legend>{t('quick.source')}</legend>
         {sources.map((s) => (
           <label key={s} className="adm-segmented__option">
-            <input type="radio" name={`${ids}-source`} value={s} checked={source === s} onChange={() => { setSource(s) }} />
+            <input type="radio" name={`${ids}-source`} value={s} checked={source === s}
+              onChange={() => { setSource(s); setErrors((e) => { const next = { ...e }; delete next.phone; return next }) }} />
             <span>{t(`source.${s}` as AdminTextKey)}</span>
           </label>
         ))}
@@ -262,13 +269,14 @@ function QuickAddForm({ prefill, defaultDate, departmentId, onDone }: {
  * highlight through the list (aria-activedescendant tells screen readers which one), Enter picks it,
  * Escape closes the list.
  */
-function CustomerLookup({ value, customer, onChange, onPick, inputProps, error }: {
+function CustomerLookup({ value, customer, onChange, onPick, inputProps, error, hint }: {
   value: string
   customer: CustomerMatch | null
   onChange: (text: string) => void
   onPick: (match: CustomerMatch) => void
   inputProps: Record<string, unknown>
   error: ReactNode
+  hint: string
 }) {
   const { t } = useAdminTexts()
   const { api } = useAdmin()
@@ -333,8 +341,10 @@ function CustomerLookup({ value, customer, onChange, onPick, inputProps, error }
         onKeyDown={onKeyDown}
         onBlur={() => { setTimeout(() => { setOpen(false) }, 150) }}
         {...inputProps}
+        // The hint is read out too (walk-ins: the number is optional), then the error if there is one.
+        aria-describedby={[`${ids}-hint`, inputProps['aria-describedby']].filter(Boolean).join(' ')}
       />
-      <span className="adm-hint">{t('quick.phone.hint')}</span>
+      <span id={`${ids}-hint`} className="adm-hint">{hint}</span>
       {error}
       <ul id={`${ids}-list`} role="listbox" aria-label={t('quick.matches')} className="adm-lookup__list" hidden={!expanded}>
         {list.map((match, index) => (

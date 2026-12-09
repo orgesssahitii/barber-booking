@@ -24,7 +24,7 @@ public abstract class StaffApiTest(DatabaseFixture fixture) : IntegrationTest(fi
     }
 
     protected static Task<HttpResponseMessage> QuickAddAsync(StaffSession session, int staffId, string time,
-        string phone = "044 555 111", string? name = "Test Customer", int serviceId = Seed.Haircut,
+        string? phone = "044 555 111", string? name = "Test Customer", int serviceId = Seed.Haircut,
         string source = "Phone", bool overrideWarnings = false, string day = Seed.Tuesday) =>
         session.SendJsonAsync(HttpMethod.Post, "/api/staff/appointments", new
         {

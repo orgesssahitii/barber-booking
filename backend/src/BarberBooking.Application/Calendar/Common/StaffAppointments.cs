@@ -17,7 +17,7 @@ public sealed record StaffAppointmentDto(
     int DepartmentId,
     int CustomerId,
     string CustomerName,
-    string CustomerPhone,
+    string? CustomerPhone,   // null: a walk-in added without a phone
     int CustomerNoShowCount,
     DateTimeOffset StartLocal,
     DateTimeOffset EndLocal,

@@ -30,10 +30,12 @@ public sealed class SearchCustomersHandler(IApplicationDbContext db, StaffAppoin
 
         // A visit = a past appointment that was not cancelled or missed.
         var rows = await db.Customers.AsNoTracking()
-            .Where(c => c.Name.Contains(term) || (searchPhone && c.Phone.Contains(digits)))
+            // Customers without a phone (walk-ins) are never picked again: each such visit is its own customer.
+            .Where(c => c.Phone != null)
+            .Where(c => c.Name.Contains(term) || (searchPhone && c.Phone!.Contains(digits)))
             .Select(c => new
             {
-                c.Id, c.Name, c.Phone, c.NoShowCount, c.Notes,
+                c.Id, c.Name, Phone = c.Phone!, c.NoShowCount, c.Notes,
                 LastVisitUtc = c.Appointments
                     .Where(a => a.StartUtc < nowUtc && (a.Status == AppointmentStatus.Booked || a.Status == AppointmentStatus.Completed))
                     .Max(a => (DateTime?)a.StartUtc)

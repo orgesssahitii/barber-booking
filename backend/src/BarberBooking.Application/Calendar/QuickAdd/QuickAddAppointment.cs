@@ -24,10 +24,17 @@ public sealed class QuickAddAppointmentCommandValidator : AbstractValidator<Quic
 {
     public QuickAddAppointmentCommandValidator()
     {
+        // A phone is required, except for someone walking in who doesn't want to give one. Then the name is.
         RuleFor(c => c.CustomerPhone)
             .Must(phone => PhoneNumbers.TryNormalize(phone, out _))
             .WithMessage("Enter a valid phone number.")
+            .Unless(c => c.Source == BookingSource.WalkIn && string.IsNullOrWhiteSpace(c.CustomerPhone))
             .OverridePropertyName("customerPhone");
+        RuleFor(c => c.CustomerName)
+            .NotEmpty()
+            .WithMessage("Enter the customer's name.")
+            .When(c => string.IsNullOrWhiteSpace(c.CustomerPhone))
+            .OverridePropertyName("customerName");
         RuleFor(c => c.CustomerName).MaximumLength(150).OverridePropertyName("customerName");
         RuleFor(c => c.ServiceId).GreaterThan(0).OverridePropertyName("serviceId");
         RuleFor(c => c.StaffId).GreaterThan(0).OverridePropertyName("staffId");
@@ -86,7 +93,8 @@ public sealed class QuickAddAppointmentHandler(
                 new Dictionary<string, string[]> { ["staffId"] = ["This staff member does not offer this service."] });
         }
 
-        PhoneNumbers.TryNormalize(command.CustomerPhone, out var phone);   // valid: checked by the validator
+        // Valid or (walk-in only) empty: checked by the validator. Null = no phone.
+        string? phone = PhoneNumbers.TryNormalize(command.CustomerPhone, out var normalized) ? normalized : null;
 
         // --- Critical section: same lock names as online booking ---
         await using var scope = await scheduleLock.AcquireAsync(
@@ -100,7 +108,8 @@ public sealed class QuickAddAppointmentHandler(
         if (placement.Warnings.Count > 0 && !command.OverrideWarnings)
             return StaffBookingRules.NeedsConfirmation(placement);
 
-        var customer = await db.Customers.SingleOrDefaultAsync(c => c.Phone == phone, cancellationToken);
+        // Without a phone there is no way to tell who it is: always a new customer, never merged with anyone.
+        var customer = phone is null ? null : await db.Customers.SingleOrDefaultAsync(c => c.Phone == phone, cancellationToken);
         if (customer is null)
         {
             if (string.IsNullOrWhiteSpace(command.CustomerName))

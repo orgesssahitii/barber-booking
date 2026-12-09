@@ -23,8 +23,10 @@ public sealed class CreateAppointmentCommandValidator : AbstractValidator<Create
 
         RuleFor(c => c.CustomerPhone)
             .Must(phone => !string.IsNullOrWhiteSpace(phone)).WithMessage("Please enter your phone number.")
+            // Only the format check waits for a non-empty value. Without CurrentValidator, When() would also
+            // switch off the "required" rule above (it applies to every rule before it in the chain).
             .Must(phone => PhoneNumbers.TryNormalize(phone, out _))
-                .When(c => !string.IsNullOrWhiteSpace(c.CustomerPhone))
+                .When(c => !string.IsNullOrWhiteSpace(c.CustomerPhone), ApplyConditionTo.CurrentValidator)
                 .WithMessage("Please enter a valid phone number, e.g. 044 123 456 or +383 44 123 456.");
 
         RuleFor(c => c.CustomerEmail)

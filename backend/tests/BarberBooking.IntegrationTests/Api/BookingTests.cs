@@ -212,6 +212,16 @@ public class BookingTests(DatabaseFixture fixture) : IntegrationTest(fixture)
     }
 
     [Fact]
+    public async Task Online_bookings_always_need_a_phone_number()
+    {
+        var response = await PostAsync(Booking($"{Seed.Tuesday}T10:00", phone: ""));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.True((await JsonAsync(response)).GetProperty("errors").TryGetProperty("customerPhone", out _));
+        Assert.Equal(0, await QueryDbAsync(db => db.Customers.CountAsync(Ct)));
+    }
+
+    [Fact]
     public async Task Missing_name_and_invalid_phone_return_400_per_field()
     {
         var response = await PostAsync(Booking($"{Seed.Tuesday}T10:00", name: " ", phone: "12345"));

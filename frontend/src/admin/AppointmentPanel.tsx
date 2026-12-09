@@ -60,7 +60,9 @@ function AppointmentDetails({ appointment }: { appointment: StaffAppointment }) 
     <div className="adm-details">
       <section className="adm-details__customer" aria-label={t('details.customer')}>
         <p className="adm-details__name">{appointment.customerName}</p>
-        <a className="adm-details__phone" href={phoneHref(appointment.customerPhone)}>{appointment.customerPhone}</a>
+        {appointment.customerPhone
+          ? <a className="adm-details__phone" href={phoneHref(appointment.customerPhone)}>{appointment.customerPhone}</a>
+          : <span className="adm-muted">{t('details.noPhone')}</span>}
         {appointment.customerNoShowCount > 0 && (
           <span className="adm-badge adm-badge--warn">
             {count('details.noShows.one', 'details.noShows.other', appointment.customerNoShowCount)}
