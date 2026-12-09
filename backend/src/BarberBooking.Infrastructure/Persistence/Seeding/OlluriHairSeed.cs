@@ -86,9 +86,12 @@ public static class OlluriHairSeed
             Slug = Slug,
             TimeZone = "Europe/Belgrade",
             SlotIntervalMinutes = 15,
-            Phone = "+383 44 000 000",                 // placeholder
-            Address = "Prishtinë, Kosovë",            // placeholder
-            Latitude = 42.6629,
+            Phone = "+383 48 100 040",
+            Address = "Rr. Fadil Vata 57, Prishtinë",
+            Email = "ollurihari@gmail.com",           // as listed on the shop's Facebook page; confirm with the shop
+            InstagramUrl = "https://www.instagram.com/ollurihair/",
+            FacebookUrl = "https://www.facebook.com/ollurihair/",
+            Latitude = 42.6629,                        // approximate: replace with the shop's Google Maps pin
             Longitude = 21.1655,
             DescriptionSq = "Sallon flokësh për meshkuj dhe femra në Prishtinë.",
             DescriptionEn = "Hair salon for men and women in Prishtina."
