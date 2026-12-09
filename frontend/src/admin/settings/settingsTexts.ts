@@ -135,6 +135,8 @@ const sq = {
   'shop.cutoffHint': 'Klientët mund të anulojnë ose ndryshojnë online deri në këtë kohë para terminit. 0 = deri në fillim.',
   'shop.reminder': 'Email kujtese (orë para)',
   'shop.reminderHint': 'Klientët me email marrin një kujtesë kaq orë para terminit. 0 = pa kujtesa.',
+  'shop.notifyMe': 'Më dërgo email për çdo rezervim të ri online',
+  'shop.notifyMeHint': 'Vetëm për ju, në emailin me të cilin hyni. Rezervimet që shton stafi nuk dërgojnë email.',
   'shop.existing': 'Rezervimet ekzistuese mbeten ku janë, edhe nëse tani bien jashtë orarit.',
 
   'day.Monday': 'E hënë',
@@ -278,6 +280,8 @@ const en: Dictionary = {
   'shop.cutoffHint': 'Customers can cancel or change online until this long before the appointment. 0 = until it starts.',
   'shop.reminder': 'Reminder email (hours before)',
   'shop.reminderHint': 'Customers with an email address get a reminder this long before the appointment. 0 = no reminders.',
+  'shop.notifyMe': 'Email me about every new online booking',
+  'shop.notifyMeHint': 'Just for you, to the email you log in with. Bookings added by staff send no email.',
   'shop.existing': 'Existing bookings stay where they are, even if they now fall outside the hours.',
 
   'day.Monday': 'Monday',

@@ -98,7 +98,7 @@ public static class SettingsApi
     private static async Task<IResult> UpdateSettings(
         UpdateShopSettingsRequest request, UpdateShopSettingsHandler handler, CancellationToken cancellationToken) =>
         (await handler.HandleAsync(new UpdateShopSettingsCommand(
-            request.SlotIntervalMinutes ?? 0, request.CancellationCutoffHours ?? -1, request.OpeningHours, request.ReminderHours), cancellationToken)).ToResponse();
+            request.SlotIntervalMinutes ?? 0, request.CancellationCutoffHours ?? -1, request.OpeningHours, request.ReminderHours, request.NotifyMeOfOnlineBookings), cancellationToken)).ToResponse();
 
     // ---------- services ----------
 
@@ -165,8 +165,9 @@ public static class SettingsApi
 }
 
 /// <summary>Nullable so a missing field is a validation error instead of silently 0. openingHours: null = unchanged.</summary>
-/// <summary>ReminderHours: omitted = unchanged (older clients).</summary>
-public sealed record UpdateShopSettingsRequest(int? SlotIntervalMinutes, int? CancellationCutoffHours, IReadOnlyList<OpeningHoursDto>? OpeningHours, int? ReminderHours = null);
+/// <summary>ReminderHours, NotifyMeOfOnlineBookings: omitted = unchanged (older clients).</summary>
+public sealed record UpdateShopSettingsRequest(int? SlotIntervalMinutes, int? CancellationCutoffHours, IReadOnlyList<OpeningHoursDto>? OpeningHours,
+    int? ReminderHours = null, bool? NotifyMeOfOnlineBookings = null);
 
 public sealed record SaveServiceRequest(
     int? DepartmentId,

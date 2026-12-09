@@ -1,0 +1,35 @@
+@using BarberBooking.Application.Emails
+@* Short on purpose: who, what, when, and a button to the booking in the dashboard. *@
+<EmailLayout Email="Email" Title="@Email.Texts.OwnerTitle" Preheader="@OwnerNewBookingTemplate.SubjectLine(Model, Email)">
+    <p style="margin:0 0 16px;">@Email.Texts.Greeting(Model.OwnerName)</p>
+    <p style="margin:0 0 8px;">@Email.Texts.OwnerIntro</p>
+    <EmailDetails>
+        <EmailDetailRow Label="@Email.Texts.Customer" Value="@Model.Appointment.CustomerName" />
+        @if (Model.CustomerPhone is { } phone)
+        {
+            <EmailDetailRow Label="@Email.Texts.Phone">
+                <a href="tel:@phone" style="color:@EmailStyles.Link;">@phone</a>
+            </EmailDetailRow>
+        }
+        @if (Model.CustomerEmail is { } email)
+        {
+            <EmailDetailRow Label="@Email.Texts.EmailLabel" Value="@email" />
+        }
+        <EmailDetailRow Label="@Email.Texts.Service" Value="@Model.Appointment.ServiceName" />
+        <EmailDetailRow Label="@Email.Texts.Staff" Value="@Model.Appointment.StaffName" />
+        <EmailDetailRow Label="@Email.Texts.Date" Value="@EmailFormat.Date(Model.Appointment.StartLocal, Email.Language)" />
+        <EmailDetailRow Label="@Email.Texts.Time" Value="@($"{EmailFormat.Time(Model.Appointment.StartLocal)} – {EmailFormat.Time(Model.Appointment.EndLocal)}")" />
+        <EmailDetailRow Label="@Email.Texts.Price" Value="@EmailFormat.Price(Model.Appointment.Price, Email.Language)" />
+        @if (Model.Notes is { } notes)
+        {
+            <EmailDetailRow Label="@Email.Texts.Notes" Value="@notes" />
+        }
+    </EmailDetails>
+    <EmailButton Href="@OwnerNewBookingTemplate.DashboardUrl(Model, Email)" Text="@Email.Texts.OwnerButton" />
+    <p style="margin:0;font-size:14px;color:@EmailStyles.Muted;">@Email.Texts.OwnerSettingsNote</p>
+</EmailLayout>
+
+@code {
+    [Parameter, EditorRequired] public OwnerNewBookingEmail Model { get; set; } = null!;
+    [Parameter, EditorRequired] public EmailContext Email { get; set; } = null!;
+}

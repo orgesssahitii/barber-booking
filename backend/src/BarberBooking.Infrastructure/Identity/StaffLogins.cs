@@ -16,7 +16,7 @@ public sealed class StaffLogins(UserManager<AppUser> users) : IStaffLogins
 
         return await users.Users.AsNoTracking()
             .Where(u => userIds.Contains(u.Id))
-            .Select(u => new StaffLoginInfo(u.Id, u.Email, u.PasswordHash != null))
+            .Select(u => new StaffLoginInfo(u.Id, u.Email, u.PasswordHash != null, u.PreferredLanguage))
             .ToDictionaryAsync(u => u.UserId, cancellationToken);
     }
 

@@ -261,6 +261,7 @@ export interface ShopForm {
   slotIntervalMinutes: number
   cancellationCutoffHours: string
   reminderHours: string
+  notifyMeOfOnlineBookings: boolean
   days: DayHours[]
 }
 
@@ -271,6 +272,7 @@ export function shopForm(settings: ShopSettings): ShopForm {
     slotIntervalMinutes: settings.slotIntervalMinutes,
     cancellationCutoffHours: String(settings.cancellationCutoffHours),
     reminderHours: String(settings.reminderHours),
+    notifyMeOfOnlineBookings: settings.notifyMeOfOnlineBookings,
     days: WEEK.map((day) => {
       const hours = settings.openingHours.find((o) => o.dayOfWeek === day)
       return hours
@@ -311,6 +313,7 @@ export function shopBody(form: ShopForm): UpdateShopSettingsBody {
     slotIntervalMinutes: form.slotIntervalMinutes,
     cancellationCutoffHours: Number(form.cancellationCutoffHours),
     reminderHours: Number(form.reminderHours),
+    notifyMeOfOnlineBookings: form.notifyMeOfOnlineBookings,
     openingHours: form.days.filter((d) => d.open)
       .map((d) => ({ dayOfWeek: d.day, openTime: toApiTime(d.openTime), closeTime: toApiTime(d.closeTime) })),
   }

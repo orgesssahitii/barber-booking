@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
-import type { InvitationLink, SaveServiceBody, SaveStaffBody, SettingsStaff } from '../../api/settingsTypes'
+import type { InvitationLink, SaveServiceBody, SaveStaffBody, SettingsStaff, UpdateShopSettingsBody } from '../../api/settingsTypes'
 import { appointment, ARBEN, DAY, DRITON, settingsStaff, STAFF_API } from '../../test/adminFixtures'
 import { renderAdmin } from '../../test/renderAdmin'
 import { recordRequests, server } from '../../test/server'
@@ -9,6 +9,23 @@ import { recordRequests, server } from '../../test/server'
 // The owner's settings (validation in the browser, what is sent) and what each role may see.
 
 const bodies = async <T,>(requests: Request[]) => Promise.all(requests.map(async (r) => (await r.json()) as T))
+
+describe('shop settings', () => {
+  it('lets the owner ask for an email about every new online booking', async () => {
+    const sent = recordRequests('PUT', '/api/staff/settings')
+    const { user } = renderAdmin({ path: '/settings/shop' })
+    const box = await screen.findByRole('checkbox', { name: 'Më dërgo email për çdo rezervim të ri online' })
+    expect(box).not.toBeChecked()   // off unless the owner turns it on
+    expect(box).toHaveAccessibleDescription(/Vetëm për ju/)
+
+    await user.click(box)
+    await user.click(screen.getByRole('button', { name: 'Ruaj' }))
+
+    expect(await screen.findByText('U ruajt.')).toBeInTheDocument()
+    const [body] = await bodies<UpdateShopSettingsBody>(sent)
+    expect(body).toMatchObject({ notifyMeOfOnlineBookings: true, reminderHours: 24 })
+  })
+})
 
 describe('service settings', () => {
   it('checks the fields in the browser first and sends nothing until they are right', async () => {

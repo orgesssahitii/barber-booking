@@ -97,6 +97,7 @@ export const shopSettings: ShopSettings = {
   slotIntervalMinutes: 15,
   cancellationCutoffHours: 2,
   reminderHours: 24,
+  notifyMeOfOnlineBookings: false,
   phone: '+38344123456',
   email: null,
   address: null,

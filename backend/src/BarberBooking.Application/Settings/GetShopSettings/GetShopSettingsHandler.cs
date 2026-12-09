@@ -13,13 +13,14 @@ public sealed record ShopSettingsDto(
     int SlotIntervalMinutes,
     int CancellationCutoffHours,
     int ReminderHours,
+    bool NotifyMeOfOnlineBookings,   // the logged-in owner's own choice
     string? Phone,
     string? Email,
     string? Address,
     IReadOnlyList<OpeningHoursDto> OpeningHours);
 
 /// <summary>The shop's settings for the Owner's settings screen.</summary>
-public sealed class GetShopSettingsHandler(IApplicationDbContext db, ICurrentShop currentShop)
+public sealed class GetShopSettingsHandler(IApplicationDbContext db, ICurrentShop currentShop, ICurrentUser currentUser)
 {
     public async Task<Result<ShopSettingsDto>> HandleAsync(CancellationToken cancellationToken = default)
     {
@@ -37,7 +38,17 @@ public sealed class GetShopSettingsHandler(IApplicationDbContext db, ICurrentSho
             .Select(o => new OpeningHoursDto(o.DayOfWeek, o.OpenTime, o.CloseTime))
             .ToListAsync(cancellationToken);
 
+        var me = await CurrentStaffQuery(db, currentUser).AsNoTracking().FirstOrDefaultAsync(cancellationToken);
+
         return new ShopSettingsDto(shop.Id, shop.Name, shop.Slug, shop.TimeZone, shop.SlotIntervalMinutes,
-            shop.CancellationCutoffHours, shop.ReminderHours, shop.Phone, shop.Email, shop.Address, hours);
+            shop.CancellationCutoffHours, shop.ReminderHours, me?.NotifyOfOnlineBookings ?? false,
+            shop.Phone, shop.Email, shop.Address, hours);
+    }
+
+    /// <summary>The logged-in person's staff row (tenant-filtered, so only in their own shop).</summary>
+    internal static IQueryable<Domain.Entities.Staff> CurrentStaffQuery(IApplicationDbContext db, ICurrentUser currentUser)
+    {
+        var userId = int.TryParse(currentUser.UserId, System.Globalization.CultureInfo.InvariantCulture, out var id) ? id : (int?)null;
+        return db.Staff.Where(s => userId != null && s.UserId == userId);
     }
 }

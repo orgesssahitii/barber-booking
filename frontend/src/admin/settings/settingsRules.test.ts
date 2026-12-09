@@ -78,7 +78,7 @@ describe('validateStaff', () => {
 describe('validateShop', () => {
   const settings = {
     id: 1, name: 'Olluri Hair', slug: 'olluri-hair', timeZone: 'Europe/Belgrade', slotIntervalMinutes: 15,
-    cancellationCutoffHours: 2, reminderHours: 24, phone: null, email: null, address: null,
+    cancellationCutoffHours: 2, reminderHours: 24, notifyMeOfOnlineBookings: true, phone: null, email: null, address: null,
     openingHours: [{ dayOfWeek: 'Monday' as const, openTime: '09:00:00', closeTime: '20:00:00' }],
   }
 
@@ -86,7 +86,7 @@ describe('validateShop', () => {
     const form = { ...shopForm(settings), cancellationCutoffHours: '24', reminderHours: '0' }
     expect(form.days.filter((d) => d.open).map((d) => d.day)).toEqual(['Monday'])
     expect(shopBody(form)).toEqual({
-      slotIntervalMinutes: 15, cancellationCutoffHours: 24, reminderHours: 0,
+      slotIntervalMinutes: 15, cancellationCutoffHours: 24, reminderHours: 0, notifyMeOfOnlineBookings: true,
       openingHours: [{ dayOfWeek: 'Monday', openTime: '09:00:00', closeTime: '20:00:00' }],
     })
   })

@@ -61,6 +61,16 @@ public sealed class EmailTexts
     public required Func<string, string> ResetExpiry { get; init; }
     public required string ResetIgnore { get; init; }
 
+    // New online booking (to an owner who asked for it)
+    public required Func<string, string, string, string> OwnerSubject { get; init; }   // customer, date, time
+    public required string OwnerTitle { get; init; }
+    public required string OwnerIntro { get; init; }
+    public required string OwnerButton { get; init; }
+    public required string OwnerSettingsNote { get; init; }
+    public required string Customer { get; init; }
+    public required string EmailLabel { get; init; }
+    public required string Notes { get; init; }
+
     // Test email (Development)
     public required Func<string, string> TestSubject { get; init; }
     public required string TestIntro { get; init; }
@@ -108,6 +118,14 @@ public sealed class EmailTexts
         ResetButton = "Zgjidh fjalëkalimin e ri",
         ResetExpiry = until => $"Lidhja vlen deri {until} dhe mund të përdoret vetëm një herë.",
         ResetIgnore = "Nëse nuk e keni kërkuar ju, mos bëni asgjë: fjalëkalimi juaj mbetet i njëjtë.",
+        OwnerSubject = (customer, date, time) => $"Rezervim i ri online: {customer}, {date}, ora {time}",
+        OwnerTitle = "Rezervim i ri online",
+        OwnerIntro = "Sapo u bë një rezervim në faqen e internetit:",
+        OwnerButton = "Hap në kalendar",
+        OwnerSettingsNote = "Këto email-e i ndalni te Cilësimet → Orari dhe rregullat, në panelin e stafit.",
+        Customer = "Klienti",
+        EmailLabel = "Emaili",
+        Notes = "Shënime",
         TestSubject = shop => $"Email provë nga {shop}",
         TestIntro = "Ky është një email provë. Nëse e lexoni këtë, dërgimi i emailave funksionon.",
         TestLanguage = "Gjuha",
@@ -155,6 +173,14 @@ public sealed class EmailTexts
         ResetButton = "Choose a new password",
         ResetExpiry = until => $"The link works until {until} and only once.",
         ResetIgnore = "If this wasn't you, do nothing: your password stays the same.",
+        OwnerSubject = (customer, date, time) => $"New online booking: {customer}, {date} at {time}",
+        OwnerTitle = "New online booking",
+        OwnerIntro = "A booking was just made on the website:",
+        OwnerButton = "Open in the calendar",
+        OwnerSettingsNote = "You can turn these emails off in Settings → Hours & rules in the staff dashboard.",
+        Customer = "Customer",
+        EmailLabel = "Email",
+        Notes = "Notes",
         TestSubject = shop => $"Test email from {shop}",
         TestIntro = "This is a test email. If you can read it, sending emails works.",
         TestLanguage = "Language",

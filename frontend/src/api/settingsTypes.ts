@@ -16,6 +16,8 @@ export interface ShopSettings {
   cancellationCutoffHours: number
   /** Reminder email this many hours before the appointment; 0 = off. */
   reminderHours: number
+  /** The logged-in owner's own choice: an email for every new online booking. */
+  notifyMeOfOnlineBookings: boolean
   phone: string | null
   email: string | null
   address: string | null
@@ -26,6 +28,7 @@ export interface UpdateShopSettingsBody {
   slotIntervalMinutes: number
   cancellationCutoffHours: number
   reminderHours: number
+  notifyMeOfOnlineBookings: boolean
   openingHours: OpeningHoursRange[]
 }
 

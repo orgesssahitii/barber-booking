@@ -1,7 +1,7 @@
 namespace BarberBooking.Application.Common;
 
-/// <summary>What the settings screens need to know about a staff member's login.</summary>
-public sealed record StaffLoginInfo(int UserId, string? Email, bool HasPassword);
+/// <summary>What the settings screens need to know about a staff member's login. Language: dashboard language or null.</summary>
+public sealed record StaffLoginInfo(int UserId, string? Email, bool HasPassword, string? Language = null);
 
 /// <summary>
 /// The staff logins (ASP.NET Core Identity users). Implemented in Infrastructure, so the use cases never see

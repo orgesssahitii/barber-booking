@@ -25,3 +25,15 @@ public sealed record AppointmentChangedEmail(AppointmentEmailDetails Appointment
 public sealed record AppointmentCancelledEmail(AppointmentEmailDetails Appointment, bool ByShop) : IEmailModel;
 
 public sealed record AppointmentReminderEmail(AppointmentEmailDetails Appointment) : IEmailModel;
+
+/// <summary>
+/// To an owner who asked for it: a new online booking. LocalDate + AppointmentId build the dashboard link
+/// (the dashboard needs a login: no secret in this email).
+/// </summary>
+public sealed record OwnerNewBookingEmail(
+    string OwnerName,
+    AppointmentEmailDetails Appointment,
+    string? CustomerPhone,
+    string? CustomerEmail,
+    string? Notes,
+    DateOnly LocalDate) : IEmailModel;

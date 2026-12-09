@@ -10,12 +10,14 @@ namespace BarberBooking.Application.Settings.UpdateShopSettings;
 /// <summary>
 /// The booking rules an owner can change. OpeningHours: the whole week (a missing day = closed);
 /// null = leave the hours as they are. ReminderHours: hours before the appointment (0 = off); null = unchanged.
+/// NotifyMeOfOnlineBookings: the logged-in owner's own "email me about new online bookings"; null = unchanged.
 /// </summary>
 public sealed record UpdateShopSettingsCommand(
     int SlotIntervalMinutes,
     int CancellationCutoffHours,
     IReadOnlyList<OpeningHoursDto>? OpeningHours = null,
-    int? ReminderHours = null);
+    int? ReminderHours = null,
+    bool? NotifyMeOfOnlineBookings = null);
 
 public sealed class UpdateShopSettingsCommandValidator : AbstractValidator<UpdateShopSettingsCommand>
 {
@@ -67,6 +69,7 @@ public sealed class UpdateShopSettingsCommandValidator : AbstractValidator<Updat
 public sealed class UpdateShopSettingsHandler(
     IApplicationDbContext db,
     ICurrentShop currentShop,
+    ICurrentUser currentUser,
     IValidator<UpdateShopSettingsCommand> validator,
     GetShopSettingsHandler settings,
     ICalendarNotifier notifier)
@@ -87,6 +90,13 @@ public sealed class UpdateShopSettingsHandler(
         shop.CancellationCutoffHours = command.CancellationCutoffHours;
         if (command.ReminderHours is { } reminderHours)
             shop.ReminderHours = reminderHours;
+
+        if (command.NotifyMeOfOnlineBookings is { } notify)
+        {
+            var me = await GetShopSettingsHandler.CurrentStaffQuery(db, currentUser).FirstOrDefaultAsync(cancellationToken);
+            if (me is not null)
+                me.NotifyOfOnlineBookings = notify;
+        }
 
         if (command.OpeningHours is { } week)
         {

@@ -29,6 +29,7 @@ public sealed class CreateAppointmentHandler(
     GetAvailableSlotsHandler slotsHandler,
     ICalendarNotifier notifier,
     AppointmentEmails emails,
+    OwnerNotifications ownerNotifications,
     TimeProvider clock)
 {
     public async Task<Result<AppointmentConfirmation>> HandleAsync(
@@ -116,8 +117,11 @@ public sealed class CreateAppointmentHandler(
         db.Appointments.Add(appointment);
 
         await db.SaveChangesAsync(cancellationToken);
-        // The confirmation needs the new Id; still inside the transaction, so it commits with the booking.
-        if (await emails.QueueConfirmationAsync(appointment, cancellationToken))
+        // The confirmation and the owners' notices need the new Id; still inside the transaction, so they
+        // commit with the booking.
+        var confirmation = await emails.QueueConfirmationAsync(appointment, cancellationToken);
+        var ownerNotices = await ownerNotifications.QueueNewOnlineBookingAsync(appointment, cancellationToken);
+        if (confirmation || ownerNotices > 0)
             await db.SaveChangesAsync(cancellationToken);
         await scope.CommitAsync(cancellationToken);
 

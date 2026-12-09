@@ -12,6 +12,12 @@ public class Staff
     public string Color { get; set; } = "#3B82F6";   // calendar colour (hex)
     public bool IsActive { get; set; } = true;
 
+    /// <summary>
+    /// "Email me about new online bookings" (owners only, off by default): one short email per online booking,
+    /// to the email of this person's login.
+    /// </summary>
+    public bool NotifyOfOnlineBookings { get; set; }
+
     /// <summary>The login of this person (Identity user id); null = no login (e.g. a stylist who never uses the dashboard).</summary>
     public int? UserId { get; set; }
 

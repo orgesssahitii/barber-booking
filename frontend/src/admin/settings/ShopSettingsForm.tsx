@@ -129,6 +129,15 @@ function ShopForm({ settings }: { settings: ShopSettings }) {
             <FieldErrorText id={errorId('reminderHours')} error={errors.reminderHours} />
           </label>
         </div>
+        <div className="adm-checks">
+          {/* Personal: each owner decides for their own inbox (the email goes to their login address). */}
+          <label className="adm-check">
+            <input type="checkbox" checked={form.notifyMeOfOnlineBookings} aria-describedby={`${ids}-notify-hint`}
+              onChange={(e) => { change({ notifyMeOfOnlineBookings: e.target.checked }) }} />
+            {s('shop.notifyMe')}
+          </label>
+          <span id={`${ids}-notify-hint`} className="adm-hint">{s('shop.notifyMeHint')}</span>
+        </div>
         <p className="adm-hint">{s('shop.existing')}</p>
 
         <div className="adm-actions">

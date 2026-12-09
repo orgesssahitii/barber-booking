@@ -59,6 +59,7 @@ public static class DependencyInjection
         services.AddScoped<TimeOffHandlers>();
         services.AddScoped<SearchCustomersHandler>();
         services.AddScoped<AppointmentEmails>();
+        services.AddScoped<OwnerNotifications>();
         services.AddScoped<QueueRemindersHandler>();
 
         return services;
