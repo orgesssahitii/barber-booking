@@ -37,7 +37,8 @@ describe('quick add', () => {
     await user.click(form.getByRole('button', { name: /^Rezervo/ }))
 
     expect(await screen.findByText('U rezervua: Valon Berisha, E hënë, 7 qershor · 11:00')).toBeInTheDocument()
-    expect(drawer).not.toBeInTheDocument()
+    // The drawer closes through a history step (Back), which lands after the toast: wait for it.
+    await waitFor(() => { expect(drawer).not.toBeInTheDocument() })
     expect(await bodies<QuickAddBody>(sent)).toEqual([{
       customerPhone: '044 555 666',
       customerName: 'Valon Berisha',

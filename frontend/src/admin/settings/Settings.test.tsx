@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import type { InvitationLink, SaveServiceBody, SaveStaffBody, SettingsStaff } from '../../api/settingsTypes'
@@ -38,7 +38,8 @@ describe('service settings', () => {
     await user.click(drawer.getByRole('button', { name: 'Ruaj' }))
 
     expect(await screen.findByText('U ruajt.')).toBeInTheDocument()
-    expect(screen.queryByRole('dialog', { name: 'Ndrysho Qethje' })).not.toBeInTheDocument()
+    // The drawer closes through a history step (Back), which lands after the notice: wait for it.
+    await waitFor(() => { expect(screen.queryByRole('dialog', { name: 'Ndrysho Qethje' })).not.toBeInTheDocument() })
     expect(await bodies<SaveServiceBody>(sent)).toEqual([expect.objectContaining({
       departmentId: 1, name: 'Qethje', durationMinutes: 35, price: 9.5, staffIds: [ARBEN, DRITON],
     })])
@@ -138,6 +139,8 @@ describe('what each role sees', () => {
     const requested = recordRequests('GET', '/api/staff/settings')
     const { user, unmount } = renderAdmin({ role: 'Staff' })
     await user.click(await screen.findByLabelText('Llogaria'))
+    // The menu is open (its logout button shows), so a missing link really means "not offered".
+    expect(await screen.findByRole('button', { name: 'Dil' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Cilësimet' })).not.toBeInTheDocument()
     unmount()
 
