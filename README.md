@@ -12,16 +12,6 @@ The system is multi-tenant from day one, so the same code can serve other salons
 > **Status:** feature-complete MVP, preparing for a pilot at the salon. Shop data in the repository is placeholder
 > data.
 
-## Screenshots
-
-| Public website | Online booking |
-| --- | --- |
-| ![Public website](docs/images/website.png) | ![Booking widget](docs/images/booking.png) |
-
-| Staff calendar | Owner settings |
-| --- | --- |
-| ![Staff dashboard](docs/images/dashboard.png) | ![Settings](docs/images/settings.png) |
-
 ## Features
 
 **For customers**
