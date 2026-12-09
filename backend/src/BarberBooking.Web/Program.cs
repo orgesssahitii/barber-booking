@@ -81,10 +81,15 @@ builder.Services.AddSingleton<ICalendarNotifier, SignalRCalendarNotifier>();
 var app = builder.Build();
 
 // One summary line per request (method, path, status, time) instead of the framework's many lines.
-app.UseSerilogRequestLogging(options => options.EnrichDiagnosticContext = (diagnostics, http) =>
+app.UseSerilogRequestLogging(options =>
 {
-    diagnostics.Set("RequestId", http.TraceIdentifier);
-    diagnostics.Set("ClientIp", http.Connection.RemoteIpAddress?.ToString());
+    // Path only, never the query string: secrets travel there (the staff set-password link's ?token=).
+    options.IncludeQueryInRequestPath = false;
+    options.EnrichDiagnosticContext = (diagnostics, http) =>
+    {
+        diagnostics.Set("RequestId", http.TraceIdentifier);
+        diagnostics.Set("ClientIp", http.Connection.RemoteIpAddress?.ToString());
+    };
 });
 
 // Inside request logging: a cancelled request is logged as one quiet 499 line, not as an error.

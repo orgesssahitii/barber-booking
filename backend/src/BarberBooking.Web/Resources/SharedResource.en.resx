@@ -79,4 +79,17 @@
   <data name="Dashboard.Title" xml:space="preserve"><value>Staff dashboard</value></data>
   <data name="Dashboard.Loading" xml:space="preserve"><value>Loading the calendar…</value></data>
   <data name="Dashboard.NoScript" xml:space="preserve"><value>The staff dashboard needs JavaScript. Turn it on and reload the page.</value></data>
+  <data name="Invite.Kicker" xml:space="preserve"><value>For staff</value></data>
+  <data name="Invite.Title" xml:space="preserve"><value>Set your password</value></data>
+  <data name="Invite.Intro" xml:space="preserve"><value>Hi {0}! Choose a password for the {1} staff dashboard.</value></data>
+  <data name="Invite.Email" xml:space="preserve"><value>Your login email</value></data>
+  <data name="Invite.Password" xml:space="preserve"><value>New password</value></data>
+  <data name="Invite.Confirm" xml:space="preserve"><value>Repeat the password</value></data>
+  <data name="Invite.Rules" xml:space="preserve"><value>At least 10 characters. A short sentence you remember is safer than a complicated word.</value></data>
+  <data name="Invite.PasswordInvalid" xml:space="preserve"><value>The password needs at least 10 characters, with at least 4 different ones.</value></data>
+  <data name="Invite.Mismatch" xml:space="preserve"><value>The two passwords do not match.</value></data>
+  <data name="Invite.Submit" xml:space="preserve"><value>Save and log in</value></data>
+  <data name="Invite.InvalidTitle" xml:space="preserve"><value>This link no longer works</value></data>
+  <data name="Invite.Invalid" xml:space="preserve"><value>This link was already used, has expired (it works for 48 hours) or was replaced by a newer one. Ask the owner for a new link.</value></data>
+  <data name="Invite.ToLogin" xml:space="preserve"><value>Go to the login page</value></data>
 </root>

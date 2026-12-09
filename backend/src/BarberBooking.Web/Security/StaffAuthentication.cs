@@ -49,6 +49,9 @@ public static class StaffAuthentication
             .AddEntityFrameworkStores<BarberBookingDbContext>()
             .AddDefaultTokenProviders();
 
+        // The settings use cases manage logins through this (they never see Identity itself).
+        services.AddScoped<BarberBooking.Application.Common.IStaffLogins, StaffLogins>();
+
         services.ConfigureApplicationCookie(options =>
         {
             // __Host- prefix: the browser only accepts this cookie if it is Secure, has Path=/ and no Domain,

@@ -1,17 +1,27 @@
 using BarberBooking.Application.Common;
 using BarberBooking.Application.Settings.GetShopSettings;
+using BarberBooking.Application.Settings.Team;
+using BarberBooking.Domain.Entities;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 
 namespace BarberBooking.Application.Settings.UpdateShopSettings;
 
-/// <summary>The booking rules an owner can change (the full settings screen comes later).</summary>
-public sealed record UpdateShopSettingsCommand(int SlotIntervalMinutes, int CancellationCutoffHours);
+/// <summary>
+/// The booking rules an owner can change. OpeningHours: the whole week (a missing day = closed);
+/// null = leave the hours as they are.
+/// </summary>
+public sealed record UpdateShopSettingsCommand(
+    int SlotIntervalMinutes,
+    int CancellationCutoffHours,
+    IReadOnlyList<OpeningHoursDto>? OpeningHours = null);
 
 public sealed class UpdateShopSettingsCommandValidator : AbstractValidator<UpdateShopSettingsCommand>
 {
     /// <summary>Divisors of 60, so every hour starts on the grid.</summary>
     public static readonly int[] AllowedSlotIntervals = [5, 10, 15, 20, 30, 60];
+
+    public const int MaxCancellationCutoffHours = 72;
 
     public UpdateShopSettingsCommandValidator()
     {
@@ -20,17 +30,40 @@ public sealed class UpdateShopSettingsCommandValidator : AbstractValidator<Updat
             .WithMessage($"Use one of {string.Join(", ", AllowedSlotIntervals)} minutes.")
             .OverridePropertyName("slotIntervalMinutes");
         RuleFor(c => c.CancellationCutoffHours)
-            .InclusiveBetween(0, 72)
+            .InclusiveBetween(0, MaxCancellationCutoffHours)
             .OverridePropertyName("cancellationCutoffHours");
+
+        When(c => c.OpeningHours is not null, () =>
+        {
+            RuleForEach(c => c.OpeningHours).ChildRules(day =>
+            {
+                day.RuleFor(d => d.DayOfWeek).IsInEnum();
+                day.RuleFor(d => d.CloseTime).GreaterThan(d => d.OpenTime).WithMessage("Closing time must be after opening time.");
+                day.RuleFor(d => d).Must(d => SaveStaffCommandValidator.OnFiveMinuteGrid(d.OpenTime)
+                                              && SaveStaffCommandValidator.OnFiveMinuteGrid(d.CloseTime))
+                    .WithMessage("Use times in steps of 5 minutes.");
+            }).OverridePropertyName("openingHours");
+
+            // One opening range per day; breaks belong to the staff shifts.
+            RuleFor(c => c.OpeningHours!)
+                .Must(days => days.Select(d => d.DayOfWeek).Distinct().Count() == days.Count)
+                .WithMessage("One opening time per day.")
+                .OverridePropertyName("openingHours");
+        });
     }
 }
 
-/// <summary>Changes the current shop's booking rules. Audited like every other settings change.</summary>
+/// <summary>
+/// Changes the current shop's booking rules and opening hours. Audited like every other settings change.
+/// Existing bookings stay where they are, even if they now fall outside the opening hours: the calendar still
+/// shows them, the owner decides what to do.
+/// </summary>
 public sealed class UpdateShopSettingsHandler(
     IApplicationDbContext db,
     ICurrentShop currentShop,
     IValidator<UpdateShopSettingsCommand> validator,
-    GetShopSettingsHandler settings)
+    GetShopSettingsHandler settings,
+    ICalendarNotifier notifier)
 {
     public async Task<Result<ShopSettingsDto>> HandleAsync(UpdateShopSettingsCommand command, CancellationToken cancellationToken = default)
     {
@@ -46,7 +79,28 @@ public sealed class UpdateShopSettingsHandler(
 
         shop.SlotIntervalMinutes = command.SlotIntervalMinutes;
         shop.CancellationCutoffHours = command.CancellationCutoffHours;
+
+        if (command.OpeningHours is { } week)
+        {
+            // Change rows in place where a day stays open, so the audit trail shows "Tuesday 09:00 -> 10:00".
+            var rows = await db.OpeningHours.ToListAsync(cancellationToken);
+            foreach (var row in rows)
+            {
+                var day = week.FirstOrDefault(d => d.DayOfWeek == row.DayOfWeek);
+                if (day is null)
+                    db.OpeningHours.Remove(row);
+                else
+                {
+                    row.OpenTime = day.OpenTime;
+                    row.CloseTime = day.CloseTime;
+                }
+            }
+            foreach (var day in week.Where(d => rows.All(r => r.DayOfWeek != d.DayOfWeek)))
+                db.OpeningHours.Add(new OpeningHours { ShopId = shopId, DayOfWeek = day.DayOfWeek, OpenTime = day.OpenTime, CloseTime = day.CloseTime });
+        }
+
         await db.SaveChangesAsync(cancellationToken);
+        await notifier.NotifySetupChangedAsync(shopId, cancellationToken);
 
         return await settings.HandleAsync(cancellationToken);
     }

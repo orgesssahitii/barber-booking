@@ -57,6 +57,12 @@ public static class SitePages
 
     public static string Logout(SiteLanguage language) => language == SiteLanguage.English ? LogoutEn : LogoutSq;
 
+    /// <summary>Set-password page of a staff invitation; the secret travels as ?token= (query strings are not in the request log).</summary>
+    public const string InvitationSq = "/sq/ftesa";
+    public const string InvitationEn = "/en/invite";
+
+    public static string Invitation(SiteLanguage language) => language == SiteLanguage.English ? InvitationEn : InvitationSq;
+
     /// <summary>The staff dashboard (React app from Part 4; a placeholder page until then).</summary>
     public const string Dashboard = "/admin";
 

@@ -24,14 +24,18 @@ public sealed class AuditSaveChangesInterceptor(ICurrentUser currentUser, TimePr
     private static readonly HashSet<Type> AuditedTypes =
     [
         typeof(Shop), typeof(Appointment), typeof(Customer), typeof(Service), typeof(Staff),
-        typeof(OpeningHours), typeof(WorkingHours), typeof(TimeOff)
+        typeof(OpeningHours), typeof(WorkingHours), typeof(TimeOff), typeof(StaffInvitation)
     ];
+
+    // The many-to-many join tables (no class of their own): who offers which service, who works in which department.
+    private static readonly HashSet<string> AuditedJoinTables = ["StaffDepartments", "StaffServices"];
 
     // Secrets, concurrency tokens and the audit stamps themselves (already in the AuditLog row).
     private static readonly HashSet<string> NotRecorded =
     [
         nameof(Appointment.RowVersion), nameof(Appointment.ManageToken),
-        nameof(Appointment.CreatedBy), nameof(Appointment.UpdatedBy), nameof(Appointment.UpdatedUtc)
+        nameof(Appointment.CreatedBy), nameof(Appointment.UpdatedBy), nameof(Appointment.UpdatedUtc),
+        nameof(StaffInvitation.TokenHash)
     ];
 
     private static readonly JsonSerializerOptions Json = new()
@@ -86,7 +90,7 @@ public sealed class AuditSaveChangesInterceptor(ICurrentUser currentUser, TimePr
         _pending = [];
         foreach (var entry in context.ChangeTracker.Entries())
         {
-            if (!AuditedTypes.Contains(entry.Metadata.ClrType))
+            if (!IsAudited(entry))
                 continue;
 
             switch (entry.State)
@@ -212,7 +216,7 @@ public sealed class AuditSaveChangesInterceptor(ICurrentUser currentUser, TimePr
             {
                 // A Shop row is its own tenant.
                 ShopId = pending.Entry.Entity is Shop ? (int)snapshot!["Id"]! : await shops.ShopIdOf(snapshot!),
-                EntityName = pending.Entry.Metadata.ClrType.Name,
+                EntityName = EntityNameOf(pending.Entry),
                 EntityId = KeyOf(pending.Entry, snapshot!),
                 Action = pending.Action,
                 UserId = currentUser.UserId,
@@ -224,6 +228,15 @@ public sealed class AuditSaveChangesInterceptor(ICurrentUser currentUser, TimePr
 
         return logs;
     }
+
+    private static bool IsAudited(EntityEntry entry) =>
+        entry.Metadata.HasSharedClrType
+            ? AuditedJoinTables.Contains(entry.Metadata.Name)
+            : AuditedTypes.Contains(entry.Metadata.ClrType);
+
+    /// <summary>The class name, or the table name for a join table (its CLR type is just a dictionary).</summary>
+    private static string EntityNameOf(EntityEntry entry) =>
+        entry.Metadata.HasSharedClrType ? entry.Metadata.Name : entry.Metadata.ClrType.Name;
 
     private static Dictionary<string, object?> Values(EntityEntry entry, bool original) =>
         entry.Properties

@@ -7,8 +7,6 @@ using BarberBooking.Application.Calendar.TimeOff;
 using BarberBooking.Application.Calendar.UpdateAppointment;
 using BarberBooking.Application.Common;
 using BarberBooking.Application.Customers.SearchCustomers;
-using BarberBooking.Application.Settings.GetShopSettings;
-using BarberBooking.Application.Settings.UpdateShopSettings;
 using BarberBooking.Domain.Enums;
 using BarberBooking.Infrastructure.Identity;
 using BarberBooking.Web.Localization;
@@ -52,18 +50,7 @@ public static class StaffApi
             .Produces(StatusCodes.Status204NoContent)
             .ProducesValidationProblem();
 
-        group.MapGet("/settings", GetSettings)
-            .RequireAuthorization(Policies.CanManageSettings)
-            .WithName("GetShopSettings")
-            .WithSummary("The shop's settings (Owner only).")
-            .Produces<ShopSettingsDto>();
-
-        group.MapPut("/settings", UpdateSettings)
-            .RequireAuthorization(Policies.CanManageSettings)
-            .WithName("UpdateShopSettings")
-            .WithSummary("Change the slot interval and the customers' cancellation cutoff (Owner only).")
-            .Produces<ShopSettingsDto>()
-            .ProducesValidationProblem();
+        group.MapSettingsApi();
 
         group.MapGet("/calendar-setup", GetCalendarSetup)
             .WithName("GetCalendarSetup")
@@ -170,22 +157,6 @@ public static class StaffApi
         appUser.PreferredLanguage = language.Code;
         await users.UpdateAsync(appUser);
         return TypedResults.NoContent();
-    }
-
-    // ---------- settings ----------
-
-    private static async Task<IResult> GetSettings(GetShopSettingsHandler handler, CancellationToken cancellationToken)
-    {
-        var result = await handler.HandleAsync(cancellationToken);
-        return result.IsSuccess ? TypedResults.Ok(result.Value) : result.Error!.ToProblem();
-    }
-
-    private static async Task<IResult> UpdateSettings(
-        UpdateShopSettingsRequest request, UpdateShopSettingsHandler handler, CancellationToken cancellationToken)
-    {
-        var result = await handler.HandleAsync(
-            new UpdateShopSettingsCommand(request.SlotIntervalMinutes ?? 0, request.CancellationCutoffHours ?? -1), cancellationToken);
-        return result.IsSuccess ? TypedResults.Ok(result.Value) : result.Error!.ToProblem();
     }
 
     // ---------- appointments ----------

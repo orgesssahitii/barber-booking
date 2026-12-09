@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { BrowserRouter, MemoryRouter, Route, Routes } from 'react-router'
 import type { Language } from '../shared/mountConfig'
 import { AdminContext, AdminServicesContext, useAdminServices, type AdminServices, type AdminState } from './adminContext'
+import { SettingsPage } from './settings/SettingsPage'
 import { GoToday, Shell } from './Shell'
 import { adminText } from './texts'
 import { useToast } from './toastContext'
@@ -19,6 +20,8 @@ export function AdminApp({ services, queryClient, initialPath }: {
 }) {
   const routes = (
     <Routes>
+      <Route path="/settings" element={<SettingsPage />} />
+      <Route path="/settings/:tab" element={<SettingsPage />} />
       <Route path="/:view/:date" element={<Shell />} />
       <Route path="*" element={<GoToday />} />
     </Routes>

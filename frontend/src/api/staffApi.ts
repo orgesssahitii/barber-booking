@@ -1,5 +1,15 @@
 import { ApiError, type ApiClient } from './client'
 import type {
+  InvitationLink,
+  SaveServiceBody,
+  SaveStaffBody,
+  ServiceCatalog,
+  SettingsService,
+  SettingsStaff,
+  ShopSettings,
+  UpdateShopSettingsBody,
+} from './settingsTypes'
+import type {
   CalendarSetup,
   CustomerMatch,
   QuickAddBody,
@@ -31,6 +41,19 @@ export interface StaffApi {
   timeOff(from: string, to: string, signal?: AbortSignal): Promise<TimeOff[]>
   /** A token for a plain HTML form post (logout), same antiforgery system as the header. */
   antiforgeryToken(): Promise<string>
+
+  // Owner settings (the server answers 403 for everyone else).
+  shopSettings(): Promise<ShopSettings>
+  updateShopSettings(body: UpdateShopSettingsBody): Promise<ShopSettings>
+  serviceCatalog(): Promise<ServiceCatalog>
+  createService(body: SaveServiceBody): Promise<SettingsService>
+  updateService(id: number, body: SaveServiceBody): Promise<SettingsService>
+  deleteService(id: number): Promise<void>
+  staffList(): Promise<SettingsStaff[]>
+  createStaff(body: SaveStaffBody): Promise<SettingsStaff>
+  updateStaff(id: number, body: SaveStaffBody): Promise<SettingsStaff>
+  createInvitation(staffId: number, email: string, language: 'sq' | 'en'): Promise<InvitationLink>
+  revokeInvitation(staffId: number): Promise<SettingsStaff>
 }
 
 export function createStaffApi(client: ApiClient, onUnauthorized: () => void): StaffApi {
@@ -81,5 +104,17 @@ export function createStaffApi(client: ApiClient, onUnauthorized: () => void): S
     searchCustomers: (search, signal) => get('/customers', { search }, signal),
     timeOff: (from, to, signal) => get('/time-off', { from, to }, signal),
     antiforgeryToken: () => fetchToken(),
+
+    shopSettings: () => get('/settings'),
+    updateShopSettings: (body) => write('PUT', '/settings', body),
+    serviceCatalog: () => get('/settings/services'),
+    createService: (body) => write('POST', '/settings/services', body),
+    updateService: (id, body) => write('PUT', `/settings/services/${id}`, body),
+    deleteService: (id) => write('DELETE', `/settings/services/${id}`),
+    staffList: () => get('/settings/staff'),
+    createStaff: (body) => write('POST', '/settings/staff', body),
+    updateStaff: (id, body) => write('PUT', `/settings/staff/${id}`, body),
+    createInvitation: (staffId, email, language) => write('POST', `/settings/staff/${staffId}/invitation`, { email, language }),
+    revokeInvitation: (staffId) => write('DELETE', `/settings/staff/${staffId}/invitation`),
   }
 }

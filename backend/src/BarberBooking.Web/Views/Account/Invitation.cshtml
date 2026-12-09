@@ -1,0 +1,46 @@
+@model InvitationPageModel
+@* Set-password page of a staff invitation. Not a SitePage: the layout adds noindex. The token is in the query
+   string and a hidden field; the controller sends Referrer-Policy: no-referrer so it never leaks to other sites. *@
+<section class="page-header">
+    <div class="container auth-container">
+        <span class="kicker">@T["Invite.Kicker"]</span>
+        <h1>@(Model.Invitation is null ? T["Invite.InvalidTitle"] : T["Invite.Title"])</h1>
+    </div>
+</section>
+
+<section class="pb-5 pt-3">
+    <div class="container auth-container">
+        @if (Model.Invitation is null)
+        {
+            <p class="auth-error" role="alert">@T["Invite.Invalid"]</p>
+            <a class="btn btn-accent w-100" href="@SitePages.Login(SiteLanguage.Current)">@T["Invite.ToLogin"]</a>
+        }
+        else
+        {
+            <p>@T["Invite.Intro", Model.Invitation.StaffName, Model.Invitation.ShopName]</p>
+            @if (Model.Error is not null)
+            {
+                <p class="auth-error" role="alert" id="invite-error">@Model.Error</p>
+            }
+            <form method="post" asp-antiforgery="true" action="@SitePages.Invitation(SiteLanguage.Current)" class="auth-form" novalidate>
+                <input type="hidden" name="Token" value="@Model.Token" />
+                <div class="auth-field">
+                    <label for="email">@T["Invite.Email"]</label>
+                    @* Read-only, but there so password managers save the right username with the new password. *@
+                    <input id="email" name="Email" type="email" value="@Model.Invitation.Email" autocomplete="username" readonly />
+                </div>
+                <div class="auth-field">
+                    <label for="password">@T["Invite.Password"]</label>
+                    <input id="password" name="Password" type="password" autocomplete="new-password" minlength="10" required autofocus
+                           aria-describedby="password-rules@(Model.Error is null ? "" : " invite-error")" />
+                    <small id="password-rules" class="auth-hint">@T["Invite.Rules"]</small>
+                </div>
+                <div class="auth-field">
+                    <label for="confirm">@T["Invite.Confirm"]</label>
+                    <input id="confirm" name="ConfirmPassword" type="password" autocomplete="new-password" minlength="10" required />
+                </div>
+                <button type="submit" class="btn btn-accent w-100">@T["Invite.Submit"]</button>
+            </form>
+        }
+    </div>
+</section>

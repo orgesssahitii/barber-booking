@@ -79,4 +79,17 @@
   <data name="Dashboard.Title" xml:space="preserve"><value>Paneli i stafit</value></data>
   <data name="Dashboard.Loading" xml:space="preserve"><value>Duke ngarkuar kalendarin…</value></data>
   <data name="Dashboard.NoScript" xml:space="preserve"><value>Paneli i stafit ka nevojë për JavaScript. Aktivizojeni dhe rifreskoni faqen.</value></data>
+  <data name="Invite.Kicker" xml:space="preserve"><value>Për stafin</value></data>
+  <data name="Invite.Title" xml:space="preserve"><value>Vendosni fjalëkalimin</value></data>
+  <data name="Invite.Intro" xml:space="preserve"><value>Përshëndetje {0}! Zgjidhni një fjalëkalim për panelin e stafit të {1}.</value></data>
+  <data name="Invite.Email" xml:space="preserve"><value>Emaili juaj për hyrje</value></data>
+  <data name="Invite.Password" xml:space="preserve"><value>Fjalëkalimi i ri</value></data>
+  <data name="Invite.Confirm" xml:space="preserve"><value>Përsëritni fjalëkalimin</value></data>
+  <data name="Invite.Rules" xml:space="preserve"><value>Të paktën 10 shenja. Një fjali e shkurtër që e mbani mend është më e sigurt se një fjalë e ndërlikuar.</value></data>
+  <data name="Invite.PasswordInvalid" xml:space="preserve"><value>Fjalëkalimi duhet të ketë të paktën 10 shenja dhe të paktën 4 shenja të ndryshme.</value></data>
+  <data name="Invite.Mismatch" xml:space="preserve"><value>Të dy fjalëkalimet nuk përputhen.</value></data>
+  <data name="Invite.Submit" xml:space="preserve"><value>Ruaj dhe hyr</value></data>
+  <data name="Invite.InvalidTitle" xml:space="preserve"><value>Lidhja nuk vlen më</value></data>
+  <data name="Invite.Invalid" xml:space="preserve"><value>Kjo lidhje është përdorur tashmë, ka skaduar (vlen 48 orë) ose është zëvendësuar nga një më e re. Kërkojini pronarit një lidhje të re.</value></data>
+  <data name="Invite.ToLogin" xml:space="preserve"><value>Te faqja e hyrjes</value></data>
 </root>

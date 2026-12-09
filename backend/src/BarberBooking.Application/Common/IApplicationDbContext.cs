@@ -20,6 +20,7 @@ public interface IApplicationDbContext
     DbSet<Customer> Customers { get; }
     DbSet<Appointment> Appointments { get; }
     DbSet<GalleryImage> GalleryImages { get; }
+    DbSet<StaffInvitation> StaffInvitations { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 

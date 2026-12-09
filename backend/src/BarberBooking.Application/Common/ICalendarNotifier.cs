@@ -19,6 +19,9 @@ public static class CalendarChangeKinds
     public const string AppointmentCreated = "appointment.created";
     public const string AppointmentUpdated = "appointment.updated";
     public const string TimeOffChanged = "timeoff.changed";
+
+    /// <summary>Services, staff, shifts or opening hours changed: dashboards reload their calendar setup.</summary>
+    public const string SetupChanged = "setup.changed";
 }
 
 /// <summary>Tells open calendars about a change (SignalR in Web). Called after the change is committed; never throws.</summary>

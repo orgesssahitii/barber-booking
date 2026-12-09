@@ -9,9 +9,6 @@ public sealed record AntiforgeryTokenDto(string Token, string HeaderName);
 
 public sealed record SetLanguageRequest(string? Language);
 
-/// <summary>Nullable so a missing field is a validation error instead of silently 0.</summary>
-public sealed record UpdateShopSettingsRequest(int? SlotIntervalMinutes, int? CancellationCutoffHours);
-
 /// <summary>
 /// Quick add. startLocal = the shop's wall-clock time, "2027-06-08T10:00". source: Phone (default), Instagram, WalkIn.
 /// overrideWarnings: true after the user confirmed a 409 booking.needs_confirmation.

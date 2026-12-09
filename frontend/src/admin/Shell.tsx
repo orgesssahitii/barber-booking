@@ -141,6 +141,7 @@ function TopBar({ status }: { status: HubStatus }) {
         </summary>
         <div className="adm-menu__panel">
           <p className="adm-muted">{me.displayName} · {t(`role.${me.role}`)}</p>
+          {me.role === 'Owner' && <Link to="/settings/services">{t('user.settings')}</Link>}
           <a href={config.siteUrls[language]}>{t('user.website')}</a>
           <form method="post" action={config.logoutUrls[language]} onSubmit={(e) => { void logout(e) }}>
             <input type="hidden" name="__RequestVerificationToken" value="" />
@@ -212,6 +213,8 @@ function useLiveCalendar(connectHub: Parameters<typeof useCalendarHub>[0], hubUr
     void queryClient.invalidateQueries({ queryKey: staffKeys.appointments })
     if (event.appointmentId !== null) void queryClient.invalidateQueries({ queryKey: staffKeys.appointment(event.appointmentId) })
     if (event.kind === 'timeoff.changed') void queryClient.invalidateQueries({ queryKey: staffKeys.timeOff })
+    // The owner changed services, staff or hours: reload the setup the calendar is drawn from.
+    if (event.kind === 'setup.changed') void queryClient.invalidateQueries({ queryKey: staffKeys.all })
     if (event.kind === 'appointment.created' && event.source === 'Online' && event.appointmentId !== null) {
       const id = event.appointmentId
       api.appointment(id).then(

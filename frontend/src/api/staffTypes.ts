@@ -114,7 +114,7 @@ export interface TimeOff {
 
 /** The live event from /hubs/calendar (Web/Realtime/CalendarChangedEvent). No personal data. */
 export interface CalendarChangedEvent {
-  kind: 'appointment.created' | 'appointment.updated' | 'timeoff.changed'
+  kind: 'appointment.created' | 'appointment.updated' | 'timeoff.changed' | 'setup.changed'
   staffIds: number[]
   dates: string[]
   appointmentId: number | null

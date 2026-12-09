@@ -1,16 +1,20 @@
 using BarberBooking.Application.Common;
+using BarberBooking.Application.Settings.Invitations;
+using BarberBooking.Web.Api;
 using BarberBooking.Infrastructure.Identity;
 using BarberBooking.Web.Localization;
 using BarberBooking.Web.Models;
 using BarberBooking.Web.Site;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Localization;
 
 namespace BarberBooking.Web.Controllers;
 
 /// <summary>
-/// Staff login and logout (server-rendered, Albanian and English). There is no sign-up: the owner invites staff.
+/// Staff login, logout and the set-password page of an invitation (server-rendered, Albanian and English).
+/// There is no sign-up: the owner invites staff.
 /// </summary>
 [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
 public sealed class AccountController(
@@ -90,6 +94,73 @@ public sealed class AccountController(
             await signInManager.SignOutAsync();
         }
         return LocalRedirect(SitePages.Login(SiteLanguage.Current) + "?loggedOut=true");
+    }
+
+    // ---------- invitation (set password) ----------
+
+    [HttpGetOrHead(SitePages.InvitationSq)]
+    [HttpGetOrHead(SitePages.InvitationEn)]
+    public async Task<IActionResult> Invitation(string? token, [FromServices] StaffInvitationsHandler invitations, CancellationToken cancellationToken)
+    {
+        var invitation = await invitations.FindAsync(token, cancellationToken);
+        return InvitationView(invitation, token, error: null);
+    }
+
+    /// <summary>
+    /// Sets the password, uses the link up and logs the person in. Rate limited like the public booking writes:
+    /// guessing a 256-bit link is hopeless anyway, but nobody should be able to hammer the password hasher.
+    /// </summary>
+    [HttpPost(SitePages.InvitationSq)]
+    [HttpPost(SitePages.InvitationEn)]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting(PublicRateLimits.PublicWrites)]
+    [ActionName(nameof(Invitation))]
+    public async Task<IActionResult> InvitationPost(
+        [FromForm] InvitationForm form, [FromServices] StaffInvitationsHandler invitations, CancellationToken cancellationToken)
+    {
+        var invitation = await invitations.FindAsync(form.Token, cancellationToken);
+        if (invitation is null)
+            return InvitationView(null, null, error: null);
+        if (string.IsNullOrEmpty(form.Password) || form.Password != form.ConfirmPassword)
+            return InvitationView(invitation, form.Token, T["Invite.Mismatch"]);
+
+        var result = await invitations.AcceptAsync(form.Token, form.Password, cancellationToken);
+        if (!result.IsSuccess)
+        {
+            return result.Error!.Code == "invitation.password_invalid"
+                ? InvitationView(invitation, form.Token, T["Invite.PasswordInvalid"])
+                : InvitationView(null, null, error: null);
+        }
+
+        // Whoever was logged in on this device (e.g. the owner testing the link) is logged out first.
+        var user = await userManager.FindByIdAsync(result.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        await signInManager.SignOutAsync();
+        if (user is null || !await signInManager.CanSignInAsync(user))
+            return LocalRedirect(SitePages.Login(SiteLanguage.Current));
+
+        // The person read the link's page in this language: the dashboard starts in it too (changeable there).
+        if (user.PreferredLanguage is null)
+        {
+            user.PreferredLanguage = SiteLanguage.Current.Code;
+            await userManager.UpdateAsync(user);
+        }
+
+        await signInManager.SignInAsync(user, isPersistent: false);
+        logger.LogInformation("User {UserId} set a password from an invitation and logged in", user.Id);
+        return LocalRedirect(SitePages.Dashboard);
+    }
+
+    private ViewResult InvitationView(InvitationView? invitation, string? token, string? error)
+    {
+        // The token is in the address: no Referer header may carry it to the font CDN or anywhere else.
+        Response.Headers["Referrer-Policy"] = "no-referrer";
+        ViewData["Title"] = T["Invite.Title"];
+        ViewData["SwitchUrl"] = SitePages.Invitation(SiteLanguage.Current.Other) +
+                                (token is null ? "" : "?token=" + Uri.EscapeDataString(token));
+        ViewData["HideMobileCta"] = true;
+        if (invitation is null)
+            Response.StatusCode = StatusCodes.Status404NotFound;
+        return View(nameof(Invitation), new InvitationPageModel(invitation, invitation is null ? null : token, error));
     }
 
     private ViewResult LoginView(LoginForm form, string? error, bool loggedOut)
