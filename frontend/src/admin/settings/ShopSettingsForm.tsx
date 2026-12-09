@@ -6,15 +6,15 @@ import { useToast } from '../toastContext'
 import { fieldProps } from './fieldProps'
 import {
   generalErrorKey, hasErrors, serverFieldErrors, SLOT_INTERVALS, shopBody, shopForm, validateShop,
-  MAX_CUTOFF_HOURS, type DayHours, type FormErrors, type ShopField, type ShopForm,
+  MAX_CUTOFF_HOURS, MAX_REMINDER_HOURS, type DayHours, type FormErrors, type ShopField, type ShopForm,
 } from './settingsRules'
 import { mergeErrors, useFocusFirstInvalid, useSettingsSaved, useShopSettings } from './settingsState'
 import { useSettingsTexts, type SettingsTextKey } from './settingsTexts'
 import { FieldErrorText, QueryState } from './settingsUi'
 
-const SHOP_FIELDS: ShopField[] = ['slotIntervalMinutes', 'cancellationCutoffHours', 'openingHours']
+const SHOP_FIELDS: ShopField[] = ['slotIntervalMinutes', 'cancellationCutoffHours', 'reminderHours', 'openingHours']
 
-/** Opening hours of the week + the two booking rules (slot interval, online cancelling cutoff). */
+/** Opening hours of the week + the booking rules (slot interval, online cancelling cutoff, reminder email). */
 export function ShopSettingsForm() {
   const settings = useShopSettings()
   return (
@@ -118,6 +118,15 @@ function ShopForm({ settings }: { settings: ShopSettings }) {
               onChange={(e) => { change({ cancellationCutoffHours: e.target.value }) }} />
             <span id={`${ids}-cutoff-hint`} className="adm-hint">{s('shop.cutoffHint')}</span>
             <FieldErrorText id={errorId('cancellationCutoffHours')} error={errors.cancellationCutoffHours} />
+          </label>
+          <label className="adm-field">
+            <span>{s('shop.reminder')}</span>
+            <input type="number" inputMode="numeric" min={0} max={MAX_REMINDER_HOURS} value={form.reminderHours}
+              aria-describedby={errors.reminderHours ? errorId('reminderHours') : `${ids}-reminder-hint`}
+              aria-invalid={errors.reminderHours ? true : undefined}
+              onChange={(e) => { change({ reminderHours: e.target.value }) }} />
+            <span id={`${ids}-reminder-hint`} className="adm-hint">{s('shop.reminderHint')}</span>
+            <FieldErrorText id={errorId('reminderHours')} error={errors.reminderHours} />
           </label>
         </div>
         <p className="adm-hint">{s('shop.existing')}</p>

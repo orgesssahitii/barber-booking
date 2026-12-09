@@ -1,4 +1,5 @@
 using BarberBooking.Application.Common;
+using BarberBooking.Application.Emails;
 using BarberBooking.Domain.Enums;
 using BarberBooking.Domain.Scheduling;
 using Microsoft.EntityFrameworkCore;
@@ -14,6 +15,7 @@ public sealed class CancelAppointmentHandler(
     IApplicationDbContext db,
     ManagedAppointments appointments,
     ICalendarNotifier notifier,
+    AppointmentEmails emails,
     TimeProvider clock)
 {
     public async Task<Result<AppointmentDetails>> HandleAsync(string token, CancellationToken cancellationToken = default)
@@ -31,6 +33,7 @@ public sealed class CancelAppointmentHandler(
                 return notAllowed;
 
             appointment.Status = AppointmentStatus.Cancelled;
+            await emails.QueueCancelledAsync(appointment, ChangedBy.Customer, cancellationToken);
             try
             {
                 await db.SaveChangesAsync(cancellationToken);

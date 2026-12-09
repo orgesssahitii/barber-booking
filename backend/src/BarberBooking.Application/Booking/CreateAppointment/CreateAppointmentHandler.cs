@@ -1,6 +1,7 @@
 using BarberBooking.Application.Booking.Common;
 using BarberBooking.Application.Booking.GetAvailableSlots;
 using BarberBooking.Application.Common;
+using BarberBooking.Application.Emails;
 using BarberBooking.Domain.Customers;
 using BarberBooking.Domain.Entities;
 using BarberBooking.Domain.Enums;
@@ -17,7 +18,7 @@ namespace BarberBooking.Application.Booking.CreateAppointment;
 ///    (ascending Id) plus "customer:{shop}:{phone}". Any other booking for those staff members on that day
 ///    now waits here until we commit.
 /// 3. Re-run the SlotCalculator with fresh data inside the lock; the requested start must be one of the slots.
-/// 4. Find or create the customer, insert the appointment, commit (which releases the locks).
+/// 4. Find or create the customer, insert the appointment and its confirmation email, commit (which releases the locks).
 /// If the start is no longer free, roll back and return 409 with the day's current free slots.
 /// </summary>
 public sealed class CreateAppointmentHandler(
@@ -27,6 +28,7 @@ public sealed class CreateAppointmentHandler(
     IValidator<CreateAppointmentCommand> validator,
     GetAvailableSlotsHandler slotsHandler,
     ICalendarNotifier notifier,
+    AppointmentEmails emails,
     TimeProvider clock)
 {
     public async Task<Result<AppointmentConfirmation>> HandleAsync(
@@ -114,6 +116,9 @@ public sealed class CreateAppointmentHandler(
         db.Appointments.Add(appointment);
 
         await db.SaveChangesAsync(cancellationToken);
+        // The confirmation needs the new Id; still inside the transaction, so it commits with the booking.
+        if (await emails.QueueConfirmationAsync(appointment, cancellationToken))
+            await db.SaveChangesAsync(cancellationToken);
         await scope.CommitAsync(cancellationToken);
 
         // Open dashboards show the new online booking right away.

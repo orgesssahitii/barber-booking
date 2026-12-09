@@ -1,6 +1,7 @@
 using BarberBooking.Application.Booking.Common;
 using BarberBooking.Application.Calendar.Common;
 using BarberBooking.Application.Common;
+using BarberBooking.Application.Emails;
 using BarberBooking.Domain.Entities;
 using BarberBooking.Domain.Enums;
 using BarberBooking.Domain.Scheduling;
@@ -46,6 +47,7 @@ public sealed class UpdateStaffAppointmentHandler(
     IScheduleLock scheduleLock,
     ICalendarNotifier notifier,
     IValidator<UpdateStaffAppointmentCommand> validator,
+    AppointmentEmails emails,
     TimeProvider clock)
 {
     public async Task<Result<StaffAppointmentDto>> HandleAsync(UpdateStaffAppointmentCommand command, CancellationToken cancellationToken = default)
@@ -109,6 +111,8 @@ public sealed class UpdateStaffAppointmentHandler(
         }
 
         appointment.Status = status;
+        if (status == AppointmentStatus.Cancelled)
+            await emails.QueueCancelledAsync(appointment, ChangedBy.Shop, cancellationToken);
         return await SaveAsync(cancellationToken);
     }
 
@@ -150,6 +154,7 @@ public sealed class UpdateStaffAppointmentHandler(
         appointment.StaffId = staff.Id;
         appointment.StartUtc = startUtc;
         appointment.EndUtc = startUtc.AddMinutes(service.DurationMinutes);
+        await emails.QueueChangedAsync(appointment, ChangedBy.Shop, cancellationToken);
 
         var error = await SaveAsync(cancellationToken);
         if (error is null)

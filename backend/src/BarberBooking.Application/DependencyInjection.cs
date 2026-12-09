@@ -11,6 +11,7 @@ using BarberBooking.Application.Calendar.QuickAdd;
 using BarberBooking.Application.Calendar.TimeOff;
 using BarberBooking.Application.Calendar.UpdateAppointment;
 using BarberBooking.Application.Customers.SearchCustomers;
+using BarberBooking.Application.Emails;
 using BarberBooking.Application.Settings.GetShopSettings;
 using BarberBooking.Application.Settings.Invitations;
 using BarberBooking.Application.Settings.ServiceCatalog;
@@ -56,6 +57,8 @@ public static class DependencyInjection
         services.AddScoped<UpdateStaffAppointmentHandler>();
         services.AddScoped<TimeOffHandlers>();
         services.AddScoped<SearchCustomersHandler>();
+        services.AddScoped<AppointmentEmails>();
+        services.AddScoped<QueueRemindersHandler>();
 
         return services;
     }

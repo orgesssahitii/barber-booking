@@ -1,0 +1,18 @@
+@using BarberBooking.Application.Emails
+<EmailLayout Email="Email" Title="@Email.Texts.CancelledTitle" Preheader="@Intro">
+    <p style="margin:0 0 16px;">@Email.Texts.Greeting(Model.Appointment.CustomerName)</p>
+    <p style="margin:0 0 8px;">@Intro</p>
+    <AppointmentSummary Appointment="Model.Appointment" Email="Email" ShowPrice="false" />
+    @if (Model.ByShop)
+    {
+        <p style="margin:0 0 8px;">@Email.Texts.CancelledByShopNote</p>
+    }
+    <EmailButton Href="@AppointmentEmailParts.BookingUrl(Email)" Text="@Email.Texts.BookAgain" />
+</EmailLayout>
+
+@code {
+    [Parameter, EditorRequired] public AppointmentCancelledEmail Model { get; set; } = null!;
+    [Parameter, EditorRequired] public EmailContext Email { get; set; } = null!;
+
+    private string Intro => Model.ByShop ? Email.Texts.CancelledIntroByShop(Email.Shop.Name) : Email.Texts.CancelledIntroByCustomer;
+}

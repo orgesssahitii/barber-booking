@@ -1,0 +1,16 @@
+@using BarberBooking.Application.Emails
+<EmailLayout Email="Email" Title="@Email.Texts.ConfirmationTitle" Preheader="@Preheader">
+    <p style="margin:0 0 16px;">@Email.Texts.Greeting(Model.Appointment.CustomerName)</p>
+    <p style="margin:0 0 8px;">@Email.Texts.ConfirmationIntro</p>
+    <AppointmentSummary Appointment="Model.Appointment" Email="Email" />
+    <EmailButton Href="@AppointmentEmailParts.ManageUrl(Email)" Text="@Email.Texts.ManageBooking" />
+    <p style="margin:0 0 8px;">@AppointmentEmailParts.ChangeNote(Model.Appointment, Email)</p>
+    <p style="margin:0;font-size:14px;color:@EmailStyles.Muted;">@Email.Texts.CalendarAttached</p>
+</EmailLayout>
+
+@code {
+    [Parameter, EditorRequired] public BookingConfirmationEmail Model { get; set; } = null!;
+    [Parameter, EditorRequired] public EmailContext Email { get; set; } = null!;
+
+    private string Preheader => $"{Model.Appointment.ServiceName} · {EmailFormat.Date(Model.Appointment.StartLocal, Email.Language)} · {EmailFormat.Time(Model.Appointment.StartLocal)}";
+}

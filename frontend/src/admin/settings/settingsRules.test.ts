@@ -78,28 +78,31 @@ describe('validateStaff', () => {
 describe('validateShop', () => {
   const settings = {
     id: 1, name: 'Olluri Hair', slug: 'olluri-hair', timeZone: 'Europe/Belgrade', slotIntervalMinutes: 15,
-    cancellationCutoffHours: 2, phone: null, email: null, address: null,
+    cancellationCutoffHours: 2, reminderHours: 24, phone: null, email: null, address: null,
     openingHours: [{ dayOfWeek: 'Monday' as const, openTime: '09:00:00', closeTime: '20:00:00' }],
   }
 
   it('reads the week from the server and sends only the open days', () => {
-    const form = { ...shopForm(settings), cancellationCutoffHours: '24' }
+    const form = { ...shopForm(settings), cancellationCutoffHours: '24', reminderHours: '0' }
     expect(form.days.filter((d) => d.open).map((d) => d.day)).toEqual(['Monday'])
     expect(shopBody(form)).toEqual({
-      slotIntervalMinutes: 15, cancellationCutoffHours: 24,
+      slotIntervalMinutes: 15, cancellationCutoffHours: 24, reminderHours: 0,
       openingHours: [{ dayOfWeek: 'Monday', openTime: '09:00:00', closeTime: '20:00:00' }],
     })
   })
 
-  it('rejects a cutoff over 72 hours and a day that closes before it opens', () => {
+  it('rejects a cutoff or reminder over 72 hours, a non-number and a day that closes before it opens', () => {
     const base = shopForm(settings)
     const form = {
       ...base,
       cancellationCutoffHours: '100',
+      reminderHours: '73',
       days: base.days.map((d) => (d.day === 'Monday' ? { ...d, closeTime: '08:00' } : d)),
     }
     const errors = validateShop(form)
     expect(errors.fields.cancellationCutoffHours?.key).toBe('error.range')
+    expect(errors.fields.reminderHours?.key).toBe('error.range')
+    expect(validateShop({ ...base, reminderHours: 'a day' }).fields.reminderHours?.key).toBe('error.number')
     expect(errors.days.Monday?.key).toBe('error.timeOrder')
   })
 })

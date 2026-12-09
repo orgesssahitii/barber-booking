@@ -14,6 +14,8 @@ export interface ShopSettings {
   timeZone: string
   slotIntervalMinutes: number
   cancellationCutoffHours: number
+  /** Reminder email this many hours before the appointment; 0 = off. */
+  reminderHours: number
   phone: string | null
   email: string | null
   address: string | null
@@ -23,6 +25,7 @@ export interface ShopSettings {
 export interface UpdateShopSettingsBody {
   slotIntervalMinutes: number
   cancellationCutoffHours: number
+  reminderHours: number
   openingHours: OpeningHoursRange[]
 }
 

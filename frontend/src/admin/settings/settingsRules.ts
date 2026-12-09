@@ -17,6 +17,7 @@ export type FormErrors<F extends string> = Partial<Record<F, FieldError | undefi
 export const WEEK: DayOfWeekName[] = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 export const SLOT_INTERVALS = [5, 10, 15, 20, 30, 60] as const
 export const MAX_CUTOFF_HOURS = 72
+export const MAX_REMINDER_HOURS = 72
 export const MAX_SHIFTS_PER_DAY = 4
 export const MAX_PRICE = 10_000
 
@@ -259,15 +260,17 @@ export interface DayHours { day: DayOfWeekName; open: boolean; openTime: string;
 export interface ShopForm {
   slotIntervalMinutes: number
   cancellationCutoffHours: string
+  reminderHours: string
   days: DayHours[]
 }
 
-export type ShopField = 'slotIntervalMinutes' | 'cancellationCutoffHours' | 'openingHours'
+export type ShopField = 'slotIntervalMinutes' | 'cancellationCutoffHours' | 'reminderHours' | 'openingHours'
 
 export function shopForm(settings: ShopSettings): ShopForm {
   return {
     slotIntervalMinutes: settings.slotIntervalMinutes,
     cancellationCutoffHours: String(settings.cancellationCutoffHours),
+    reminderHours: String(settings.reminderHours),
     days: WEEK.map((day) => {
       const hours = settings.openingHours.find((o) => o.dayOfWeek === day)
       return hours
@@ -286,6 +289,7 @@ export function validateShop(form: ShopForm): ShopErrors {
     if (error) days[d.day] = error
   }
   const cutoff = wholeNumber(form.cancellationCutoffHours)
+  const reminder = wholeNumber(form.reminderHours)
   return {
     fields: {
       slotIntervalMinutes: (SLOT_INTERVALS as readonly number[]).includes(form.slotIntervalMinutes)
@@ -294,6 +298,9 @@ export function validateShop(form: ShopForm): ShopErrors {
       cancellationCutoffHours: cutoff === null
         ? { key: 'error.number' }
         : cutoff > MAX_CUTOFF_HOURS ? { key: 'error.range', params: { min: 0, max: MAX_CUTOFF_HOURS } } : undefined,
+      reminderHours: reminder === null
+        ? { key: 'error.number' }
+        : reminder > MAX_REMINDER_HOURS ? { key: 'error.range', params: { min: 0, max: MAX_REMINDER_HOURS } } : undefined,
     },
     days,
   }
@@ -303,6 +310,7 @@ export function shopBody(form: ShopForm): UpdateShopSettingsBody {
   return {
     slotIntervalMinutes: form.slotIntervalMinutes,
     cancellationCutoffHours: Number(form.cancellationCutoffHours),
+    reminderHours: Number(form.reminderHours),
     openingHours: form.days.filter((d) => d.open)
       .map((d) => ({ dayOfWeek: d.day, openTime: toApiTime(d.openTime), closeTime: toApiTime(d.closeTime) })),
   }

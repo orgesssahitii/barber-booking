@@ -15,9 +15,11 @@ public static class SiteFormat
     ];
 
     /// <summary>EUR prices: "8 €" / "8,50 €" in Albanian, "€8" / "€8.50" in English. Whole prices without decimals.</summary>
-    public static string Price(decimal amount)
+    public static string Price(decimal amount) => Price(amount, SiteLanguage.Current);
+
+    /// <summary>Same, in a given language (emails are written outside the request's language).</summary>
+    public static string Price(decimal amount, SiteLanguage language)
     {
-        var language = SiteLanguage.Current;
         var number = amount.ToString(amount == decimal.Truncate(amount) ? "N0" : "N2", language.Culture);
         return language == SiteLanguage.English ? $"€{number}" : $"{number} €";
     }

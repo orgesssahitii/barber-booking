@@ -17,6 +17,42 @@ public sealed class EmailTexts
     public required Func<string, string> Greeting { get; init; }
     public required Func<string, string> AutomaticFooter { get; init; }
 
+    // Appointment details
+    public required string Service { get; init; }
+    public required string Staff { get; init; }
+    public required string Date { get; init; }
+    public required string Time { get; init; }
+    public required string Price { get; init; }
+    public required string ManageBooking { get; init; }
+    public required Func<string, string> ChangeUntil { get; init; }
+    public required string ChangeByPhone { get; init; }
+    public required string CalendarAttached { get; init; }
+
+    // Booking confirmation
+    public required Func<string, string, string, string> ConfirmationSubject { get; init; }   // service, date, time
+    public required string ConfirmationTitle { get; init; }
+    public required string ConfirmationIntro { get; init; }
+
+    // Changed
+    public required Func<string, string, string> ChangedSubject { get; init; }   // date, time
+    public required string ChangedTitle { get; init; }
+    public required string ChangedIntroByCustomer { get; init; }
+    public required Func<string, string> ChangedIntroByShop { get; init; }
+    public required string ChangedByShopNote { get; init; }
+
+    // Cancelled
+    public required Func<string, string, string> CancelledSubject { get; init; }   // service, date
+    public required string CancelledTitle { get; init; }
+    public required string CancelledIntroByCustomer { get; init; }
+    public required Func<string, string> CancelledIntroByShop { get; init; }
+    public required string CancelledByShopNote { get; init; }
+    public required string BookAgain { get; init; }
+
+    // Reminder
+    public required Func<string, string, string, string> ReminderSubject { get; init; }   // service, date, time
+    public required string ReminderTitle { get; init; }
+    public required string ReminderIntro { get; init; }
+
     // Test email (Development)
     public required Func<string, string> TestSubject { get; init; }
     public required string TestIntro { get; init; }
@@ -32,6 +68,32 @@ public sealed class EmailTexts
         Website = "Faqja jonë",
         Greeting = name => $"Përshëndetje {name},",
         AutomaticFooter = shop => $"Ky email është dërguar automatikisht nga {shop}. Për çdo pyetje, na telefononi.",
+        Service = "Shërbimi",
+        Staff = "Me",
+        Date = "Data",
+        Time = "Ora",
+        Price = "Çmimi",
+        ManageBooking = "Menaxho rezervimin",
+        ChangeUntil = deadline => $"Mund ta ndryshoni ose anuloni online deri {deadline}.",
+        ChangeByPhone = "Për ndryshime, ju lutemi na telefononi.",
+        CalendarAttached = "Skedari i bashkëngjitur e shton terminin në kalendarin tuaj.",
+        ConfirmationSubject = (service, date, time) => $"Rezervimi u konfirmua: {service}, {date}, ora {time}",
+        ConfirmationTitle = "Rezervimi juaj është konfirmuar",
+        ConfirmationIntro = "Faleminderit! Ju presim në këtë termin:",
+        ChangedSubject = (date, time) => $"Rezervimi u ndryshua: {date}, ora {time}",
+        ChangedTitle = "Rezervimi juaj u ndryshua",
+        ChangedIntroByCustomer = "Ndryshimi juaj u ruajt. Termini i ri:",
+        ChangedIntroByShop = shop => $"{shop} e ndryshoi terminin tuaj. Termini i ri:",
+        ChangedByShopNote = "Nëse koha e re nuk ju përshtatet, na telefononi.",
+        CancelledSubject = (service, date) => $"Rezervimi u anulua: {service}, {date}",
+        CancelledTitle = "Rezervimi juaj u anulua",
+        CancelledIntroByCustomer = "Anulimi juaj u ruajt. Ky termin nuk vlen më:",
+        CancelledIntroByShop = shop => $"Na vjen keq, {shop} duhej ta anulonte këtë termin:",
+        CancelledByShopNote = "Na telefononi nëse doni të gjejmë një kohë tjetër.",
+        BookAgain = "Rezervo përsëri",
+        ReminderSubject = (service, date, time) => $"Kujtesë: {service}, {date}, ora {time}",
+        ReminderTitle = "Ju presim së shpejti",
+        ReminderIntro = "Një kujtesë e shkurtër për terminin tuaj:",
         TestSubject = shop => $"Email provë nga {shop}",
         TestIntro = "Ky është një email provë. Nëse e lexoni këtë, dërgimi i emailave funksionon.",
         TestLanguage = "Gjuha",
@@ -47,6 +109,32 @@ public sealed class EmailTexts
         Website = "Our website",
         Greeting = name => $"Hi {name},",
         AutomaticFooter = shop => $"This email was sent automatically by {shop}. Questions? Give us a call.",
+        Service = "Service",
+        Staff = "With",
+        Date = "Date",
+        Time = "Time",
+        Price = "Price",
+        ManageBooking = "Manage booking",
+        ChangeUntil = deadline => $"You can change or cancel online until {deadline}.",
+        ChangeByPhone = "To make changes, please give us a call.",
+        CalendarAttached = "The attached file adds the appointment to your calendar.",
+        ConfirmationSubject = (service, date, time) => $"Booking confirmed: {service}, {date} at {time}",
+        ConfirmationTitle = "Your booking is confirmed",
+        ConfirmationIntro = "Thank you! We look forward to seeing you:",
+        ChangedSubject = (date, time) => $"Booking changed: {date} at {time}",
+        ChangedTitle = "Your booking has changed",
+        ChangedIntroByCustomer = "Your change has been saved. Your new appointment:",
+        ChangedIntroByShop = shop => $"{shop} has changed your appointment. Your new appointment:",
+        ChangedByShopNote = "If the new time doesn't suit you, please give us a call.",
+        CancelledSubject = (service, date) => $"Booking cancelled: {service}, {date}",
+        CancelledTitle = "Your booking has been cancelled",
+        CancelledIntroByCustomer = "Your cancellation has been saved. This appointment no longer stands:",
+        CancelledIntroByShop = shop => $"We're sorry, {shop} had to cancel this appointment:",
+        CancelledByShopNote = "Call us if you'd like to find another time.",
+        BookAgain = "Book again",
+        ReminderSubject = (service, date, time) => $"Reminder: {service}, {date} at {time}",
+        ReminderTitle = "See you soon",
+        ReminderIntro = "A quick reminder of your appointment:",
         TestSubject = shop => $"Test email from {shop}",
         TestIntro = "This is a test email. If you can read it, sending emails works.",
         TestLanguage = "Language",

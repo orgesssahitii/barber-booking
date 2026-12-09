@@ -7,7 +7,10 @@ public sealed class EmailOptions
 {
     public const string Section = "Email";
 
-    /// <summary>Runs the background sender. Off in integration tests, which send through the processor directly.</summary>
+    /// <summary>
+    /// Runs the background jobs: the sender and the reminder scan. Off in integration tests, which run both
+    /// themselves when they choose.
+    /// </summary>
     public bool SendingEnabled { get; set; } = true;
 
     /// <summary>The address emails come from; the display name is the shop's name ("Olluri Hair").</summary>
@@ -25,6 +28,9 @@ public sealed class EmailOptions
 
     /// <summary>Emails claimed per round.</summary>
     public int BatchSize { get; set; } = 20;
+
+    /// <summary>How often due reminders are looked for (and queued).</summary>
+    public int ReminderScanMinutes { get; set; } = 5;
 
     /// <summary>How long a claim lasts; after that another instance may take the email (the first one died).</summary>
     public int ClaimMinutes { get; set; } = 10;

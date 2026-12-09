@@ -1,6 +1,7 @@
 using BarberBooking.Application.Booking.Common;
 using BarberBooking.Application.Booking.GetAvailableSlots;
 using BarberBooking.Application.Common;
+using BarberBooking.Application.Emails;
 using BarberBooking.Domain.Scheduling;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
@@ -20,6 +21,7 @@ public sealed class RescheduleAppointmentHandler(
     IScheduleLock scheduleLock,
     IValidator<RescheduleAppointmentCommand> validator,
     ICalendarNotifier notifier,
+    AppointmentEmails emails,
     TimeProvider clock)
 {
     public async Task<Result<AppointmentDetails>> HandleAsync(
@@ -84,10 +86,12 @@ public sealed class RescheduleAppointmentHandler(
                 });
         }
 
-        var before = (appointment.StaffId, Date: ShopTime.LocalDate(appointment.StartUtc, shop.TimeZone));
+        var before = (appointment.StaffId, appointment.StartUtc, Date: ShopTime.LocalDate(appointment.StartUtc, shop.TimeZone));
         appointment.StaffId = chosen.Id;
         appointment.StartUtc = startUtc;
         appointment.EndUtc = startUtc.AddMinutes(service.DurationMinutes);
+        if (appointment.StartUtc != before.StartUtc || appointment.StaffId != before.StaffId)
+            await emails.QueueChangedAsync(appointment, ChangedBy.Customer, cancellationToken);
 
         try
         {

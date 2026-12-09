@@ -1,0 +1,28 @@
+@using BarberBooking.Application.Emails
+@* The appointment as a label/value list, with the address and a map link. *@
+<EmailDetails>
+    <EmailDetailRow Label="@Email.Texts.Service" Value="@Appointment.ServiceName" />
+    <EmailDetailRow Label="@Email.Texts.Staff" Value="@Appointment.StaffName" />
+    <EmailDetailRow Label="@Email.Texts.Date" Value="@EmailFormat.Date(Appointment.StartLocal, Email.Language)" />
+    <EmailDetailRow Label="@Email.Texts.Time" Value="@($"{EmailFormat.Time(Appointment.StartLocal)} – {EmailFormat.Time(Appointment.EndLocal)}")" />
+    @if (ShowPrice)
+    {
+        <EmailDetailRow Label="@Email.Texts.Price" Value="@EmailFormat.Price(Appointment.Price, Email.Language)" />
+    }
+    @if (Email.Shop.Address is { } address)
+    {
+        <EmailDetailRow Label="@Email.Texts.Address">
+            @address
+            @if (Email.Shop.MapsUrl is { } maps)
+            {
+                <br /><a href="@maps" style="color:@EmailStyles.Link;font-size:14px;">@Email.Texts.OpenInMaps</a>
+            }
+        </EmailDetailRow>
+    }
+</EmailDetails>
+
+@code {
+    [Parameter, EditorRequired] public AppointmentEmailDetails Appointment { get; set; } = null!;
+    [Parameter, EditorRequired] public EmailContext Email { get; set; } = null!;
+    [Parameter] public bool ShowPrice { get; set; } = true;
+}

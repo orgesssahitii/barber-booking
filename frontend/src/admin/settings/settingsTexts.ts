@@ -133,6 +133,8 @@ const sq = {
   'shop.intervalHint': 'Çdo sa minuta fillon një orar i lirë online (p.sh. 15 → 09:00, 09:15, 09:30).',
   'shop.cutoff': 'Anulimi online deri (orë para)',
   'shop.cutoffHint': 'Klientët mund të anulojnë ose ndryshojnë online deri në këtë kohë para terminit. 0 = deri në fillim.',
+  'shop.reminder': 'Email kujtese (orë para)',
+  'shop.reminderHint': 'Klientët me email marrin një kujtesë kaq orë para terminit. 0 = pa kujtesa.',
   'shop.existing': 'Rezervimet ekzistuese mbeten ku janë, edhe nëse tani bien jashtë orarit.',
 
   'day.Monday': 'E hënë',
@@ -274,6 +276,8 @@ const en: Dictionary = {
   'shop.intervalHint': 'How often an online slot starts (e.g. 15 → 09:00, 09:15, 09:30).',
   'shop.cutoff': 'Online cancelling until (hours before)',
   'shop.cutoffHint': 'Customers can cancel or change online until this long before the appointment. 0 = until it starts.',
+  'shop.reminder': 'Reminder email (hours before)',
+  'shop.reminderHint': 'Customers with an email address get a reminder this long before the appointment. 0 = no reminders.',
   'shop.existing': 'Existing bookings stay where they are, even if they now fall outside the hours.',
 
   'day.Monday': 'Monday',

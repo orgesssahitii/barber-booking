@@ -96,6 +96,7 @@ export const shopSettings: ShopSettings = {
   timeZone: 'Europe/Belgrade',
   slotIntervalMinutes: 15,
   cancellationCutoffHours: 2,
+  reminderHours: 24,
   phone: '+38344123456',
   email: null,
   address: null,

@@ -12,6 +12,7 @@ public sealed record ShopSettingsDto(
     string TimeZone,
     int SlotIntervalMinutes,
     int CancellationCutoffHours,
+    int ReminderHours,
     string? Phone,
     string? Email,
     string? Address,
@@ -26,7 +27,7 @@ public sealed class GetShopSettingsHandler(IApplicationDbContext db, ICurrentSho
         var shopId = currentShop.RequiredShopId();
         var shop = await db.Shops.AsNoTracking()
             .Where(s => s.Id == shopId)
-            .Select(s => new { s.Id, s.Name, s.Slug, s.TimeZone, s.SlotIntervalMinutes, s.CancellationCutoffHours, s.Phone, s.Email, s.Address })
+            .Select(s => new { s.Id, s.Name, s.Slug, s.TimeZone, s.SlotIntervalMinutes, s.CancellationCutoffHours, s.ReminderHours, s.Phone, s.Email, s.Address })
             .FirstOrDefaultAsync(cancellationToken);
         if (shop is null)
             return Error.NotFound("shop.not_found", "Shop not found.");
@@ -37,6 +38,6 @@ public sealed class GetShopSettingsHandler(IApplicationDbContext db, ICurrentSho
             .ToListAsync(cancellationToken);
 
         return new ShopSettingsDto(shop.Id, shop.Name, shop.Slug, shop.TimeZone, shop.SlotIntervalMinutes,
-            shop.CancellationCutoffHours, shop.Phone, shop.Email, shop.Address, hours);
+            shop.CancellationCutoffHours, shop.ReminderHours, shop.Phone, shop.Email, shop.Address, hours);
     }
 }

@@ -9,12 +9,13 @@ namespace BarberBooking.Application.Settings.UpdateShopSettings;
 
 /// <summary>
 /// The booking rules an owner can change. OpeningHours: the whole week (a missing day = closed);
-/// null = leave the hours as they are.
+/// null = leave the hours as they are. ReminderHours: hours before the appointment (0 = off); null = unchanged.
 /// </summary>
 public sealed record UpdateShopSettingsCommand(
     int SlotIntervalMinutes,
     int CancellationCutoffHours,
-    IReadOnlyList<OpeningHoursDto>? OpeningHours = null);
+    IReadOnlyList<OpeningHoursDto>? OpeningHours = null,
+    int? ReminderHours = null);
 
 public sealed class UpdateShopSettingsCommandValidator : AbstractValidator<UpdateShopSettingsCommand>
 {
@@ -22,6 +23,7 @@ public sealed class UpdateShopSettingsCommandValidator : AbstractValidator<Updat
     public static readonly int[] AllowedSlotIntervals = [5, 10, 15, 20, 30, 60];
 
     public const int MaxCancellationCutoffHours = 72;
+    public const int MaxReminderHours = 72;
 
     public UpdateShopSettingsCommandValidator()
     {
@@ -32,6 +34,10 @@ public sealed class UpdateShopSettingsCommandValidator : AbstractValidator<Updat
         RuleFor(c => c.CancellationCutoffHours)
             .InclusiveBetween(0, MaxCancellationCutoffHours)
             .OverridePropertyName("cancellationCutoffHours");
+        RuleFor(c => c.ReminderHours)
+            .InclusiveBetween(0, MaxReminderHours)
+            .When(c => c.ReminderHours is not null)
+            .OverridePropertyName("reminderHours");
 
         When(c => c.OpeningHours is not null, () =>
         {
@@ -79,6 +85,8 @@ public sealed class UpdateShopSettingsHandler(
 
         shop.SlotIntervalMinutes = command.SlotIntervalMinutes;
         shop.CancellationCutoffHours = command.CancellationCutoffHours;
+        if (command.ReminderHours is { } reminderHours)
+            shop.ReminderHours = reminderHours;
 
         if (command.OpeningHours is { } week)
         {

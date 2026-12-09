@@ -12,6 +12,9 @@ public class Shop
     /// <summary>Customers can cancel or reschedule online until this many hours before the start.</summary>
     public int CancellationCutoffHours { get; set; } = 2;
 
+    /// <summary>Customers get a reminder email this many hours before the appointment. 0 = no reminders.</summary>
+    public int ReminderHours { get; set; } = 24;
+
     public string? Phone { get; set; }
     public string? Email { get; set; }
     public string? Address { get; set; }

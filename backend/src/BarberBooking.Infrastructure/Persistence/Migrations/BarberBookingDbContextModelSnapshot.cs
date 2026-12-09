@@ -519,6 +519,9 @@ namespace BarberBooking.Infrastructure.Persistence.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
 
+                    b.Property<int>("ReminderHours")
+                        .HasColumnType("int");
+
                     b.Property<int>("SlotIntervalMinutes")
                         .HasColumnType("int");
 
