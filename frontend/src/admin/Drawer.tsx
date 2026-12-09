@@ -21,7 +21,10 @@ export function Drawer({ title, closeLabel, onClose, children, wide }: {
   useEffect(() => {
     const dialog = ref.current
     if (!dialog) return
-    const handleClose = () => { onCloseRef.current() }
+    // The close event is queued, not fired at once. In development React mounts, unmounts and mounts again
+    // (StrictMode): the cleanup's close() then reports itself only after the second mount has reopened the
+    // dialog. A close event that arrives while the dialog is open again is stale, so it is ignored.
+    const handleClose = () => { if (!dialog.open) onCloseRef.current() }
     dialog.addEventListener('close', handleClose)
     if (!dialog.open) dialog.showModal()
     // showModal() focuses the first focusable element (the close button). A form marks the field to
