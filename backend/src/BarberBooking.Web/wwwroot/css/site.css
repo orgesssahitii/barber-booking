@@ -1,5 +1,5 @@
 /* Olluri Hair - public website. Bootstrap 5 + this file; no build step.
-   Dark charcoal with a warm brass accent. Mobile first: base rules are for phones,
+   Dark charcoal with the logo's gold as the accent. Mobile first: base rules are for phones,
    min-width media queries add the larger layouts. */
 
 :root {
@@ -10,8 +10,8 @@
   --line: rgba(255, 255, 255, 0.09);
   --cream: #f3eee6;
   --muted: #aba497;
-  --accent: #c9a46a;
-  --accent-strong: #dcb97e;
+  --accent: #d5b36b;        /* the logo's gold */
+  --accent-strong: #e2c58a; /* same hue, lighter: hover and small gold text */
   --accent-ink: #1b1509;
   --radius: 14px;
   --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
@@ -20,7 +20,7 @@
   --bs-body-bg: var(--charcoal);
   --bs-body-color: var(--cream);
   --bs-border-color: var(--line);
-  --bs-link-color-rgb: 220, 185, 126;
+  --bs-link-color-rgb: 226, 197, 138;
   --bs-link-hover-color-rgb: 243, 238, 230;
 }
 
@@ -76,9 +76,12 @@ a { text-underline-offset: 0.2em; }
   border-bottom: 1px solid var(--line);
 }
 .site-header .navbar { padding: 0.75rem 0; }
-.brand { font-family: var(--font-serif); font-size: 1.5rem; color: var(--cream); text-decoration: none; letter-spacing: 0.01em; }
-.brand:hover { color: var(--cream); }
-.brand span { color: var(--accent); }
+/* Logo: drawn for dark backgrounds only (header and footer are dark). width/height attributes on the img
+   keep the space reserved while it loads; the CSS height scales it, width follows the ratio. */
+.brand { display: inline-flex; align-items: center; line-height: 0; flex-shrink: 0; }
+.brand img { display: block; height: 36px; width: auto; }
+@media (min-width: 768px) { .brand img { height: 44px; } }
+.brand--footer img { height: 40px; }
 .site-header .nav-link { color: var(--muted); font-weight: 500; padding: 0.5rem 0.9rem !important; }
 .site-header .nav-link:hover, .site-header .nav-link.active { color: var(--cream); }
 .site-header .nav-link.active { box-shadow: inset 0 -2px 0 var(--accent); }
@@ -131,7 +134,7 @@ a { text-underline-offset: 0.2em; }
 }
 .card-dark .card-body { padding: 1.5rem; }
 .department-card { display: block; text-decoration: none; transition: transform 0.2s ease, border-color 0.2s ease; }
-.department-card:hover { transform: translateY(-3px); border-color: rgba(201, 164, 106, 0.5); color: var(--cream); }
+.department-card:hover { transform: translateY(-3px); border-color: rgba(213, 179, 107, 0.5); color: var(--cream); }
 .department-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; }
 .department-card .meta { color: var(--accent-strong); font-weight: 500; }
 .department-card .team { color: var(--muted); font-size: 0.95rem; }

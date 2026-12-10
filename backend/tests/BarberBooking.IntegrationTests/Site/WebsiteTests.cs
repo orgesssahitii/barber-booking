@@ -78,7 +78,7 @@ public partial class WebsiteTests(DatabaseFixture fixture) : IntegrationTest(fix
     {
         var html = await GetHtmlAsync("/sq/kontakti");
 
-        Assert.Contains("href=\"tel:+38344000000\"", html);
+        Assert.Contains("href=\"tel:+38348100040\"", html);
         Assert.Contains("https://maps.google.com/maps?q=42.6629,21.1655", html);
         Assert.Contains("Mbyllur", html);                                  // Sunday
     }
@@ -96,6 +96,40 @@ public partial class WebsiteTests(DatabaseFixture fixture) : IntegrationTest(fix
         Assert.Contains("hreflang=\"x-default\" href=\"http://localhost/sq", html);
         Assert.Contains("<meta property=\"og:image\" content=\"http://localhost/images/og-image.png\" />", html);
         Assert.DoesNotContain("noindex", html);
+    }
+
+    [Theory]
+    [MemberData(nameof(AllPages))]
+    public async Task Every_page_shows_the_logo_and_the_brand_icons(string path)
+    {
+        var html = await GetHtmlAsync(path);
+
+        // Header and footer: the wordmark with its size (no layout shift), named for screen readers.
+        Assert.Equal(2, CountOf(html, "<img src=\"/images/brand/logo-wordmark.png\" width=\"507\" height=\"114\" alt=\"Olluri Hair\""));
+        Assert.Contains("<link rel=\"icon\" href=\"/favicon.ico\"", html);
+        Assert.Contains("<link rel=\"icon\" href=\"/images/brand/favicon-32x32.png\" type=\"image/png\" sizes=\"32x32\" />", html);
+        Assert.Contains("<link rel=\"apple-touch-icon\" href=\"/images/brand/apple-touch-icon.png\" />", html);
+    }
+
+    [Theory]
+    [InlineData("/favicon.ico")]
+    [InlineData("/images/brand/logo-wordmark.png")]
+    [InlineData("/images/brand/apple-touch-icon.png")]
+    [InlineData("/images/brand/icon-192.png")]
+    [InlineData("/images/brand/icon-512.png")]
+    [InlineData("/images/og-image.png")]
+    public async Task Brand_files_are_served(string path)
+    {
+        var response = await Client.GetAsync(path, Ct);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    private static int CountOf(string text, string part)
+    {
+        var count = 0;
+        for (var i = text.IndexOf(part, StringComparison.Ordinal); i >= 0; i = text.IndexOf(part, i + part.Length, StringComparison.Ordinal))
+            count++;
+        return count;
     }
 
     [Fact]

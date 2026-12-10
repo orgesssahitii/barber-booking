@@ -70,7 +70,7 @@ public class CustomerEmailTests(DatabaseFixture fixture) : StaffApiTest(fixture)
         Assert.Contains("Data: E martë, 8 qershor 2027", email.TextBody);
         Assert.Contains("Ora: 10:00 – 10:30", email.TextBody);
         Assert.Contains("Çmimi: 8 €", email.TextBody);
-        Assert.Contains("Adresa: Prishtinë, Kosovë", email.TextBody);
+        Assert.Contains("Adresa: Rr. Fadil Vata 57, Prishtinë", email.TextBody);
         Assert.Contains("https://localhost/sq/rezervimi/[[secret]]", email.TextBody);
         Assert.Contains("deri më 8 qershor, ora 08:00", email.TextBody);   // cutoff 2 hours
         Assert.DoesNotContain(token, email.HtmlBody + email.TextBody);
@@ -83,7 +83,7 @@ public class CustomerEmailTests(DatabaseFixture fixture) : StaffApiTest(fixture)
         Assert.Contains("DTSTART:20270608T080000Z\r\n", ics);
         Assert.Contains("DTEND:20270608T083000Z\r\n", ics);
         Assert.Contains("SUMMARY:Qethje – Olluri Hair\r\n", ics);
-        Assert.Contains("LOCATION:Olluri Hair\\, Prishtinë\\, Kosovë\r\n", ics);
+        Assert.Contains("LOCATION:Olluri Hair\\, Rr. Fadil Vata 57\\, Prishtinë\r\n", ics);
         Assert.DoesNotContain(token, ics);
 
         // What the customer receives: their own manage link.

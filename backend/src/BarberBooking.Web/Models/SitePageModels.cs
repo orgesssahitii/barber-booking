@@ -11,6 +11,9 @@ public record SitePageModel(PublicShopDto Shop, DateOnly Today)
     /// <summary>tel: link in international format, or null when the shop has no (valid) phone.</summary>
     public string? PhoneHref => PhoneNumbers.TryNormalize(Shop.Phone, out var e164) ? $"tel:{e164}" : null;
 
+    /// <summary>Logo in the header and footer (default brand files until the owner uploads one).</summary>
+    public BrandImage Logo => BrandAssets.LogoFor(null);
+
     public bool HasLocation => Shop.Latitude is not null && Shop.Longitude is not null;
 
     private string LatLng => $"{SiteFormat.Coordinate(Shop.Latitude ?? 0)},{SiteFormat.Coordinate(Shop.Longitude ?? 0)}";

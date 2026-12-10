@@ -1,0 +1,37 @@
+namespace BarberBooking.Web.Site;
+
+/// <summary>An image with its pixel size (width/height attributes reserve the space: no layout shift).</summary>
+public sealed record BrandImage(string Url, int Width, int Height)
+{
+    /// <summary>Width that keeps the aspect ratio at the given height (emails need both numbers).</summary>
+    public int WidthAt(int height) => (int)Math.Round((double)Width * height / Height);
+}
+
+/// <summary>
+/// The default brand files in wwwroot/images/brand (Olluri Hair's logo). The logo is made for DARK backgrounds
+/// only (white letters, face cut out of the gold): never place it on white or light surfaces.
+/// A logo uploaded by the owner (shop profile, coming batch) overrides <see cref="Wordmark"/>: resolve it in
+/// <see cref="LogoFor"/>, the one place the website (SitePageModel) and the emails (ShopEmailInfo) ask.
+/// </summary>
+public static class BrandAssets
+{
+    /// <summary>Full logo "OLLURI HAIR – Man &amp; Woman Studio", transparent PNG.</summary>
+    public static readonly BrandImage Wordmark = new("/images/brand/logo-wordmark.png", 507, 114);
+
+    /// <summary>The icon alone (gold profile), transparent PNG.</summary>
+    public static readonly BrandImage Mark = new("/images/brand/logo-mark.png", 290, 322);
+
+    // Icons generated from logo-mark-square.png (dark square background, so fine anywhere).
+    public const string FaviconIco = "/favicon.ico";
+    public const string Favicon16 = "/images/brand/favicon-16x16.png";
+    public const string Favicon32 = "/images/brand/favicon-32x32.png";
+    public const string AppleTouchIcon = "/images/brand/apple-touch-icon.png";
+    public const string Icon192 = "/images/brand/icon-192.png"; // PWA manifest (Phase 4)
+    public const string Icon512 = "/images/brand/icon-512.png"; // PWA manifest (Phase 4)
+
+    /// <summary>1200×630 share image: the wordmark on the site's charcoal.</summary>
+    public const string OgImage = "/images/og-image.png";
+
+    /// <summary>The shop's logo: its own uploaded one when set (coming batch), else the default wordmark.</summary>
+    public static BrandImage LogoFor(BrandImage? uploaded) => uploaded ?? Wordmark;
+}

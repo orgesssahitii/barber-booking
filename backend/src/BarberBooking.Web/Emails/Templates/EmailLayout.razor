@@ -1,4 +1,5 @@
-@* The frame of every email: shop name on top, the message, the shop's address/phone/map at the bottom.
+@* The frame of every email: logo on a dark band on top (the logo is drawn for dark backgrounds only: never put
+   it on white), the message, the shop's address/phone/map at the bottom.
    Nested tables and inline styles because that is what every mail client renders the same way. *@
 <html lang="@Email.Language.Code">
 <head>
@@ -16,8 +17,13 @@
             <td align="center" style="padding:24px 12px;">
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;background-color:@EmailStyles.Card;border-radius:14px;">
                     <tr>
-                        <td style="background-color:@EmailStyles.Header;padding:22px 28px;border-radius:14px 14px 0 0;">
-                            <a href="@Email.HomeUrl" style="font-family:@EmailStyles.Serif;font-size:22px;letter-spacing:0.5px;color:@EmailStyles.AccentText;text-decoration:none;">@Email.Shop.Name</a>
+                        @* bgcolor too: some clients drop background-color from styles. Images blocked = the alt text
+                           shows in gold on the band, so the header still reads as the shop's name. *@
+                        <td bgcolor="@EmailStyles.Header" align="left" style="background-color:@EmailStyles.Header;padding:20px 28px;border-radius:14px 14px 0 0;">
+                            <a href="@Email.HomeUrl" style="text-decoration:none;color:@EmailStyles.AccentText;">
+                                <img src="@Email.LogoUrl" width="@LogoWidth" height="@LogoHeight" alt="@Email.Shop.Name"
+                                     style="display:block;border:0;outline:none;width:@(LogoWidth)px;height:@(LogoHeight)px;max-width:100%;font-family:@EmailStyles.Serif;font-size:22px;color:@EmailStyles.AccentText;" />
+                            </a>
                         </td>
                     </tr>
                     <tr>
@@ -53,6 +59,9 @@
 </html>
 
 @code {
+    private const int LogoHeight = 45;
+    private int LogoWidth => Email.Shop.Logo.WidthAt(LogoHeight);
+
     [Parameter, EditorRequired] public EmailContext Email { get; set; } = null!;
 
     /// <summary>Heading inside the email (and the document title).</summary>

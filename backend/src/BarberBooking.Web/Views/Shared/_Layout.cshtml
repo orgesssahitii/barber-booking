@@ -32,7 +32,8 @@
     var ogLocale = language == SiteLanguage.English ? "en_GB" : "sq_XK";
     var ogLocaleOther = language == SiteLanguage.English ? "sq_XK" : "en_GB";
 
-    var nameParts = shopName.Split(' ', 2);
+    // The logo is drawn for dark backgrounds only; header and footer are both dark.
+    var logo = site?.Logo ?? BrandAssets.Wordmark;
 
     string NavClass(SitePage page) => current?.Page == page ? "nav-link active" : "nav-link";
     string? AriaCurrent(SitePage page) => current?.Page == page ? "page" : null;
@@ -66,7 +67,7 @@
     {
         <meta property="og:url" content="@canonical" />
     }
-    <meta property="og:image" content="@options.AbsoluteUrl(Context.Request, "/images/og-image.png")" />
+    <meta property="og:image" content="@options.AbsoluteUrl(Context.Request, BrandAssets.OgImage)" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:locale" content="@ogLocale" />
@@ -74,7 +75,10 @@
     <meta name="twitter:card" content="summary_large_image" />
 
     <meta name="theme-color" content="#0f0f11" />
-    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="@BrandAssets.FaviconIco" sizes="48x48" />
+    <link rel="icon" href="@BrandAssets.Favicon32" type="image/png" sizes="32x32" />
+    <link rel="icon" href="@BrandAssets.Favicon16" type="image/png" sizes="16x16" />
+    <link rel="apple-touch-icon" href="@BrandAssets.AppleTouchIcon" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap" />
@@ -87,7 +91,7 @@
     <header class="site-header">
         <nav class="navbar navbar-expand-md" aria-label="@T["Nav.Menu"]">
             <div class="container">
-                <a class="brand" href="@SitePages.Path(SitePage.Home)">@nameParts[0]@if (nameParts.Length > 1) { <text> </text><span>@nameParts[1]</span> }</a>
+                <a class="brand" href="@SitePages.Path(SitePage.Home)"><img src="@logo.Url" width="@logo.Width" height="@logo.Height" alt="@shopName" /></a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-nav"
                         aria-controls="main-nav" aria-expanded="false" aria-label="@T["Nav.Menu"]">
                     <span class="navbar-toggler-icon"></span>
@@ -117,7 +121,7 @@
         <div class="container">
             <div class="row g-4">
                 <div class="col-12 col-md-5">
-                    <a class="brand" href="@SitePages.Path(SitePage.Home)">@nameParts[0]@if (nameParts.Length > 1) { <text> </text><span>@nameParts[1]</span> }</a>
+                    <a class="brand brand--footer" href="@SitePages.Path(SitePage.Home)"><img src="@logo.Url" width="@logo.Width" height="@logo.Height" alt="@shopName" loading="lazy" /></a>
                     @if (site is not null)
                     {
                         <p class="mt-3 mb-0">@LocalizedText.Pick(site.Shop.DescriptionSq, site.Shop.DescriptionEn)</p>

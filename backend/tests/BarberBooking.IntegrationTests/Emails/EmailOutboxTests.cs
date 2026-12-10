@@ -75,13 +75,17 @@ public class EmailOutboxTests(DatabaseFixture fixture) : IntegrationTest(fixture
         var html = WebUtility.HtmlDecode(email.HtmlBody);
         Assert.Contains("<html lang=\"sq\">", html);
         Assert.Contains("Hape në Google Maps", html);
-        Assert.Contains("href=\"tel:+38344000000\"", html);
+        // Logo from Email:BaseUrl on the dark header band, alt = shop name when images are blocked.
+        Assert.Contains("<td bgcolor=\"#17171a\"", html);
+        Assert.Contains("<img src=\"https://localhost/images/brand/logo-wordmark.png\" width=\"200\" height=\"45\" alt=\"Olluri Hair\"", html);
+        Assert.DoesNotContain("logo", email.TextBody, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("href=\"tel:+38348100040\"", html);
         Assert.Contains("href=\"https://localhost/sq\"", html);   // links from Email:BaseUrl
         Assert.Contains($"href=\"{MapsLink}\"", html);
 
         Assert.Contains("Përshëndetje Besa,", email.TextBody);
         Assert.Contains($"Hape në Google Maps: {MapsLink}", email.TextBody);
-        Assert.Contains("Adresa: Prishtinë, Kosovë", email.TextBody);
+        Assert.Contains("Adresa: Rr. Fadil Vata 57, Prishtinë", email.TextBody);
 
         // The token is not readable anywhere in the row: a placeholder in the bodies, encrypted on its own.
         Assert.Contains("https://localhost/sq?check=[[secret]]", email.TextBody);

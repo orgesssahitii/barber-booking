@@ -3,6 +3,7 @@ using BarberBooking.Application.Common.Emails;
 using BarberBooking.Domain.Entities;
 using BarberBooking.Infrastructure.Email;
 using BarberBooking.Web.Localization;
+using BarberBooking.Web.Site;
 using Microsoft.EntityFrameworkCore;
 
 namespace BarberBooking.Web.Emails;
@@ -82,6 +83,7 @@ public sealed class EmailOutbox(
             .SingleAsync(cancellationToken);
 
         return _shops[shopId] = new ShopEmailInfo(shop.Id, shop.Name, shop.TimeZone, shop.Address, shop.Phone, shop.Email,
-            ShopEmailInfo.MapsLink(shop.Name, shop.Address, shop.Latitude, shop.Longitude));
+            ShopEmailInfo.MapsLink(shop.Name, shop.Address, shop.Latitude, shop.Longitude),
+            BrandAssets.LogoFor(null));
     }
 }

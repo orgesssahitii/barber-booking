@@ -9,8 +9,8 @@
   --bb-line: var(--line, rgba(255, 255, 255, 0.09));
   --bb-text: var(--cream, #f3eee6);
   --bb-muted: var(--muted, #aba497);
-  --bb-accent: var(--accent, #c9a46a);
-  --bb-accent-strong: var(--accent-strong, #dcb97e);
+  --bb-accent: var(--accent, #d5b36b);
+  --bb-accent-strong: var(--accent-strong, #e2c58a);
   --bb-accent-ink: var(--accent-ink, #1b1509);
   --bb-radius: var(--radius, 14px);
   --bb-serif: var(--font-serif, Georgia, serif);
@@ -649,7 +649,7 @@ a.bb-button {
 .bb-notice {
   border: 1px solid var(--bb-accent);
   border-left-width: 4px;
-  background: rgba(201, 164, 106, 0.1);
+  background: rgba(213, 179, 107, 0.1);
   border-radius: var(--bb-radius);
   padding: 1rem 1.25rem;
   margin: 0 0 1.25rem;
