@@ -1,4 +1,5 @@
 import { Link, Navigate, NavLink, useParams } from 'react-router'
+import { AdminBrand } from '../AdminBrand'
 import { useAdmin } from '../adminContext'
 import { ServicesSettings } from './ServicesSettings'
 import { useSettingsTexts } from './settingsTexts'
@@ -14,7 +15,7 @@ type Tab = (typeof TABS)[number]
  */
 export function SettingsPage() {
   const { s } = useSettingsTexts()
-  const { me, setup } = useAdmin()
+  const { me } = useAdmin()
   const { tab } = useParams()
   const current: Tab | null = TABS.find((t) => t === tab) ?? null
   if (!current) return <Navigate to="/settings/services" replace />
@@ -22,7 +23,7 @@ export function SettingsPage() {
   return (
     <div className="adm adm-settings">
       <header className="adm-top">
-        <span className="adm-brand">{setup.shop.name}</span>
+        <AdminBrand />
         <span className="adm-top__spacer" />
         <Link className="adm-btn adm-btn--ghost" to="/">← {s('settings.back')}</Link>
       </header>

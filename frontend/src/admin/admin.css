@@ -19,6 +19,16 @@
   --adm-warn-bg: #fff4dc;
   --adm-warn-ink: #7a4b00;
   --adm-ok: #1f7a4d;
+  /* Dark top bar (site charcoal) and the logo's gold, as on the public site. */
+  --adm-bar: #17171a;
+  --adm-bar-line: #2a2a2f;
+  --adm-bar-ink: #f3eee6;
+  --adm-bar-muted: #c4bdb0;
+  --adm-bar-border: rgba(243, 238, 230, 0.4);
+  --adm-bar-hover: rgba(243, 238, 230, 0.1);
+  --adm-bar-focus: #e2c58a;
+  --adm-gold: #d5b36b;
+  --adm-gold-ink: #1b1509;
   --adm-radius: 10px;
   --adm-shadow: 0 10px 30px rgba(28, 27, 25, 0.14);
 
@@ -131,19 +141,47 @@
   flex-wrap: wrap;
   gap: 0.5rem;
   padding: 0.5rem max(0.75rem, env(safe-area-inset-left));
-  background: var(--adm-surface);
-  border-bottom: 1px solid var(--adm-line);
+  background: var(--adm-bar);
+  border-bottom: 1px solid var(--adm-bar-line);
+  color: var(--adm-bar-ink);
 }
-.adm-brand { font-family: "Playfair Display", Georgia, serif; font-size: 1.15rem; font-weight: 600; }
 .adm-top__spacer { flex: 1; }
 
-.adm-live { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.8125rem; color: var(--adm-muted); }
-.adm-live__dot { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: #b9b2a5; }
-.adm-live--live .adm-live__dot { background: var(--adm-ok); box-shadow: 0 0 0 3px rgba(31, 122, 77, 0.15); }
+/* The top bar is the one dark part of the dashboard: the shop's logo is drawn for dark backgrounds only.
+   Everything in it uses the bar's own colours (contrast on --adm-bar in the comments). */
+.adm-top :focus-visible { outline-color: var(--adm-bar-focus); }              /* 10.7:1 */
+.adm-brand {
+  display: inline-flex; align-items: center;
+  min-height: 2.5rem; padding: 0 0.25rem; border-radius: 6px;
+  color: var(--adm-bar-ink);                                                   /* 15.5:1 (text fallback) */
+  font-family: "Playfair Display", Georgia, serif; font-size: 1.15rem; font-weight: 600;
+  text-decoration: none; line-height: 0; flex-shrink: 0;
+}
+.adm-brand:not(:has(img)) { line-height: 1.2; }
+/* width/height attributes give the ratio; CSS sets the height, width follows. */
+.adm-brand__logo { display: block; height: 2.25rem; width: auto; max-width: 11rem; }
+.adm-top .adm-btn { color: var(--adm-bar-ink); }
+.adm-top .adm-btn--ghost { border-color: var(--adm-bar-border); }           /* border 3.5:1 */
+.adm-top .adm-btn--ghost:hover:not(:disabled),
+.adm-top .adm-menu[open] > summary { background: var(--adm-bar-hover); border-color: var(--adm-bar-ink); }
+.adm-top .adm-btn--primary {                                                 /* text 9.1:1, button 8.9:1 */
+  background: var(--adm-gold); border-color: var(--adm-gold); color: var(--adm-gold-ink);
+}
+.adm-top .adm-btn--primary:hover:not(:disabled) { background: var(--adm-bar-focus); border-color: var(--adm-bar-focus); }
+.adm-top .adm-avatar { background: var(--adm-gold); color: var(--adm-gold-ink); }  /* 9.1:1 */
+/* The menu's panel opens over the light page: back to the light colours. */
+.adm-top .adm-menu__panel { color: var(--adm-ink); }
+.adm-top .adm-menu__panel :focus-visible { outline-color: var(--adm-accent-ink); }  /* 6.3:1 on white */
+.adm-top .adm-menu__panel .adm-btn { color: var(--adm-ink); }
+
+/* Live badge, on the dark bar. */
+.adm-live { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.8125rem; color: var(--adm-bar-muted); } /* 9.6:1 */
+.adm-live__dot { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--adm-bar-muted); }
+.adm-live--live .adm-live__dot { background: #4caf7d; box-shadow: 0 0 0 3px rgba(76, 175, 125, 0.25); }        /* 6.6:1 */
 .adm-live--reconnecting .adm-live__dot,
-.adm-live--connecting .adm-live__dot { background: #d79a1e; }
-.adm-live--offline { color: var(--adm-danger); }
-.adm-live--offline .adm-live__dot { background: var(--adm-danger); }
+.adm-live--connecting .adm-live__dot { background: #e0a93a; }                                                   /* 8.4:1 */
+.adm-live--offline { color: #f4a297; }                                                                           /* 8.9:1 */
+.adm-live--offline .adm-live__dot { background: #f4a297; }
 
 .adm-menu { position: relative; }
 .adm-menu > summary { list-style: none; }
@@ -670,6 +708,9 @@ a.adm-btn { color: var(--adm-ink); text-decoration: none; }
   .adm-menu__name,
   .adm-live__text { display: none; }
   .adm-brand { font-size: 1rem; }
+  /* The <picture> swaps in the icon here (AdminBrand.tsx); an uploaded logo without an icon just gets smaller. */
+  .adm-brand__logo--has-mark { height: 2.25rem; max-width: none; }
+  .adm-brand__logo:not(.adm-brand__logo--has-mark) { height: 1.75rem; max-width: 8rem; }
   .adm-top { flex-wrap: nowrap; gap: 0.25rem; }
   /* "+" only; the words stay for screen readers (and as the button's accessible name). */
   .adm-btn__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

@@ -26,6 +26,23 @@ public class DashboardPageTests(DatabaseFixture fixture) : StaffApiTest(fixture)
     }
 
     [Fact]
+    public async Task The_page_hands_the_app_the_shop_logo_and_its_phone_icon()
+    {
+        await using var vjosa = await LoginAsync(Seed.Vjosa);
+
+        var html = await vjosa.Client.GetStringAsync("/admin", Ct);
+
+        // Default brand files (BrandAssets.LogoFor / MarkFor) until the owner uploads a logo.
+        foreach (var attribute in new[]
+                 {
+                     "data-logo-url=\"/images/brand/logo-wordmark.png\"", "data-logo-width=\"507\"", "data-logo-height=\"114\"",
+                     "data-logo-mark-url=\"/images/brand/logo-mark.png\"", "data-logo-mark-width=\"290\"", "data-logo-mark-height=\"322\""
+                 })
+            Assert.Contains(attribute, html);
+        Assert.Contains("<meta name=\"theme-color\" content=\"#17171a\" />", html);
+    }
+
+    [Fact]
     public async Task Deep_links_need_a_login_and_come_back_after_it()
     {
         await using var anonymous = StaffSession.Create(Fixture);

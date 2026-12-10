@@ -1,5 +1,6 @@
 using BarberBooking.Application.Settings.Invitations;
 using BarberBooking.Web.Localization;
+using BarberBooking.Web.Site;
 
 namespace BarberBooking.Web.Models;
 
@@ -18,7 +19,14 @@ public sealed record LoginPageModel(LoginForm Form, string? Error, bool LoggedOu
 public sealed record LogoutPageModel(string? DisplayName);
 
 /// <summary>The dashboard page: only the language; the React app loads everything else from /api/staff.</summary>
-public sealed record DashboardPageModel(SiteLanguage Language);
+public sealed record DashboardPageModel(SiteLanguage Language)
+{
+    /// <summary>Logo in the dashboard's dark top bar (default brand files until the owner uploads one).</summary>
+    public BrandImage Logo => BrandAssets.LogoFor(null);
+
+    /// <summary>Icon shown instead of the logo on phones; null = show the logo smaller.</summary>
+    public BrandImage? LogoMark => BrandAssets.MarkFor(null);
+}
 
 /// <summary>What the set-password form posts. The token comes from the link's ?token= and rides along as a hidden field.</summary>
 public sealed class InvitationForm

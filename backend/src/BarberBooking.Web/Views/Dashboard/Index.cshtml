@@ -17,7 +17,13 @@
      data-logout-url-sq="@SitePages.Logout(SiteLanguage.Albanian)"
      data-logout-url-en="@SitePages.Logout(SiteLanguage.English)"
      data-site-url-sq="@SitePages.Path(SitePage.Home, SiteLanguage.Albanian)"
-     data-site-url-en="@SitePages.Path(SitePage.Home, SiteLanguage.English)">
+     data-site-url-en="@SitePages.Path(SitePage.Home, SiteLanguage.English)"
+     data-logo-url="@Model.Logo.Url"
+     data-logo-width="@Model.Logo.Width"
+     data-logo-height="@Model.Logo.Height"
+     data-logo-mark-url="@Model.LogoMark?.Url"
+     data-logo-mark-width="@Model.LogoMark?.Width"
+     data-logo-mark-height="@Model.LogoMark?.Height">
     <div>
         <p>@T["Dashboard.Loading"]</p>
         <noscript><p>@T["Dashboard.NoScript"]</p></noscript>

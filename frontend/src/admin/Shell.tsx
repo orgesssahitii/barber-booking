@@ -4,6 +4,7 @@ import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-route
 import type { CalendarChangedEvent } from '../api/staffTypes'
 import { formatLongDate, formatWhen } from '../shared/format'
 import { addDays, isIsoDate, startOfWeek, type IsoDate } from '../shared/dates'
+import { AdminBrand } from './AdminBrand'
 import { useAdmin, useAdminTexts } from './adminContext'
 import { AppointmentPanel } from './AppointmentPanel'
 import { bookableStaff, filterSearch, stepDate, useCalendarFilters, useCalendarLinks, useShopNow, type CalendarView } from './calendarState'
@@ -109,7 +110,7 @@ function Calendar({ view, date }: { view: CalendarView; date: IsoDate }) {
 
 function TopBar({ status }: { status: HubStatus }) {
   const { t } = useAdminTexts()
-  const { setup, me, language, setLanguage, config, api } = useAdmin()
+  const { me, language, setLanguage, config, api } = useAdmin()
   const filters = useCalendarFilters()
 
   // Logout is a normal form POST to the MVC logout page (it clears the cookie and redirects). The form
@@ -124,7 +125,7 @@ function TopBar({ status }: { status: HubStatus }) {
 
   return (
     <header className="adm-top">
-      <span className="adm-brand">{setup.shop.name}</span>
+      <AdminBrand />
       <LiveBadge status={status} />
       <span className="adm-top__spacer" />
       <button type="button" className="adm-btn adm-btn--primary adm-btn--new" onClick={() => { filters.openNewBooking() }} aria-keyshortcuts="N">

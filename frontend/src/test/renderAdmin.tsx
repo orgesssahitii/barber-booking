@@ -58,6 +58,8 @@ export function renderAdmin({ role = 'Owner', language = 'sq', path = `/day/${DA
       loginUrl: '/sq/hyrje',
       logoutUrls: { sq: '/sq/dalje', en: '/en/logout' },
       siteUrls: { sq: '/sq', en: '/en' },
+      logo: { url: '/images/brand/logo-wordmark.png', width: 507, height: 114 },
+      logoMark: { url: '/images/brand/logo-mark.png', width: 290, height: 322 },
     },
     api: createStaffApi(createApiClient(STAFF_API), onUnauthorized),
     connectHub: hub.factory,

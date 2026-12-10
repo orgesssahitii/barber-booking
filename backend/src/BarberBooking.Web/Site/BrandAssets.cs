@@ -11,7 +11,8 @@ public sealed record BrandImage(string Url, int Width, int Height)
 /// The default brand files in wwwroot/images/brand (Olluri Hair's logo). The logo is made for DARK backgrounds
 /// only (white letters, face cut out of the gold): never place it on white or light surfaces.
 /// A logo uploaded by the owner (shop profile, coming batch) overrides <see cref="Wordmark"/>: resolve it in
-/// <see cref="LogoFor"/>, the one place the website (SitePageModel) and the emails (ShopEmailInfo) ask.
+/// <see cref="LogoFor"/> / <see cref="MarkFor"/>, the one place the website (SitePageModel), the emails
+/// (ShopEmailInfo) and the staff dashboard (DashboardPageModel) ask.
 /// </summary>
 public static class BrandAssets
 {
@@ -34,4 +35,10 @@ public static class BrandAssets
 
     /// <summary>The shop's logo: its own uploaded one when set (coming batch), else the default wordmark.</summary>
     public static BrandImage LogoFor(BrandImage? uploaded) => uploaded ?? Wordmark;
+
+    /// <summary>
+    /// The icon for tight spaces (dashboard top bar on phones). Only the default logo has a separate icon: with an
+    /// uploaded logo this is null and callers show <see cref="LogoFor"/> smaller instead.
+    /// </summary>
+    public static BrandImage? MarkFor(BrandImage? uploaded) => uploaded is null ? Mark : null;
 }

@@ -2,6 +2,13 @@ import type { Language } from '../shared/mountConfig'
 
 // What the /admin MVC page tells the dashboard through data-* attributes (Views/Dashboard/Index.cshtml).
 
+/** An image with its pixel size (width/height attributes reserve the space: no layout shift). */
+export interface BrandImage {
+  url: string
+  width: number
+  height: number
+}
+
 export interface AdminConfig {
   /** The language the user last chose (remembered on their login); they can switch in the app. */
   language: Language
@@ -12,6 +19,16 @@ export interface AdminConfig {
   loginUrl: string
   logoutUrls: Record<Language, string>
   siteUrls: Record<Language, string>
+  /** Shop logo for the dark top bar (BrandAssets.LogoFor on the server); null = the shop name as text. */
+  logo: BrandImage | null
+  /** Icon shown instead of the logo on phones; null = the logo, smaller. */
+  logoMark: BrandImage | null
+}
+
+function readImage(url: string | undefined, width: string | undefined, height: string | undefined): BrandImage | null {
+  const w = Number(width)
+  const h = Number(height)
+  return url && w > 0 && h > 0 ? { url, width: w, height: h } : null
 }
 
 export function readAdminConfig(element: HTMLElement): AdminConfig {
@@ -28,5 +45,7 @@ export function readAdminConfig(element: HTMLElement): AdminConfig {
     loginUrl: required(d.loginUrl, 'login-url'),
     logoutUrls: { sq: d.logoutUrlSq ?? '/sq/dalje', en: d.logoutUrlEn ?? '/en/logout' },
     siteUrls: { sq: d.siteUrlSq ?? '/sq', en: d.siteUrlEn ?? '/en' },
+    logo: readImage(d.logoUrl, d.logoWidth, d.logoHeight),
+    logoMark: readImage(d.logoMarkUrl, d.logoMarkWidth, d.logoMarkHeight),
   }
 }

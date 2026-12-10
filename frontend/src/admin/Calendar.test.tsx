@@ -241,3 +241,21 @@ describe('walk-ins without a phone', () => {
     expect(within(panel).queryByRole('link')).not.toBeInTheDocument()
   })
 })
+
+describe('top bar', () => {
+  it('shows the logo (icon on phones) linking back to the calendar, also from the settings', async () => {
+    const { user, container } = renderAdmin({ path: '/settings/services' })
+
+    const home = await screen.findByRole('link', { name: 'Olluri Hair' })
+    const logo = within(home).getByRole('img', { name: 'Olluri Hair' })
+    expect(logo).toHaveAttribute('src', '/images/brand/logo-wordmark.png')
+    expect(logo).toHaveAttribute('width', '507')
+    expect(logo).toHaveAttribute('height', '114')
+    const phone = container.querySelector('picture source')
+    expect(phone).toHaveAttribute('srcset', '/images/brand/logo-mark.png')
+    expect(phone).toHaveAttribute('media', '(max-width: 599px)')
+
+    await user.click(home)
+    expect(await screen.findByRole('heading', { name: /7 qershor/ })).toBeInTheDocument()
+  })
+})
