@@ -1,4 +1,4 @@
-import type { ServiceCatalog, SettingsStaff, ShopSettings } from '../api/settingsTypes'
+import type { ServiceCatalog, SettingsStaff, ShopProfile, ShopSettings } from '../api/settingsTypes'
 import type { CalendarSetup, CalendarStaff, StaffAppointment, StaffMe, StaffRole } from '../api/staffTypes'
 import type { DayOfWeekName } from '../api/types'
 
@@ -87,6 +87,21 @@ export function appointment(overrides: Partial<StaffAppointment> = {}): StaffApp
     canEdit: true,
     ...overrides,
   }
+}
+
+/** Settings/Profile: the seed's contact details and pin. */
+export const shopProfile: ShopProfile = {
+  name: 'Olluri Hair',
+  phone: '+383 48 100 040',
+  email: null,
+  address: 'Rr. Fadil Vata 57, Prishtinë',
+  descriptionSq: 'Sallon flokësh për meshkuj dhe femra në Prishtinë.',
+  descriptionEn: 'Hair salon for men and women in Prishtina.',
+  instagramUrl: 'https://www.instagram.com/ollurihair/',
+  facebookUrl: 'https://www.facebook.com/ollurihair/',
+  tikTokUrl: null,
+  latitude: 42.6629,
+  longitude: 21.1655,
 }
 
 export const shopSettings: ShopSettings = {

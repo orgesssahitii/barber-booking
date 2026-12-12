@@ -19,6 +19,7 @@ public class ShopConfiguration : IEntityTypeConfiguration<Shop>
         builder.Property(s => s.DescriptionEn).HasMaxLength(2000);
         builder.Property(s => s.InstagramUrl).HasMaxLength(500);
         builder.Property(s => s.FacebookUrl).HasMaxLength(500);
+        builder.Property(s => s.TikTokUrl).HasMaxLength(500);
         builder.Property(s => s.HeroImageUrl).HasMaxLength(500);
 
         // Deleting a shop removes its own configuration data (but see Appointment: history is protected).

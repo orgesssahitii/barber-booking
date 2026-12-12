@@ -26,17 +26,13 @@
                     {
                         <li><span class="contact-label">@T["Contact.Email"]</span><a class="contact-value" href="mailto:@shop.Email">@shop.Email</a></li>
                     }
-                    @if (shop.InstagramUrl is not null || shop.FacebookUrl is not null)
+                    @if (Model.SocialLinks.Count > 0)
                     {
                         <li class="social">
                             <span class="contact-label">@T["Contact.Social"]</span>
-                            @if (shop.InstagramUrl is not null)
+                            @foreach (var link in Model.SocialLinks)
                             {
-                                <a class="contact-value" href="@shop.InstagramUrl" rel="noopener" target="_blank">Instagram</a>
-                            }
-                            @if (shop.FacebookUrl is not null)
-                            {
-                                <a class="contact-value" href="@shop.FacebookUrl" rel="noopener" target="_blank">Facebook</a>
+                                <a class="contact-value" href="@link.Url" rel="noopener" target="_blank">@link.Network</a>
                             }
                         </li>
                     }
@@ -46,9 +42,9 @@
                     {
                         <a class="btn btn-accent" href="@Model.PhoneHref">@T["Button.Call"]</a>
                     }
-                    @if (Model.HasLocation)
+                    @if (Model.DirectionsUrl is { } directions)
                     {
-                        <a class="btn btn-ghost" href="@Model.DirectionsUrl" rel="noopener" target="_blank">@T["Button.Directions"]</a>
+                        <a class="btn btn-ghost" href="@directions" rel="noopener" target="_blank">@T["Button.Directions"]</a>
                     }
                 </div>
 

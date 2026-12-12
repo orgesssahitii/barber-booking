@@ -14,6 +14,7 @@ public sealed record PublicShopDto(
     string? DescriptionEn,
     string? InstagramUrl,
     string? FacebookUrl,
+    string? TikTokUrl,
     string? HeroImageUrl,
     IReadOnlyList<PublicOpeningHoursDto> OpeningHours,
     IReadOnlyList<PublicDepartmentDto> Departments);

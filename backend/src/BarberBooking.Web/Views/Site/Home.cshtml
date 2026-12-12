@@ -22,7 +22,8 @@
         ["priceRange"] = "€€",
         ["address"] = shop.Address is null ? null : new Dictionary<string, object?>
         {
-            ["@type"] = "PostalAddress", ["streetAddress"] = shop.Address, ["addressLocality"] = "Prishtinë", ["addressCountry"] = "XK"
+            // The owner's one-line address as typed; the product is sold in Kosovo for now.
+            ["@type"] = "PostalAddress", ["streetAddress"] = shop.Address, ["addressCountry"] = "XK"
         },
         ["geo"] = !Model.HasLocation ? null : new Dictionary<string, object?>
         {
@@ -35,7 +36,7 @@
             ["opens"] = SiteFormat.Time(o.OpenTime),
             ["closes"] = SiteFormat.Time(o.CloseTime)
         }),
-        ["sameAs"] = new[] { shop.InstagramUrl, shop.FacebookUrl }.Where(u => u is not null)
+        ["sameAs"] = Model.SocialLinks.Count == 0 ? null : Model.SocialLinks.Select(l => l.Url)
     };
     var json = JsonSerializer.Serialize(
         structuredData.Where(p => p.Value is not null).ToDictionary(),
@@ -123,9 +124,9 @@
                             }
                         </ul>
                         <div class="d-flex flex-wrap gap-2">
-                            @if (Model.HasLocation)
+                            @if (Model.DirectionsUrl is { } directions)
                             {
-                                <a class="btn btn-accent" href="@Model.DirectionsUrl" rel="noopener" target="_blank">@T["Button.Directions"]</a>
+                                <a class="btn btn-accent" href="@directions" rel="noopener" target="_blank">@T["Button.Directions"]</a>
                             }
                             <a class="btn btn-ghost" href="@SitePages.Path(SitePage.Contact)">@T["Button.ContactUs"]</a>
                         </div>

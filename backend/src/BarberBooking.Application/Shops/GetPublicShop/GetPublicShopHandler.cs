@@ -32,6 +32,7 @@ public sealed class GetPublicShopHandler(IApplicationDbContext db, ShopResolver 
                 s.DescriptionEn,
                 s.InstagramUrl,
                 s.FacebookUrl,
+                s.TikTokUrl,
                 s.HeroImageUrl,
                 s.OpeningHours
                     .OrderBy(o => o.DayOfWeek).ThenBy(o => o.OpenTime)

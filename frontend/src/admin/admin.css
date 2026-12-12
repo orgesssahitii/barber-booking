@@ -671,6 +671,12 @@ a.adm-btn { color: var(--adm-ink); text-decoration: none; }
 .adm-check input { width: 1.15rem; height: 1.15rem; accent-color: var(--adm-ink); }
 .adm-field input[type="color"] { padding: 0.2rem; cursor: pointer; }
 
+/* Profile: one bordered group per topic (contact, about, social, map). */
+.adm-profile__group { display: grid; gap: 0.75rem; margin: 0; padding: 1rem; border: 1px solid var(--adm-line); border-radius: 10px; }
+.adm-profile__group legend { padding: 0 0.35rem; font-size: 0.9375rem; font-weight: 600; }
+.adm-profile__group > .adm-hint { margin: 0; }
+.adm-profile__map { margin: 0.15rem 0 0; font-size: 0.875rem; overflow-wrap: anywhere; }
+
 .adm-week { display: grid; gap: 0.35rem; margin: 0; padding: 0; border: 0; }
 .adm-week legend { margin-bottom: 0.25rem; padding: 0; font-size: 0.875rem; font-weight: 500; }
 .adm-week__day {

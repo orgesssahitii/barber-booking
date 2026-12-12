@@ -153,13 +153,9 @@
                             {
                                 <li><a href="mailto:@site.Shop.Email">@site.Shop.Email</a></li>
                             }
-                            @if (site.Shop.InstagramUrl is not null)
+                            @foreach (var link in site.SocialLinks)
                             {
-                                <li><a href="@site.Shop.InstagramUrl" rel="noopener" target="_blank">Instagram</a></li>
-                            }
-                            @if (site.Shop.FacebookUrl is not null)
-                            {
-                                <li><a href="@site.Shop.FacebookUrl" rel="noopener" target="_blank">Facebook</a></li>
+                                <li><a href="@link.Url" rel="noopener" target="_blank">@link.Network</a></li>
                             }
                         </ul>
                     </div>

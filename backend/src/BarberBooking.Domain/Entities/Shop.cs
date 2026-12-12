@@ -24,6 +24,7 @@ public class Shop
     public string? DescriptionEn { get; set; }
     public string? InstagramUrl { get; set; }
     public string? FacebookUrl { get; set; }
+    public string? TikTokUrl { get; set; }
     public string? HeroImageUrl { get; set; }
 
     public ICollection<Department> Departments { get; set; } = new List<Department>();

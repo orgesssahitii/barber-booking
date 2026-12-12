@@ -1,5 +1,6 @@
 using BarberBooking.Application.Settings.GetShopSettings;
 using BarberBooking.Application.Settings.Invitations;
+using BarberBooking.Application.Settings.Profile;
 using BarberBooking.Application.Settings.ServiceCatalog;
 using BarberBooking.Application.Settings.Team;
 using BarberBooking.Application.Settings.UpdateShopSettings;
@@ -30,6 +31,17 @@ public static class SettingsApi
             .WithName("UpdateShopSettings")
             .WithSummary("Change the slot interval, the customers' cancellation cutoff and (optionally) the opening hours of the whole week.")
             .Produces<ShopSettingsDto>()
+            .ProducesValidationProblem();
+
+        group.MapGet("/profile", GetProfile)
+            .WithName("GetShopProfile")
+            .WithSummary("What the website, emails and search engines show about the shop.")
+            .Produces<ShopProfileDto>();
+
+        group.MapPut("/profile", UpdateProfile)
+            .WithName("UpdateShopProfile")
+            .WithSummary("Replace the shop profile. mapLocation: coordinates or a Google Maps link; empty = no map.")
+            .Produces<ShopProfileDto>()
             .ProducesValidationProblem();
 
         group.MapGet("/services", ListServices)
@@ -100,6 +112,14 @@ public static class SettingsApi
         (await handler.HandleAsync(new UpdateShopSettingsCommand(
             request.SlotIntervalMinutes ?? 0, request.CancellationCutoffHours ?? -1, request.OpeningHours, request.ReminderHours, request.NotifyMeOfOnlineBookings), cancellationToken)).ToResponse();
 
+    // ---------- profile ----------
+
+    private static async Task<IResult> GetProfile(ShopProfileHandler handler, CancellationToken cancellationToken) =>
+        (await handler.GetAsync(cancellationToken)).ToResponse();
+
+    private static async Task<IResult> UpdateProfile(UpdateShopProfileRequest request, ShopProfileHandler handler, CancellationToken cancellationToken) =>
+        (await handler.UpdateAsync(request.ToCommand(), cancellationToken)).ToResponse();
+
     // ---------- services ----------
 
     private static async Task<IResult> ListServices(ServiceCatalogHandler handler, CancellationToken cancellationToken) =>
@@ -168,6 +188,23 @@ public static class SettingsApi
 /// <summary>ReminderHours, NotifyMeOfOnlineBookings: omitted = unchanged (older clients).</summary>
 public sealed record UpdateShopSettingsRequest(int? SlotIntervalMinutes, int? CancellationCutoffHours, IReadOnlyList<OpeningHoursDto>? OpeningHours,
     int? ReminderHours = null, bool? NotifyMeOfOnlineBookings = null);
+
+/// <summary>The whole profile; an empty or missing optional field is cleared.</summary>
+public sealed record UpdateShopProfileRequest(
+    string? Name,
+    string? Phone,
+    string? Email,
+    string? Address,
+    string? DescriptionSq,
+    string? DescriptionEn,
+    string? InstagramUrl,
+    string? FacebookUrl,
+    string? TikTokUrl,
+    string? MapLocation)
+{
+    public UpdateShopProfileCommand ToCommand() =>
+        new(Name, Phone, Email, Address, DescriptionSq, DescriptionEn, InstagramUrl, FacebookUrl, TikTokUrl, MapLocation);
+}
 
 public sealed record SaveServiceRequest(
     int? DepartmentId,

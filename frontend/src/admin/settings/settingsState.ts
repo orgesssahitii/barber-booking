@@ -8,6 +8,7 @@ import type { FieldError, FormErrors } from './settingsRules'
 export const settingsKeys = {
   all: ['staff', 'settings'] as const,
   shop: ['staff', 'settings', 'shop'] as const,
+  profile: ['staff', 'settings', 'profile'] as const,
   services: ['staff', 'settings', 'services'] as const,
   staff: ['staff', 'settings', 'staff'] as const,
 }
@@ -25,6 +26,11 @@ export function useStaffList() {
 export function useShopSettings() {
   const { api } = useAdmin()
   return useQuery({ queryKey: settingsKeys.shop, queryFn: () => api.shopSettings() })
+}
+
+export function useShopProfile() {
+  const { api } = useAdmin()
+  return useQuery({ queryKey: settingsKeys.profile, queryFn: () => api.shopProfile() })
 }
 
 /** After a save: every settings list and the calendar's setup (staff, services, hours) reload. */

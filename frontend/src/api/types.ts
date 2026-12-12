@@ -15,6 +15,7 @@ export interface PublicShop {
   descriptionEn: string | null
   instagramUrl: string | null
   facebookUrl: string | null
+  tikTokUrl: string | null
   heroImageUrl: string | null
   openingHours: OpeningHours[]
   departments: Department[]

@@ -32,6 +32,36 @@ export interface UpdateShopSettingsBody {
   openingHours: OpeningHoursRange[]
 }
 
+/** Settings/Profile/ShopProfileDto: what the website, emails and search engines show. */
+export interface ShopProfile {
+  name: string
+  phone: string | null
+  email: string | null
+  address: string | null
+  descriptionSq: string | null
+  descriptionEn: string | null
+  instagramUrl: string | null
+  facebookUrl: string | null
+  tikTokUrl: string | null
+  /** Both null = no map pin. */
+  latitude: number | null
+  longitude: number | null
+}
+
+/** The whole profile; empty optional text = cleared. mapLocation: "lat, lng" or a Google Maps link; empty = no map. */
+export interface UpdateShopProfileBody {
+  name: string
+  phone: string
+  email: string
+  address: string
+  descriptionSq: string
+  descriptionEn: string
+  instagramUrl: string
+  facebookUrl: string
+  tikTokUrl: string
+  mapLocation: string
+}
+
 export interface SettingsDepartment { id: number; name: string; nameEn: string | null; sortOrder: number; isActive: boolean }
 
 export interface SettingsService {

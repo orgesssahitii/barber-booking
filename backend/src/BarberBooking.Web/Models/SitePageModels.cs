@@ -21,7 +21,20 @@ public record SitePageModel(PublicShopDto Shop, DateOnly Today)
     /// <summary>Google Maps embed without an API key.</summary>
     public string MapEmbedUrl => $"https://maps.google.com/maps?q={LatLng}&z=16&output=embed";
 
-    public string DirectionsUrl => $"https://www.google.com/maps/dir/?api=1&destination={LatLng}";
+    /// <summary>
+    /// Route planner to the shop: to the map pin, else to the address (the owner may have removed the pin), else null.
+    /// </summary>
+    public string? DirectionsUrl => HasLocation
+        ? $"https://www.google.com/maps/dir/?api=1&destination={LatLng}"
+        : Shop.Address is { } address
+            ? "https://www.google.com/maps/dir/?api=1&destination=" + Uri.EscapeDataString($"{Shop.Name}, {address}")
+            : null;
+
+    /// <summary>The shop's social pages that are set, in a fixed order (footer, contact page, schema.org sameAs).</summary>
+    public IReadOnlyList<SocialLink> SocialLinks =>
+        new[] { new SocialLink("Instagram", Shop.InstagramUrl), new SocialLink("Facebook", Shop.FacebookUrl), new SocialLink("TikTok", Shop.TikTokUrl) }
+            .Where(l => l.Url is not null)
+            .ToList();
 
     /// <summary>Opening hours of a weekday, e.g. "09:00 – 20:00"; null when closed. Several rows = split day.</summary>
     public string? HoursFor(DayOfWeek day)
@@ -32,6 +45,9 @@ public record SitePageModel(PublicShopDto Shop, DateOnly Today)
             : string.Join(", ", ranges.Select(o => $"{SiteFormat.Time(o.OpenTime)} – {SiteFormat.Time(o.CloseTime)}"));
     }
 }
+
+/// <summary>A social media page; Url was checked when saved (https, a host of that network).</summary>
+public sealed record SocialLink(string Network, string? Url);
 
 public sealed record HomePageModel(PublicShopDto Shop, DateOnly Today, IReadOnlyList<GalleryImageDto> Gallery)
     : SitePageModel(Shop, Today);

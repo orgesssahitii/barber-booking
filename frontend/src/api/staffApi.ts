@@ -6,7 +6,9 @@ import type {
   ServiceCatalog,
   SettingsService,
   SettingsStaff,
+  ShopProfile,
   ShopSettings,
+  UpdateShopProfileBody,
   UpdateShopSettingsBody,
 } from './settingsTypes'
 import type {
@@ -45,6 +47,8 @@ export interface StaffApi {
   // Owner settings (the server answers 403 for everyone else).
   shopSettings(): Promise<ShopSettings>
   updateShopSettings(body: UpdateShopSettingsBody): Promise<ShopSettings>
+  shopProfile(): Promise<ShopProfile>
+  updateShopProfile(body: UpdateShopProfileBody): Promise<ShopProfile>
   serviceCatalog(): Promise<ServiceCatalog>
   createService(body: SaveServiceBody): Promise<SettingsService>
   updateService(id: number, body: SaveServiceBody): Promise<SettingsService>
@@ -107,6 +111,8 @@ export function createStaffApi(client: ApiClient, onUnauthorized: () => void): S
 
     shopSettings: () => get('/settings'),
     updateShopSettings: (body) => write('PUT', '/settings', body),
+    shopProfile: () => get('/settings/profile'),
+    updateShopProfile: (body) => write('PUT', '/settings/profile', body),
     serviceCatalog: () => get('/settings/services'),
     createService: (body) => write('POST', '/settings/services', body),
     updateService: (id, body) => write('PUT', `/settings/services/${id}`, body),

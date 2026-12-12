@@ -3,7 +3,7 @@ import type { SaveServiceBody, SaveStaffBody } from '../api/settingsTypes'
 import type { QuickAddBody, StaffAppointment, UpdateAppointmentBody } from '../api/staffTypes'
 import type { SlotsResult } from '../api/types'
 import {
-  appointment, DAY, me, serviceCatalog, settingsStaff, setup, shopSettings, STAFF_API,
+  appointment, DAY, me, serviceCatalog, settingsStaff, setup, shopProfile, shopSettings, STAFF_API,
 } from './adminFixtures'
 
 // The staff API's default answers for the dashboard tests (added to the shared MSW server in server.ts).
@@ -73,6 +73,8 @@ export const staffHandlers = [
 
   http.get(`${STAFF_API}/settings`, () => HttpResponse.json(shopSettings)),
   http.put(`${STAFF_API}/settings`, () => HttpResponse.json(shopSettings)),
+  http.get(`${STAFF_API}/settings/profile`, () => HttpResponse.json(shopProfile)),
+  http.put(`${STAFF_API}/settings/profile`, () => HttpResponse.json(shopProfile)),
   http.get(`${STAFF_API}/settings/services`, () => HttpResponse.json(serviceCatalog)),
   http.put(`${STAFF_API}/settings/services/:id`, async ({ params, request }) => {
     const body = (await request.json()) as SaveServiceBody
