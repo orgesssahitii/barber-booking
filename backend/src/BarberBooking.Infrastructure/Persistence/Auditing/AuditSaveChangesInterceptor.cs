@@ -24,7 +24,7 @@ public sealed class AuditSaveChangesInterceptor(ICurrentUser currentUser, TimePr
     private static readonly HashSet<Type> AuditedTypes =
     [
         typeof(Shop), typeof(Appointment), typeof(Customer), typeof(Service), typeof(Staff),
-        typeof(OpeningHours), typeof(WorkingHours), typeof(TimeOff), typeof(StaffInvitation)
+        typeof(OpeningHours), typeof(WorkingHours), typeof(TimeOff), typeof(StaffInvitation), typeof(UploadedImage)
     ];
 
     // The many-to-many join tables (no class of their own): who offers which service, who works in which department.

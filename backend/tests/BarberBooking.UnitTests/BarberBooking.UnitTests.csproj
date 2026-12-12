@@ -22,6 +22,12 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\BarberBooking.Application\BarberBooking.Application.csproj" />
     <ProjectReference Include="..\..\src\BarberBooking.Domain\BarberBooking.Domain.csproj" />
+    <ProjectReference Include="..\..\src\BarberBooking.Infrastructure\BarberBooking.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <!-- Test images generated in code (tests/Shared), shared by both test projects. -->
+  <ItemGroup>
+    <Compile Include="..\Shared\TestImages.cs" Link="Shared\TestImages.cs" />
   </ItemGroup>
 
 </Project>

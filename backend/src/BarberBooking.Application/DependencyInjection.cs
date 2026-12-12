@@ -14,6 +14,7 @@ using BarberBooking.Application.Customers.SearchCustomers;
 using BarberBooking.Application.Emails;
 using BarberBooking.Application.Settings.GetShopSettings;
 using BarberBooking.Application.Settings.Invitations;
+using BarberBooking.Application.Media;
 using BarberBooking.Application.Settings.Profile;
 using BarberBooking.Application.Settings.ServiceCatalog;
 using BarberBooking.Application.Settings.Team;
@@ -48,6 +49,8 @@ public static class DependencyInjection
         services.AddScoped<GetShopSettingsHandler>();
         services.AddScoped<UpdateShopSettingsHandler>();
         services.AddScoped<ShopProfileHandler>();
+        services.AddScoped<MediaUrls>();
+        services.AddScoped<ImageUploads>();
         services.AddScoped<ServiceCatalogHandler>();
         services.AddScoped<TeamHandler>();
         services.AddScoped<StaffInvitationsHandler>();

@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Security.Claims;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -15,6 +16,15 @@ public sealed class PublicWriteLimitOptions
     public int WindowSeconds { get; set; } = 60;
 }
 
+/// <summary>"RateLimiting:Uploads" in appsettings.json.</summary>
+public sealed class UploadLimitOptions
+{
+    public const string Section = "RateLimiting:Uploads";
+
+    public int PermitLimit { get; set; } = 60;
+    public int WindowSeconds { get; set; } = 600;
+}
+
 /// <summary>
 /// Abuse protection for the public endpoints that write (book, cancel, reschedule): a fixed window per
 /// client IP. Over the limit: 429 ProblemDetails with Retry-After.
@@ -24,9 +34,17 @@ public static class PublicRateLimits
 {
     public const string PublicWrites = "public-writes";
 
+    /// <summary>
+    /// Image uploads: decoding and resizing costs CPU and memory, so even a logged-in owner (or a stolen session)
+    /// gets a budget: per login, else per address. 60 per 10 minutes is plenty for filling a gallery.
+    /// Needs UseAuthentication before UseRateLimiter, so the login is known here.
+    /// </summary>
+    public const string Uploads = "uploads";
+
     public static IServiceCollection AddPublicRateLimits(this IServiceCollection services, IConfiguration configuration)
     {
         services.Configure<PublicWriteLimitOptions>(configuration.GetSection(PublicWriteLimitOptions.Section));
+        services.Configure<UploadLimitOptions>(configuration.GetSection(UploadLimitOptions.Section));
 
         services.AddRateLimiter(limiter =>
         {
@@ -35,6 +53,20 @@ public static class PublicRateLimits
                 var settings = httpContext.RequestServices.GetRequiredService<IOptions<PublicWriteLimitOptions>>().Value;
                 return RateLimitPartition.GetFixedWindowLimiter(
                     httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                    _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = settings.PermitLimit,
+                        Window = TimeSpan.FromSeconds(settings.WindowSeconds),
+                        QueueLimit = 0
+                    });
+            });
+
+            limiter.AddPolicy(Uploads, httpContext =>
+            {
+                var settings = httpContext.RequestServices.GetRequiredService<IOptions<UploadLimitOptions>>().Value;
+                var user = httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
+                return RateLimitPartition.GetFixedWindowLimiter(
+                    user is not null ? $"user:{user}" : $"ip:{httpContext.Connection.RemoteIpAddress}",
                     _ => new FixedWindowRateLimiterOptions
                     {
                         PermitLimit = settings.PermitLimit,
@@ -64,7 +96,7 @@ public static class PublicRateLimits
                     {
                         Status = StatusCodes.Status429TooManyRequests,
                         Title = "Too many requests",
-                        Detail = "Too many requests from this address. Please wait a minute and try again.",
+                        Detail = "Too many requests. Please wait a few minutes and try again.",
                         Extensions = { ["code"] = "rate_limit.exceeded" }
                     }
                 });

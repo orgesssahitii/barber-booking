@@ -66,6 +66,16 @@ public sealed class DatabaseFixture : IAsyncLifetime
 
         Clock.UtcNow = TestClock.DefaultNow;
         Emails.Reset();
+
+        // Uploaded files belong to the reset database: start every test with an empty media folder.
+        if (Directory.Exists(Factory.MediaRoot))
+        {
+            foreach (var entry in Directory.EnumerateFileSystemEntries(Factory.MediaRoot))
+            {
+                if (Directory.Exists(entry)) Directory.Delete(entry, recursive: true);
+                else File.Delete(entry);
+            }
+        }
     }
 
     public async ValueTask DisposeAsync() => await Factory.DisposeAsync();

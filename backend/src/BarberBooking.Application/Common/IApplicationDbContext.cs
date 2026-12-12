@@ -21,6 +21,7 @@ public interface IApplicationDbContext
     DbSet<Appointment> Appointments { get; }
     DbSet<GalleryImage> GalleryImages { get; }
     DbSet<StaffInvitation> StaffInvitations { get; }
+    DbSet<UploadedImage> UploadedImages { get; }
 
     /// <summary>The email outbox. Add rows through IEmailOutbox (it renders them), not directly.</summary>
     DbSet<EmailMessage> EmailMessages { get; }

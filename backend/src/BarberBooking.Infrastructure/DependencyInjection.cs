@@ -1,6 +1,9 @@
 using BarberBooking.Application.Common;
 using BarberBooking.Application.Common.Emails;
+using BarberBooking.Application.Common.Files;
+using BarberBooking.Application.Media;
 using BarberBooking.Infrastructure.Email;
+using BarberBooking.Infrastructure.Media;
 using BarberBooking.Infrastructure.Persistence;
 using BarberBooking.Infrastructure.Persistence.Auditing;
 using BarberBooking.Infrastructure.Persistence.Seeding;
@@ -66,6 +69,19 @@ public static class DependencyInjection
         if (section.GetValue(nameof(EmailOptions.SendingEnabled), defaultValue: true))
             services.AddHostedService<EmailOutboxService>();
 
+        return services;
+    }
+
+    /// <summary>
+    /// Uploaded images: SkiaSharp processing + local disk storage ("Media" section). For Azure Blob Storage in
+    /// Phase 4, register another IFileStorage here; nothing else changes.
+    /// </summary>
+    public static IServiceCollection AddMedia(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.Configure<MediaOptions>(configuration.GetSection(MediaOptions.Section));
+        services.AddSingleton<IImageProcessor, SkiaImageProcessor>();
+        services.AddSingleton<LocalFileStorage>();
+        services.AddSingleton<IFileStorage>(sp => sp.GetRequiredService<LocalFileStorage>());
         return services;
     }
 }

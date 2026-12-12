@@ -54,6 +54,15 @@ public sealed partial class StaffSession(HttpClient client, CookieContainer cook
         return await Client.SendAsync(request);
     }
 
+    /// <summary>Multipart form (file uploads) with the antiforgery header, as the dashboard sends it.</summary>
+    public async Task<HttpResponseMessage> SendFormAsync(string url, MultipartFormDataContent form)
+    {
+        _apiToken ??= await GetApiTokenAsync();
+        var request = new HttpRequestMessage(HttpMethod.Post, url) { Content = form };
+        request.Headers.Add("X-XSRF-TOKEN", _apiToken);
+        return await Client.SendAsync(request);
+    }
+
     /// <summary>Creates a login for a seeded staff member and links it (Staff.UserId). Returns the user id.</summary>
     public static async Task<int> CreateLoginAsync(DatabaseFixture fixture, int staffId, string email, string password = Password)
     {

@@ -29,4 +29,9 @@
     <ProjectReference Include="..\..\src\BarberBooking.Web\BarberBooking.Web.csproj" />
   </ItemGroup>
 
+  <!-- Test images generated in code (tests/Shared), shared by both test projects. -->
+  <ItemGroup>
+    <Compile Include="..\Shared\TestImages.cs" Link="Shared\TestImages.cs" />
+  </ItemGroup>
+
 </Project>

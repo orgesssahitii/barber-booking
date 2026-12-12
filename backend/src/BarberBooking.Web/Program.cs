@@ -9,6 +9,7 @@ using BarberBooking.Web.Diagnostics;
 using BarberBooking.Web.Emails;
 using BarberBooking.Web.Frontend;
 using BarberBooking.Web.Localization;
+using BarberBooking.Web.Media;
 using BarberBooking.Web.Realtime;
 using BarberBooking.Web.Security;
 using BarberBooking.Web.Site;
@@ -66,6 +67,9 @@ builder.Services.AddApplication();
 // Placeholder seed data only where it belongs; Production gets the real shop data.
 builder.Services.AddInfrastructure(connectionString,
     seedPlaceholderData: builder.Environment.IsDevelopment() || builder.Environment.IsStaging());
+
+// Uploaded images: processing (SkiaSharp) + storage (local folder, served under /media).
+builder.Services.AddMedia(builder.Configuration);
 
 // Email: written to an outbox in the same transaction as the change, sent by a background service.
 builder.Services.AddEmails(builder.Configuration);
@@ -129,15 +133,20 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// Uploaded images (/media/...): before routing, so they cost no more than a static file.
+app.UseMediaFiles();
+
 app.UseRequestLocalization();
 app.UseRouting();
-app.UseRateLimiter();
 
 // Hubs: refuse WebSocket/negotiate requests from other sites (no CORS or antiforgery header there).
 app.UseMiddleware<SameOriginHubMiddleware>();
 
 // Who is calling (reads the login cookie), then whether they may (policies on the endpoint).
+// The rate limiter sits in between: it can count uploads per login, and still stops floods before authorization.
 app.UseAuthentication();
+app.UseRateLimiter();
 app.UseAuthorization();
 
 app.MapStaticAssets();

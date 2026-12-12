@@ -44,6 +44,8 @@ public static class SettingsApi
             .Produces<ShopProfileDto>()
             .ProducesValidationProblem();
 
+        group.MapImageUploads();
+
         group.MapGet("/services", ListServices)
             .WithName("ListSettingsServices")
             .WithSummary("Departments and every service (also hidden ones) with the staff who offer them.")

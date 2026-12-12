@@ -493,3 +493,6 @@ logs/
 backend/src/BarberBooking.Web/wwwroot/app/
 frontend/coverage/
 frontend/*.tsbuildinfo
+
+# Uploaded media (photos of customers, logos): never in the repository. Default Media:RootPath = App_Data/media.
+**/App_Data/
