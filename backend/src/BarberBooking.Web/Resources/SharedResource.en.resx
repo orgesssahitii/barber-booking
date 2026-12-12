@@ -103,4 +103,13 @@
   <data name="Reset.Title" xml:space="preserve"><value>Choose a new password</value></data>
   <data name="Reset.Intro" xml:space="preserve"><value>Hi {0}! Choose a new password for the {1} staff dashboard. Once saved, every other device you were logged in on is logged out.</value></data>
   <data name="Invite.NewLink" xml:space="preserve"><value>Ask for a new link</value></data>
+  <data name="Gallery.Filter.Label" xml:space="preserve"><value>Show photos</value></data>
+  <data name="Gallery.Filter.All" xml:space="preserve"><value>All</value></data>
+  <data name="Gallery.PhotoAlt" xml:space="preserve"><value>Photo from {0}</value></data>
+  <data name="Gallery.OpenLarge" xml:space="preserve"><value>Open larger</value></data>
+  <data name="Lightbox.Label" xml:space="preserve"><value>Enlarged photo</value></data>
+  <data name="Lightbox.Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Lightbox.Previous" xml:space="preserve"><value>Previous photo</value></data>
+  <data name="Lightbox.Next" xml:space="preserve"><value>Next photo</value></data>
+  <data name="Lightbox.Counter" xml:space="preserve"><value>{0} of {1}</value></data>
 </root>

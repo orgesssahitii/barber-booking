@@ -79,7 +79,15 @@ public sealed class ImageUploads(
 
     public const int FallbackWidth = 960;
 
-    public async Task<Result<UploadedImageDto>> UploadAsync(ImagePurpose purpose, Stream content, CancellationToken cancellationToken = default)
+    public Task<Result<UploadedImageDto>> UploadAsync(ImagePurpose purpose, Stream content, CancellationToken cancellationToken = default) =>
+        UploadAsync(purpose, content, attach: null, cancellationToken);
+
+    /// <summary>
+    /// <paramref name="attach"/> adds rows that use the new image (a gallery entry): they are saved in the same
+    /// SaveChanges as the image, so an upload is never left without its use, nor a use without its image.
+    /// </summary>
+    public async Task<Result<UploadedImageDto>> UploadAsync(
+        ImagePurpose purpose, Stream content, Action<UploadedImage>? attach, CancellationToken cancellationToken = default)
     {
         if (!Enum.IsDefined(purpose))
             return SettingsChanges.FieldError("image.invalid_purpose", "purpose", "Unknown purpose.");
@@ -136,6 +144,7 @@ public sealed class ImageUploads(
             saved.Add(fallbackKey);
 
             db.UploadedImages.Add(image);
+            attach?.Invoke(image);
             await db.SaveChangesAsync(cancellationToken);
         }
         catch

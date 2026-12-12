@@ -17,7 +17,7 @@ public class ImageUploadTests(DatabaseFixture fixture) : StaffApiTest(fixture)
 
     /// <summary>A form as a browser sends it; name and Content-Type are whatever the sender claims.</summary>
     private static MultipartFormDataContent Form(byte[] content, string fileName = "photo.jpg", string contentType = "image/jpeg",
-        string? purpose = "gallery")
+        string? purpose = "hero")
     {
         var file = new ByteArrayContent(content);
         file.Headers.ContentType = new MediaTypeHeaderValue(contentType);
@@ -38,7 +38,7 @@ public class ImageUploadTests(DatabaseFixture fixture) : StaffApiTest(fixture)
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var image = await JsonAsync(response);
-        Assert.Equal("Gallery", image.GetProperty("purpose").GetString());
+        Assert.Equal("Hero", image.GetProperty("purpose").GetString());
         // Upright: portrait 1000 × 2000 -> 480 and 960 wide, plus its own 1000 (never upscaled to 1600).
         Assert.Equal([480, 960, 1000], image.GetProperty("variants").EnumerateArray().Select(v => v.GetProperty("width").GetInt32()));
         Assert.Equal(1000, image.GetProperty("width").GetInt32());
@@ -68,7 +68,7 @@ public class ImageUploadTests(DatabaseFixture fixture) : StaffApiTest(fixture)
 
         // Row: who and when; audited.
         var row = await QueryDbAsync(db => db.UploadedImages.SingleAsync(Ct));
-        Assert.Equal(ImagePurpose.Gallery, row.Purpose);
+        Assert.Equal(ImagePurpose.Hero, row.Purpose);
         Assert.NotNull(row.CreatedBy);
         var audit = await QueryDbAsync(db => db.AuditLogs.SingleAsync(a => a.EntityName == "UploadedImage", Ct));
         Assert.Equal(row.CreatedBy, audit.UserId);
@@ -135,11 +135,14 @@ public class ImageUploadTests(DatabaseFixture fixture) : StaffApiTest(fixture)
     {
         await using var session = await LoginAsync(Seed.Arben);
 
-        await AssertProblemAsync(await session.SendFormAsync(Url, new MultipartFormDataContent { { new StringContent("gallery"), "purpose" } }),
+        await AssertProblemAsync(await session.SendFormAsync(Url, new MultipartFormDataContent { { new StringContent("hero"), "purpose" } }),
             HttpStatusCode.BadRequest, "image.missing");
         await AssertProblemAsync(await session.SendFormAsync(Url, Form(TestImages.Jpeg(), purpose: null)),
             HttpStatusCode.BadRequest, "image.invalid_purpose");
         await AssertProblemAsync(await session.SendFormAsync(Url, Form(TestImages.Jpeg(), purpose: "3")),
+            HttpStatusCode.BadRequest, "image.invalid_purpose");
+        // Gallery photos only through /settings/gallery (it needs the people-in-the-photo permission).
+        await AssertProblemAsync(await session.SendFormAsync(Url, Form(TestImages.Jpeg(), purpose: "gallery")),
             HttpStatusCode.BadRequest, "image.invalid_purpose");
     }
 

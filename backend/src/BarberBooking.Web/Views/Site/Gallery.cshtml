@@ -14,7 +14,21 @@
         }
         else
         {
-            <partial name="_GalleryGrid" model="Model.Gallery" />
+            @if (Model.Filters.Count > 0)
+            {
+                var all = SitePages.Path(SitePage.Gallery);
+                <nav class="department-nav" aria-label="@T["Gallery.Filter.Label"]">
+                    <a class="btn btn-sm @(Model.SelectedDepartmentId is null ? "btn-accent" : "btn-ghost")" href="@all"
+                       aria-current="@(Model.SelectedDepartmentId is null ? "page" : null)">@T["Gallery.Filter.All"]</a>
+                    @foreach (var department in Model.Filters)
+                    {
+                        var selected = Model.SelectedDepartmentId == department.Id;
+                        <a class="btn btn-sm @(selected ? "btn-accent" : "btn-ghost")" href="@all?department=@department.Id"
+                           aria-current="@(selected ? "page" : null)">@LocalizedText.Pick(department.Name, department.NameEn)</a>
+                    }
+                </nav>
+            }
+            <partial name="_GalleryGrid" model="new GalleryGridModel(Model.Gallery, Model.Shop.Name)" />
         }
     </div>
 </section>

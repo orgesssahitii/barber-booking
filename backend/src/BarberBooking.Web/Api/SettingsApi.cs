@@ -46,6 +46,7 @@ public static class SettingsApi
             .ProducesValidationProblem();
 
         group.MapImageUploads();
+        group.MapGallery();
 
         group.MapGet("/profile/images", GetProfileImages)
             .WithName("GetShopImages")
@@ -238,7 +239,7 @@ public static class SettingsApi
     private static async Task<IResult> RevokeInvitation(int id, StaffInvitationsHandler handler, CancellationToken cancellationToken) =>
         (await handler.RevokeAsync(id, cancellationToken)).ToResponse();
 
-    private static IResult ToResponse<T>(this Application.Common.Result<T> result) =>
+    internal static IResult ToResponse<T>(this Application.Common.Result<T> result) =>
         result.IsSuccess ? TypedResults.Ok(result.Value) : result.Error!.ToProblem();
 }
 

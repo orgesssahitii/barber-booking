@@ -1,13 +1,14 @@
 import { Link, Navigate, NavLink, useParams } from 'react-router'
 import { AdminBrand } from '../AdminBrand'
 import { useAdmin } from '../adminContext'
+import { GallerySettings } from './GallerySettings'
 import { ProfileSettingsForm } from './ProfileSettingsForm'
 import { ServicesSettings } from './ServicesSettings'
 import { useSettingsTexts } from './settingsTexts'
 import { ShopSettingsForm } from './ShopSettingsForm'
 import { StaffSettings } from './StaffSettings'
 
-const TABS = ['services', 'staff', 'shop', 'profile'] as const
+const TABS = ['services', 'staff', 'shop', 'profile', 'gallery'] as const
 type Tab = (typeof TABS)[number]
 
 /**
@@ -43,6 +44,7 @@ export function SettingsPage() {
             {current === 'staff' && <StaffSettings />}
             {current === 'shop' && <ShopSettingsForm />}
             {current === 'profile' && <ProfileSettingsForm />}
+            {current === 'gallery' && <GallerySettings />}
           </>
         )}
       </main>

@@ -68,7 +68,8 @@ public static class OlluriHairSeed
                     Caption = captionSq,
                     CaptionEn = captionEn,
                     SortOrder = number,
-                    IsPublished = true
+                    IsPublished = true,
+                    CreatedUtc = DateTime.UtcNow
                 });
             }
         }

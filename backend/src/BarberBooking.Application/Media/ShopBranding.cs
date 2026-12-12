@@ -1,5 +1,6 @@
 using BarberBooking.Application.Common;
 using BarberBooking.Domain.Entities;
+using BarberBooking.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 
 namespace BarberBooking.Application.Media;
@@ -44,9 +45,13 @@ public sealed class ShopBranding(IApplicationDbContext db, MediaUrls urls)
     }
 }
 
-/// <summary>Is an uploaded image still shown somewhere? (Shop logo/icon/hero; the gallery adds its own.)</summary>
+/// <summary>
+/// Is an uploaded image still shown somewhere? Logo/icon/hero uploads are used once a Shop slot points at them.
+/// Gallery uploads are never "unused": each is saved together with its gallery entry and deleted together with it.
+/// </summary>
 public static class ImageReferences
 {
     public static IQueryable<UploadedImage> Unused(this IQueryable<UploadedImage> images, IApplicationDbContext db) =>
-        images.Where(i => !db.Shops.Any(s => s.LogoImageId == i.Id || s.LogoMarkImageId == i.Id || s.HeroImageId == i.Id));
+        images.Where(i => i.Purpose != ImagePurpose.Gallery
+            && !db.Shops.Any(s => s.LogoImageId == i.Id || s.LogoMarkImageId == i.Id || s.HeroImageId == i.Id));
 }

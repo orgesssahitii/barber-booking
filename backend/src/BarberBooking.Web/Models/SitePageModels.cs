@@ -56,5 +56,17 @@ public sealed record HomePageModel(PublicShopDto Shop, DateOnly Today, IReadOnly
 public sealed record ManageBookingPageModel(PublicShopDto Shop, DateOnly Today, string Token)
     : SitePageModel(Shop, Today);
 
-public sealed record GalleryPageModel(PublicShopDto Shop, DateOnly Today, IReadOnlyList<GalleryImageDto> Gallery)
+/// <summary>
+/// The gallery page. Filters = departments that have published photos (only shown when there are two or more);
+/// SelectedDepartmentId = the ?department= filter in use (null = all).
+/// </summary>
+public sealed record GalleryPageModel(
+    PublicShopDto Shop,
+    DateOnly Today,
+    IReadOnlyList<GalleryImageDto> Gallery,
+    IReadOnlyList<PublicDepartmentDto> Filters,
+    int? SelectedDepartmentId)
     : SitePageModel(Shop, Today);
+
+/// <summary>The photo grid + lightbox (_GalleryGrid); ShopName feeds the alt text of photos without a caption.</summary>
+public sealed record GalleryGridModel(IReadOnlyList<GalleryImageDto> Images, string ShopName);

@@ -5,6 +5,7 @@ using BarberBooking.Application.Booking.CreateAppointment;
 using BarberBooking.Application.Booking.GetAvailableSlots;
 using BarberBooking.Application.Booking.ManageAppointment;
 using BarberBooking.Application.Gallery.GetPublishedGallery;
+using BarberBooking.Application.Gallery.Manage;
 using BarberBooking.Application.Calendar.Common;
 using BarberBooking.Application.Calendar.GetCalendar;
 using BarberBooking.Application.Calendar.QuickAdd;
@@ -52,6 +53,7 @@ public static class DependencyInjection
         services.AddScoped<MediaUrls>();
         services.AddScoped<ImageUploads>();
         services.AddScoped<ShopBranding>();
+        services.AddScoped<GalleryHandler>();
         services.AddScoped<ShopImagesHandler>();
         services.AddScoped<UnusedImageCleanup>();
         services.AddScoped<ServiceCatalogHandler>();

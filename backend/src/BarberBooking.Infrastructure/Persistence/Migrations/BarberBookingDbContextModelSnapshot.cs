@@ -361,11 +361,21 @@ namespace BarberBooking.Infrastructure.Persistence.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
 
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("datetime2");
+
                     b.Property<int?>("DepartmentId")
                         .HasColumnType("int");
 
                     b.Property<bool>("IsPublished")
                         .HasColumnType("bit");
+
+                    b.Property<DateTime?>("PeoplePermissionConfirmedUtc")
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("ShopId")
                         .HasColumnType("int");
@@ -373,8 +383,10 @@ namespace BarberBooking.Infrastructure.Persistence.Migrations
                     b.Property<int>("SortOrder")
                         .HasColumnType("int");
 
+                    b.Property<int?>("UploadedImageId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Url")
-                        .IsRequired()
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
@@ -382,9 +394,16 @@ namespace BarberBooking.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("DepartmentId");
 
-                    b.HasIndex("ShopId");
+                    b.HasIndex("UploadedImageId")
+                        .IsUnique()
+                        .HasFilter("[UploadedImageId] IS NOT NULL");
 
-                    b.ToTable("GalleryImages");
+                    b.HasIndex("ShopId", "SortOrder");
+
+                    b.ToTable("GalleryImages", t =>
+                        {
+                            t.HasCheckConstraint("CK_GalleryImages_Source", "[Url] IS NOT NULL OR [UploadedImageId] IS NOT NULL");
+                        });
                 });
 
             modelBuilder.Entity("BarberBooking.Domain.Entities.OpeningHours", b =>
@@ -1007,9 +1026,15 @@ namespace BarberBooking.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("BarberBooking.Domain.Entities.UploadedImage", "UploadedImage")
+                        .WithMany()
+                        .HasForeignKey("UploadedImageId");
+
                     b.Navigation("Department");
 
                     b.Navigation("Shop");
+
+                    b.Navigation("UploadedImage");
                 });
 
             modelBuilder.Entity("BarberBooking.Domain.Entities.OpeningHours", b =>

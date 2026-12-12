@@ -103,4 +103,13 @@
   <data name="Reset.Title" xml:space="preserve"><value>Zgjidhni një fjalëkalim të ri</value></data>
   <data name="Reset.Intro" xml:space="preserve"><value>Përshëndetje {0}! Zgjidhni një fjalëkalim të ri për panelin e stafit të {1}. Pas ruajtjes, çdo pajisje tjetër ku keni qenë të kyçur do të dalë.</value></data>
   <data name="Invite.NewLink" xml:space="preserve"><value>Kërko një lidhje të re</value></data>
+  <data name="Gallery.Filter.Label" xml:space="preserve"><value>Shfaq fotot</value></data>
+  <data name="Gallery.Filter.All" xml:space="preserve"><value>Të gjitha</value></data>
+  <data name="Gallery.PhotoAlt" xml:space="preserve"><value>Foto nga {0}</value></data>
+  <data name="Gallery.OpenLarge" xml:space="preserve"><value>Hape më të madhe</value></data>
+  <data name="Lightbox.Label" xml:space="preserve"><value>Foto e zmadhuar</value></data>
+  <data name="Lightbox.Close" xml:space="preserve"><value>Mbyll</value></data>
+  <data name="Lightbox.Previous" xml:space="preserve"><value>Foto e mëparshme</value></data>
+  <data name="Lightbox.Next" xml:space="preserve"><value>Foto tjetër</value></data>
+  <data name="Lightbox.Counter" xml:space="preserve"><value>{0} nga {1}</value></data>
 </root>

@@ -1,4 +1,4 @@
-import type { ServiceCatalog, SettingsStaff, ShopProfile, ShopSettings, ImagePurpose, UploadedImage } from '../api/settingsTypes'
+import type { ServiceCatalog, SettingsStaff, ShopProfile, ShopSettings, ImagePurpose, UploadedImage, GalleryItem } from '../api/settingsTypes'
 import type { CalendarSetup, CalendarStaff, StaffAppointment, StaffMe, StaffRole } from '../api/staffTypes'
 import type { DayOfWeekName } from '../api/types'
 
@@ -112,6 +112,16 @@ export function uploadedImage(id: number, purpose: ImagePurpose = 'Logo'): Uploa
     url: `${folder}/480.webp`, srcset: `${folder}/480.webp 480w`,
     variants: [{ url: `${folder}/480.webp`, width: 480 }],
     fallbackUrl: `${folder}/fallback.png`, createdUtc: '2027-06-07T06:00:00Z',
+  }
+}
+
+/** A gallery photo; position = sortOrder. */
+export function galleryItem(id: number, caption: string | null, overrides: Partial<GalleryItem> = {}): GalleryItem {
+  const folder = `/media/shops/1/images/${String(id).padStart(32, 'a')}`
+  return {
+    id, url: `${folder}/960.webp`, srcset: `${folder}/480.webp 480w, ${folder}/960.webp 960w`, width: 960, height: 1200,
+    caption, captionEn: null, departmentId: null, isPublished: true, sortOrder: id, createdUtc: '2027-06-01T09:00:00Z',
+    uploadedBy: 'Arben', peoplePermissionConfirmedUtc: '2027-06-01T09:00:00Z', ...overrides,
   }
 }
 

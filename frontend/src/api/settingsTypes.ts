@@ -84,6 +84,30 @@ export interface UploadedImage {
 /** Media/ShopBrandingDto: null = not uploaded (the default logo / no icon / the placeholder photo). */
 export type ShopImages = Record<ShopImageSlot, UploadedImage | null>
 
+/** Gallery/Manage/GalleryItemDto. srcset is empty for the static sample photos. */
+export interface GalleryItem {
+  id: number
+  url: string
+  srcset: string
+  width: number | null
+  height: number | null
+  caption: string | null
+  captionEn: string | null
+  departmentId: number | null
+  isPublished: boolean
+  sortOrder: number
+  createdUtc: string
+  uploadedBy: string | null
+  peoplePermissionConfirmedUtc: string | null
+}
+
+export interface UpdateGalleryItemBody {
+  caption: string
+  captionEn: string
+  departmentId: number | null
+  isPublished: boolean
+}
+
 export interface SettingsDepartment { id: number; name: string; nameEn: string | null; sortOrder: number; isActive: boolean }
 
 export interface SettingsService {

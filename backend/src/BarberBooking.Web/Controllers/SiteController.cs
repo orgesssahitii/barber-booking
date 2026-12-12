@@ -39,11 +39,16 @@ public sealed class SiteController(
 
     [HttpGetOrHead(SitePages.GallerySq)]
     [HttpGetOrHead(SitePages.GalleryEn)]
-    public async Task<IActionResult> Gallery(CancellationToken cancellationToken)
+    public async Task<IActionResult> Gallery([FromQuery] int? department, CancellationToken cancellationToken)
     {
         var site = await LoadSiteAsync(cancellationToken);
-        var images = await gallery.HandleAsync(ShopSlug, cancellationToken: cancellationToken);
-        return View(new GalleryPageModel(site.Shop, site.Today, images));
+        // The Men/Women filter: departments with published photos. A department without photos (or an unknown
+        // id) in the link simply shows everything.
+        var withPhotos = await gallery.DepartmentsWithPhotosAsync(ShopSlug, cancellationToken);
+        var filters = site.Shop.Departments.Where(d => withPhotos.Contains(d.Id)).ToList();
+        var selected = filters.Count > 1 && filters.Any(d => d.Id == department) ? department : null;
+        var images = await gallery.HandleAsync(ShopSlug, cancellationToken: cancellationToken, departmentId: selected);
+        return View(new GalleryPageModel(site.Shop, site.Today, images, filters.Count > 1 ? filters : [], selected));
     }
 
     [HttpGetOrHead(SitePages.ContactSq)]

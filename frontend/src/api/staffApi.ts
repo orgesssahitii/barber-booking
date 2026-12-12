@@ -6,11 +6,13 @@ import type {
   ServiceCatalog,
   SettingsService,
   SettingsStaff,
+  GalleryItem,
   ImagePurpose,
   ShopImages,
   ShopImageSlot,
   ShopProfile,
   ShopSettings,
+  UpdateGalleryItemBody,
   UploadedImage,
   UpdateShopProfileBody,
   UpdateShopSettingsBody,
@@ -67,6 +69,12 @@ export interface StaffApi {
   shopImages(): Promise<ShopImages>
   setShopImage(slot: ShopImageSlot, imageId: number): Promise<ShopImages>
   removeShopImage(slot: ShopImageSlot): Promise<ShopImages>
+  gallery(): Promise<GalleryItem[]>
+  /** peoplePermission is always sent as "true": the page only uploads once the owner ticked the box. */
+  uploadGalleryPhoto(file: File, departmentId: number | null, onProgress?: (fraction: number) => void, signal?: AbortSignal): Promise<GalleryItem>
+  updateGalleryPhoto(id: number, body: UpdateGalleryItemBody): Promise<GalleryItem>
+  reorderGallery(ids: number[]): Promise<GalleryItem[]>
+  deleteGalleryPhoto(id: number): Promise<void>
 }
 
 export function createStaffApi(client: ApiClient, onUnauthorized: () => void): StaffApi {
@@ -157,5 +165,16 @@ export function createStaffApi(client: ApiClient, onUnauthorized: () => void): S
     shopImages: () => get('/settings/profile/images'),
     setShopImage: (slot, imageId) => write('PUT', `/settings/profile/images/${slot}`, { imageId }),
     removeShopImage: (slot) => write('DELETE', `/settings/profile/images/${slot}`),
+    gallery: () => get('/settings/gallery'),
+    uploadGalleryPhoto: (file, departmentId, onProgress, signal) => {
+      const form = new FormData()
+      form.append('file', file)
+      form.append('peoplePermission', 'true')
+      if (departmentId !== null) form.append('departmentId', String(departmentId))
+      return upload('/settings/gallery', form, onProgress, signal)
+    },
+    updateGalleryPhoto: (id, body) => write('PUT', `/settings/gallery/${id}`, body),
+    reorderGallery: (ids) => write('PUT', '/settings/gallery/order', { ids }),
+    deleteGalleryPhoto: (id) => write('DELETE', `/settings/gallery/${id}`),
   }
 }

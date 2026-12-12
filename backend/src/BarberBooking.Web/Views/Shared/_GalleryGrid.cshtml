@@ -1,14 +1,50 @@
-@model IReadOnlyList<GalleryImageDto>
-<div class="gallery-grid">
-    @foreach (var image in Model)
+@model GalleryGridModel
+@{
+    // Thumbnails: 2 columns on phones, 3 from 768 px (container max ~1140 px). The browser picks the WebP width.
+    const string sizes = "(min-width: 1200px) 370px, (min-width: 768px) 33vw, 50vw";
+    var fallbackAlt = T["Gallery.PhotoAlt", Model.ShopName].Value;
+}
+<div class="gallery-grid" data-gallery>
+    @for (var i = 0; i < Model.Images.Count; i++)
     {
+        var image = Model.Images[i];
         var caption = LocalizedText.Pick(image.Caption, image.CaptionEn);
+        // The caption is the alt text; without one, a generic description (never an empty alt on content).
+        var alt = string.IsNullOrWhiteSpace(caption) ? fallbackAlt : caption;
         <figure class="gallery-item">
-            <img src="@image.Url" alt="@caption" width="800" height="1000" loading="lazy" decoding="async" />
+            @* A plain link to the large photo: works without JavaScript; gallery.js turns it into the lightbox. *@
+            <a class="gallery-link" href="@image.Url" data-srcset="@image.Image?.Srcset" data-caption="@caption" data-alt="@alt">
+                @if (image.Image is { } photo)
+                {
+                    <img src="@photo.Variants[0].Url" srcset="@photo.Srcset" sizes="@sizes" alt="@alt"
+                         width="@photo.Width" height="@photo.Height" loading="lazy" decoding="async" />
+                }
+                else
+                {
+                    <img src="@image.Url" alt="@alt" width="800" height="1000" loading="lazy" decoding="async" />
+                }
+                <span class="visually-hidden">(@T["Gallery.OpenLarge"])</span>
+            </a>
             @if (!string.IsNullOrWhiteSpace(caption))
             {
-                <figcaption>@caption</figcaption>
+                @* Same text as the alt: hidden from screen readers so it is not read twice. *@
+                <figcaption aria-hidden="true">@caption</figcaption>
             }
         </figure>
     }
 </div>
+
+<dialog class="lightbox" aria-label="@T["Lightbox.Label"]" data-lightbox
+        data-counter="@T["Lightbox.Counter", "{0}", "{1}"]">
+    <div class="lightbox-frame">
+        <figure class="lightbox-figure">
+            <img class="lightbox-image" alt="" sizes="100vw" />
+            <figcaption class="lightbox-caption"></figcaption>
+        </figure>
+        <p class="lightbox-counter" aria-live="polite"></p>
+        <button type="button" class="lightbox-button lightbox-prev" data-lightbox-prev aria-label="@T["Lightbox.Previous"]">&#8249;</button>
+        <button type="button" class="lightbox-button lightbox-next" data-lightbox-next aria-label="@T["Lightbox.Next"]">&#8250;</button>
+        <button type="button" class="lightbox-button lightbox-close" data-lightbox-close aria-label="@T["Lightbox.Close"]">&#215;</button>
+    </div>
+</dialog>
+<script src="~/js/gallery.js" asp-append-version="true" defer></script>

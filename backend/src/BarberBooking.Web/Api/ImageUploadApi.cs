@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace BarberBooking.Web.Api;
 
 /// <summary>
-/// POST /api/staff/settings/images: multipart form with "file" and "purpose" (logo, logoMark, hero, gallery).
+/// POST /api/staff/settings/images: multipart form with "file" and "purpose" (logo, logoMark, hero).
 /// Mapped in the settings group, so: logged in, Owner (CanManageSettings), antiforgery header. On top: the
 /// "uploads" rate limit and a request size limit just above 10 MB, so a bigger body is cut off while it is
 /// still arriving instead of being read into memory. The form is read here by hand (no IFormFile binding),
@@ -34,8 +34,37 @@ public static class ImageUploadApi
 
     private static async Task<IResult> Upload(HttpRequest request, ImageUploads uploads, CancellationToken cancellationToken)
     {
+        var (form, file, problem) = await ReadUploadAsync(request, cancellationToken);
+        if (problem is not null)
+            return problem;
+
+        // Names only ("Hero"), never numbers: "3" would otherwise parse as Gallery. Gallery photos go through
+        // POST /settings/gallery, which needs the people-in-the-photo permission.
+        var purposeText = form!["purpose"].ToString();
+        if (!purposeText.All(char.IsAsciiLetter) || !Enum.TryParse<ImagePurpose>(purposeText, ignoreCase: true, out var purpose)
+            || purpose == ImagePurpose.Gallery)
+        {
+            return TypedResults.ValidationProblem(
+                new Dictionary<string, string[]> { ["purpose"] = ["Use logo, logoMark or hero (gallery photos: /settings/gallery)."] },
+                extensions: new Dictionary<string, object?> { ["code"] = "image.invalid_purpose" });
+        }
+
+        await using var stream = file!.OpenReadStream();
+        var result = await uploads.UploadAsync(purpose, stream, cancellationToken);
+        return result.IsSuccess
+            ? TypedResults.Created(result.Value.Url, result.Value)
+            : result.Error!.ToProblem();
+    }
+
+    /// <summary>
+    /// Reads a multipart upload with the limits above: the form and its "file", or the answer to send
+    /// (400 image.missing, 413 image.too_large).
+    /// </summary>
+    public static async Task<(IFormCollection? Form, IFormFile? File, IResult? Problem)> ReadUploadAsync(
+        HttpRequest request, CancellationToken cancellationToken)
+    {
         if (!request.HasFormContentType)
-            return Missing();
+            return (null, null, Missing());
 
         IFormCollection form;
         try
@@ -48,32 +77,19 @@ public static class ImageUploadApi
         }
         catch (BadHttpRequestException e) when (e.StatusCode == StatusCodes.Status413PayloadTooLarge)
         {
-            return TooLarge();
+            return (null, null, TooLarge());
         }
         catch (InvalidDataException)
         {
-            return TooLarge();   // multipart body over MultipartBodyLengthLimit
+            return (null, null, TooLarge());   // multipart body over MultipartBodyLengthLimit
         }
 
         var file = form.Files.GetFile("file");
         if (file is null)
-            return Missing();
-        // Names only ("Gallery"), never numbers: "3" would otherwise parse as Gallery.
-        var purposeText = form["purpose"].ToString();
-        if (!purposeText.All(char.IsAsciiLetter) || !Enum.TryParse<ImagePurpose>(purposeText, ignoreCase: true, out var purpose))
-        {
-            return TypedResults.ValidationProblem(
-                new Dictionary<string, string[]> { ["purpose"] = ["Use logo, logoMark, hero or gallery."] },
-                extensions: new Dictionary<string, object?> { ["code"] = "image.invalid_purpose" });
-        }
+            return (form, null, Missing());
         if (file.Length > ImageUploads.MaxBytes)
-            return TooLarge();
-
-        await using var stream = file.OpenReadStream();
-        var result = await uploads.UploadAsync(purpose, stream, cancellationToken);
-        return result.IsSuccess
-            ? TypedResults.Created(result.Value.Url, result.Value)
-            : result.Error!.ToProblem();
+            return (form, file, TooLarge());
+        return (form, file, null);
     }
 
     private static IResult Missing() => TypedResults.ValidationProblem(

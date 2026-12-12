@@ -140,9 +140,9 @@ public class ShopImageTests(DatabaseFixture fixture) : StaffApiTest(fixture)
     public async Task Slots_take_only_images_uploaded_for_them_from_the_same_shop()
     {
         await using var session = await LoginAsync(Seed.Arben);
-        var gallery = await UploadAsync(session, TestImages.Jpeg(), "gallery");
+        var hero = await UploadAsync(session, TestImages.Jpeg(), "hero");
 
-        var wrong = await session.SendJsonAsync(HttpMethod.Put, $"{Images}/logo", new { imageId = Id(gallery) });
+        var wrong = await session.SendJsonAsync(HttpMethod.Put, $"{Images}/logo", new { imageId = Id(hero) });
         await AssertProblemAsync(wrong, HttpStatusCode.BadRequest, "image.wrong_purpose");
 
         // Another shop's image is invisible here.
@@ -151,8 +151,8 @@ public class ShopImageTests(DatabaseFixture fixture) : StaffApiTest(fixture)
         var foreign = await session.SendJsonAsync(HttpMethod.Put, $"{Images}/logo", new { imageId = foreignId });
         await AssertProblemAsync(foreign, HttpStatusCode.NotFound, "image.not_found");
 
-        Assert.Equal(HttpStatusCode.NotFound, (await session.SendJsonAsync(HttpMethod.Put, $"{Images}/favicon", new { imageId = Id(gallery) })).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await session.SendJsonAsync(HttpMethod.Put, $"{Images}/1", new { imageId = Id(gallery) })).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await session.SendJsonAsync(HttpMethod.Put, $"{Images}/favicon", new { imageId = Id(hero) })).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await session.SendJsonAsync(HttpMethod.Put, $"{Images}/1", new { imageId = Id(hero) })).StatusCode);
     }
 
     [Fact]
@@ -184,7 +184,7 @@ public class ShopImageTests(DatabaseFixture fixture) : StaffApiTest(fixture)
         // Yesterday's sign-in has expired (12 hours): sign in again with the same login.
         await using var nextDay = StaffSession.Create(Fixture);
         await nextDay.LoginAsync($"staff{Seed.Arben}@example.test");
-        var recent = await UploadAsync(nextDay, TestImages.Jpeg(), "gallery");
+        var recent = await UploadAsync(nextDay, TestImages.Jpeg(), "logoMark");
 
         Assert.Equal(1, await CleanupAsync());
         var left = await QueryDbAsync(db => db.UploadedImages.Select(i => i.Id).OrderBy(i => i).ToListAsync(Ct));

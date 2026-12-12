@@ -10,6 +10,7 @@ export const settingsKeys = {
   shop: ['staff', 'settings', 'shop'] as const,
   profile: ['staff', 'settings', 'profile'] as const,
   images: ['staff', 'settings', 'images'] as const,
+  gallery: ['staff', 'settings', 'gallery'] as const,
   services: ['staff', 'settings', 'services'] as const,
   staff: ['staff', 'settings', 'staff'] as const,
 }
@@ -32,6 +33,11 @@ export function useShopSettings() {
 export function useShopProfile() {
   const { api } = useAdmin()
   return useQuery({ queryKey: settingsKeys.profile, queryFn: () => api.shopProfile() })
+}
+
+export function useGallery() {
+  const { api } = useAdmin()
+  return useQuery({ queryKey: settingsKeys.gallery, queryFn: () => api.gallery() })
 }
 
 export function useShopImages() {

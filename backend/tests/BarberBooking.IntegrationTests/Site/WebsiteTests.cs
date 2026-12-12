@@ -70,7 +70,7 @@ public partial class WebsiteTests(DatabaseFixture fixture) : IntegrationTest(fix
 
         Assert.DoesNotContain("placeholder-1.svg", html);
         Assert.Contains("placeholder-2.svg", html);
-        Assert.Contains("<figcaption>Colouring</figcaption>", html);   // English caption
+        Assert.Contains("<figcaption aria-hidden=\"true\">Colouring</figcaption>", html);   // English caption (= the alt text)
     }
 
     [Fact]

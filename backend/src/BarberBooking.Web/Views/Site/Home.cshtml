@@ -96,7 +96,15 @@
                     <a class="card-dark department-card" href="@(SitePages.Path(SitePage.Services))#dept-@department.Id">
                         @if (image is not null)
                         {
-                            <img src="@image.Url" alt="" width="800" height="500" loading="lazy" decoding="async" />
+                            @if (image.Image is { } photo)
+                            {
+                                <img src="@photo.Variants[0].Url" srcset="@photo.Srcset" sizes="(min-width: 768px) 50vw, 100vw" alt=""
+                                     width="@photo.Width" height="@photo.Height" loading="lazy" decoding="async" />
+                            }
+                            else
+                            {
+                                <img src="@image.Url" alt="" width="800" height="500" loading="lazy" decoding="async" />
+                            }
                         }
                         <div class="card-body">
                             <h3>@name</h3>
@@ -156,7 +164,7 @@
     <section class="section section-alt">
         <div class="container">
             <h2 class="section-title">@T["Home.Gallery.Title"]</h2>
-            <partial name="_GalleryGrid" model="Model.Gallery" />
+            <partial name="_GalleryGrid" model="new GalleryGridModel(Model.Gallery, shop.Name)" />
             <div class="mt-4">
                 <a class="btn btn-ghost" href="@SitePages.Path(SitePage.Gallery)">@T["Button.SeeGallery"]</a>
             </div>
