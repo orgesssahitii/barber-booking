@@ -6,21 +6,19 @@ import type { ShopImages } from '../../api/settingsTypes'
 import { STAFF_API, uploadedImage } from '../../test/adminFixtures'
 import { renderAdmin } from '../../test/renderAdmin'
 import { recordRequests, server } from '../../test/server'
+import { recordUploads } from '../../test/uploads'
 
 // Logo / icon / home-page photo on the Profile page: upload with progress, preview, use, discard, remove.
 
 const png = (name = 'logo.png', type = 'image/png') => new File([new Uint8Array([137, 80, 78, 71, 1, 2, 3])], name, { type })
 const none: ShopImages = { logo: null, logoMark: null, hero: null }
 
+/** Answers every upload with image 77; returns the forms the page sent (read before sending, see recordUploads). */
 function acceptUploads() {
-  const purposes: string[] = []
-  server.use(http.post(`${STAFF_API}/settings/images`, async ({ request }) => {
-    const form = await request.formData()
-    const purpose = form.get('purpose')
-    purposes.push(typeof purpose === 'string' ? purpose : '')
-    return HttpResponse.json(uploadedImage(77, 'Logo'), { status: 201 })
-  }))
-  return purposes
+  const sent = recordUploads()
+  // The handler does not read the multipart body: it answers right away.
+  server.use(http.post(`${STAFF_API}/settings/images`, () => HttpResponse.json(uploadedImage(77, 'Logo'), { status: 201 })))
+  return sent
 }
 
 const logoCard = async () => screen.findByRole('article', { name: 'Logoja' })
@@ -38,7 +36,7 @@ describe('profile images', () => {
   })
 
   it('uploads a logo, previews it and uses it only after "Use this"', async () => {
-    const purposes = acceptUploads()
+    const sent = acceptUploads()
     const used = recordRequests('PUT', '/settings/profile/images/logo')
     server.use(http.put(`${STAFF_API}/settings/profile/images/logo`, () => HttpResponse.json({ ...none, logo: uploadedImage(77) })))
     const { user } = renderAdmin({ path: '/settings/profile' })
@@ -47,7 +45,7 @@ describe('profile images', () => {
     await user.upload(within(card).getByLabelText('Zgjidhni një foto'), png())
 
     expect(await within(card).findByText('E re (ende pa u përdorur)')).toBeInTheDocument()
-    expect(purposes).toEqual(['Logo'])
+    expect(sent().map((u) => [u.fields.purpose, u.fileName])).toEqual([['Logo', 'logo.png']])
     expect(used).toHaveLength(0)                                   // nothing changes on the site yet
     const useButton = within(card).getByRole('button', { name: 'Përdore këtë' })
     expect(useButton).toHaveFocus()

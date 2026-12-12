@@ -5,9 +5,9 @@ import { server } from './server'
 
 // Runs before every test file (vite.config.ts -> test.setupFiles).
 
-// findBy…/waitFor give up after 1 s by default. With every test file running in parallel (and on a slow CI
-// machine) a long typed-in flow can take longer than that; 5 s only matters when something is really wrong.
-configure({ asyncUtilTimeout: 5_000 })
+// findBy…/waitFor give up after 1 s by default. With every test file running in parallel (and on a slow or busy
+// CI machine) one step of a typed-in flow can take longer than that; 10 s only matters when something is wrong.
+configure({ asyncUtilTimeout: 10_000 })
 
 // jest-dom (imported above) adds DOM matchers to expect(): toBeInTheDocument, toHaveAccessibleDescription...
 

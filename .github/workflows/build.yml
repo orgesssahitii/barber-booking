@@ -17,10 +17,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # The exact version every machine uses (frontend/.nvmrc); package.json "engines" + engine-strict
+      # make npm ci refuse any other major version.
       - name: Set up Node.js
         uses: actions/setup-node@v6
         with:
-          node-version: 24
+          node-version-file: frontend/.nvmrc
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 

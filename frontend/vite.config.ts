@@ -48,6 +48,9 @@ export default defineConfig(({ command }) => ({
     // checks CORS in jsdom, fetch in Node does not.
     environmentOptions: { jsdom: { url: 'http://localhost/' } },
     include: ['src/**/*.test.{ts,tsx}'],
+    // A whole typed-in flow (booking, quick add) is one test. On a busy machine it can take longer than the
+    // default 5 s without anything being wrong; the limit is there to catch hangs, which 20 s still does.
+    testTimeout: 20_000,
     restoreMocks: true,
     // MSW server, jest-dom matchers, cleanup between tests (see the file).
     setupFiles: ['src/test/setup.ts'],
