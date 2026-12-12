@@ -19,6 +19,20 @@ export interface PublicShop {
   heroImageUrl: string | null
   openingHours: OpeningHours[]
   departments: Department[]
+  /** Uploaded by the owner; null = the default brand files / the placeholder hero. */
+  logo: PublicImage | null
+  logoMark: PublicImage | null
+  hero: PublicImage | null
+}
+
+/** Media/PublicImageDto: WebP variants (srcset) + a JPEG/PNG fallback. */
+export interface PublicImage {
+  url: string
+  srcset: string
+  width: number
+  height: number
+  fallbackUrl: string
+  variants: { url: string; width: number }[]
 }
 
 /** DayOfWeek is serialised as a string ("Monday" ...), TimeOnly as "09:00:00". */

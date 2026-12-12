@@ -75,6 +75,7 @@ export const staffHandlers = [
   http.put(`${STAFF_API}/settings`, () => HttpResponse.json(shopSettings)),
   http.get(`${STAFF_API}/settings/profile`, () => HttpResponse.json(shopProfile)),
   http.put(`${STAFF_API}/settings/profile`, () => HttpResponse.json(shopProfile)),
+  http.get(`${STAFF_API}/settings/profile/images`, () => HttpResponse.json({ logo: null, logoMark: null, hero: null })),
   http.get(`${STAFF_API}/settings/services`, () => HttpResponse.json(serviceCatalog)),
   http.put(`${STAFF_API}/settings/services/:id`, async ({ params, request }) => {
     const body = (await request.json()) as SaveServiceBody

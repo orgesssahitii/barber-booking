@@ -1,3 +1,5 @@
+using BarberBooking.Application.Media;
+
 namespace BarberBooking.Web.Site;
 
 /// <summary>An image with its pixel size (width/height attributes reserve the space: no layout shift).</summary>
@@ -10,7 +12,7 @@ public sealed record BrandImage(string Url, int Width, int Height)
 /// <summary>
 /// The default brand files in wwwroot/images/brand (Olluri Hair's logo). The logo is made for DARK backgrounds
 /// only (white letters, face cut out of the gold): never place it on white or light surfaces.
-/// A logo uploaded by the owner (shop profile, coming batch) overrides <see cref="Wordmark"/>: resolve it in
+/// A logo uploaded by the owner (Profile page) overrides <see cref="Wordmark"/>: resolve it in
 /// <see cref="LogoFor"/> / <see cref="MarkFor"/>, the one place the website (SitePageModel), the emails
 /// (ShopEmailInfo) and the staff dashboard (DashboardPageModel) ask.
 /// </summary>
@@ -33,12 +35,33 @@ public static class BrandAssets
     /// <summary>1200×630 share image: the wordmark on the site's charcoal.</summary>
     public const string OgImage = "/images/og-image.png";
 
-    /// <summary>The shop's logo: its own uploaded one when set (coming batch), else the default wordmark.</summary>
+    /// <summary>The shop's logo: its own uploaded one when set, else the default wordmark.</summary>
     public static BrandImage LogoFor(BrandImage? uploaded) => uploaded ?? Wordmark;
 
     /// <summary>
-    /// The icon for tight spaces (dashboard top bar on phones). Only the default logo has a separate icon: with an
-    /// uploaded logo this is null and callers show <see cref="LogoFor"/> smaller instead.
+    /// The icon for tight spaces (dashboard top bar on phones): the uploaded square icon, else the default icon
+    /// while the default logo is used. An uploaded logo without an icon gives null: callers show the logo smaller.
     /// </summary>
-    public static BrandImage? MarkFor(BrandImage? uploaded) => uploaded is null ? Mark : null;
+    public static BrandImage? MarkFor(BrandImage? uploadedLogo, BrandImage? uploadedMark = null) =>
+        uploadedMark ?? (uploadedLogo is null ? Mark : null);
+
+    /// <summary>
+    /// An uploaded logo for the header, footer and dashboard bar: shown 36–44 px high, so ~200 px wide, ~400 px on
+    /// sharp screens. The smallest WebP at least 480 px wide is plenty (logos are small files anyway).
+    /// </summary>
+    public static BrandImage? FromUpload(PublicImageDto? image) =>
+        image is null ? null : FromVariants(image.Variants, image.Width, image.Height);
+
+    public static BrandImage? FromUpload(UploadedImageDto? image) =>
+        image is null ? null : FromVariants(image.Variants, image.Width, image.Height);
+
+    /// <summary>For emails: the JPEG/PNG fallback (some email programs cannot show WebP).</summary>
+    public static BrandImage? ForEmail(UploadedImageDto? image) =>
+        image is null ? null : new BrandImage(image.FallbackUrl, image.Width, image.Height);
+
+    private static BrandImage FromVariants(IReadOnlyList<ImageVariantDto> variants, int width, int height)
+    {
+        var chosen = variants.FirstOrDefault(v => v.Width >= 480) ?? variants[^1];
+        return new BrandImage(chosen.Url, width, height);
+    }
 }

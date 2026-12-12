@@ -25,6 +25,9 @@ const shop: PublicShop = {
   instagramUrl: null,
   facebookUrl: null,
   tikTokUrl: null,
+  logo: null,
+  logoMark: null,
+  hero: null,
   heroImageUrl: null,
   openingHours: (['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as const).map((dayOfWeek) => ({
     dayOfWeek,

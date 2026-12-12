@@ -1,4 +1,6 @@
 using System.Globalization;
+using BarberBooking.Application.Common;
+using BarberBooking.Application.Media;
 using BarberBooking.Infrastructure.Identity;
 using BarberBooking.Web.Localization;
 using BarberBooking.Web.Models;
@@ -17,7 +19,7 @@ namespace BarberBooking.Web.Controllers;
 /// </summary>
 [Authorize(Policy = Policies.CanUseCalendar)]
 [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-public sealed class DashboardController(UserManager<AppUser> users) : Controller
+public sealed class DashboardController(UserManager<AppUser> users, ShopBranding branding, ICurrentShop currentShop) : Controller
 {
     [HttpGetOrHead(SitePages.Dashboard)]
     [HttpGetOrHead(SitePages.Dashboard + "/{**path}")]
@@ -32,9 +34,12 @@ public sealed class DashboardController(UserManager<AppUser> users) : Controller
 
         // The culture is set here and the view rendered right away, inside this method: a culture set in an
         // async action is not carried back to the code that would otherwise render the view after it.
+        // The shop's own logo for the top bar (the login's shop).
+        var images = await branding.GetAsync(currentShop.RequiredShopId(), HttpContext.RequestAborted);
+
         var culture = language.Culture;
         CultureInfo.CurrentCulture = culture;
         CultureInfo.CurrentUICulture = culture;
-        await View(new DashboardPageModel(language)).ExecuteResultAsync(ControllerContext);
+        await View(new DashboardPageModel(language, images)).ExecuteResultAsync(ControllerContext);
     }
 }

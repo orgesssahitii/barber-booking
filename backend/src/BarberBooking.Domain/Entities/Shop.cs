@@ -25,7 +25,16 @@ public class Shop
     public string? InstagramUrl { get; set; }
     public string? FacebookUrl { get; set; }
     public string? TikTokUrl { get; set; }
+    /// <summary>Placeholder hero (a static file, Development seed). An uploaded <see cref="HeroImage"/> wins.</summary>
     public string? HeroImageUrl { get; set; }
+
+    // Images uploaded by the owner (null = the default brand files / placeholder hero).
+    public int? LogoImageId { get; set; }
+    public int? LogoMarkImageId { get; set; }
+    public int? HeroImageId { get; set; }
+    public UploadedImage? LogoImage { get; set; }
+    public UploadedImage? LogoMarkImage { get; set; }
+    public UploadedImage? HeroImage { get; set; }
 
     public ICollection<Department> Departments { get; set; } = new List<Department>();
     public ICollection<OpeningHours> OpeningHours { get; set; } = new List<OpeningHours>();

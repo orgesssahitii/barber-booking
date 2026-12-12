@@ -12,7 +12,7 @@ public record SitePageModel(PublicShopDto Shop, DateOnly Today)
     public string? PhoneHref => PhoneNumbers.TryNormalize(Shop.Phone, out var e164) ? $"tel:{e164}" : null;
 
     /// <summary>Logo in the header and footer (default brand files until the owner uploads one).</summary>
-    public BrandImage Logo => BrandAssets.LogoFor(null);
+    public BrandImage Logo => BrandAssets.LogoFor(BrandAssets.FromUpload(Shop.Logo));
 
     public bool HasLocation => Shop.Latitude is not null && Shop.Longitude is not null;
 

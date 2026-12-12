@@ -26,6 +26,7 @@ public sealed class BarberBookingApiFactory(string connectionString, TestClock c
         builder.UseSetting("Email:BaseUrl", "https://localhost");
         builder.UseSetting("Media:RootPath", MediaRoot);
         builder.UseSetting("RateLimiting:Uploads:PermitLimit", "100000");
+        builder.UseSetting("Media:CleanupUnusedImages", "false");
 
         builder.ConfigureTestServices(services =>
         {

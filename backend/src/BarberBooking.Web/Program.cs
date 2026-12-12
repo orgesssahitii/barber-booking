@@ -70,6 +70,8 @@ builder.Services.AddInfrastructure(connectionString,
 
 // Uploaded images: processing (SkiaSharp) + storage (local folder, served under /media).
 builder.Services.AddMedia(builder.Configuration);
+if (builder.Configuration.GetValue("Media:CleanupUnusedImages", defaultValue: true))
+    builder.Services.AddHostedService<UnusedImageCleanupService>();
 
 // Email: written to an outbox in the same transaction as the change, sent by a background service.
 builder.Services.AddEmails(builder.Configuration);

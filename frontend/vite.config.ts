@@ -44,6 +44,9 @@ export default defineConfig(({ command }) => ({
 
   test: {
     environment: 'jsdom',
+    // The page and the fake API share one origin, as in the real app (same-origin): XMLHttpRequest (uploads)
+    // checks CORS in jsdom, fetch in Node does not.
+    environmentOptions: { jsdom: { url: 'http://localhost/' } },
     include: ['src/**/*.test.{ts,tsx}'],
     restoreMocks: true,
     // MSW server, jest-dom matchers, cleanup between tests (see the file).

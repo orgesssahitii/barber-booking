@@ -1,3 +1,4 @@
+using BarberBooking.Application.Media;
 using BarberBooking.Application.Settings.GetShopSettings;
 using BarberBooking.Application.Settings.Invitations;
 using BarberBooking.Application.Settings.Profile;
@@ -45,6 +46,31 @@ public static class SettingsApi
             .ProducesValidationProblem();
 
         group.MapImageUploads();
+
+        group.MapGet("/profile/images", GetProfileImages)
+            .WithName("GetShopImages")
+            .WithSummary("The uploaded logo, square icon and home-page photo (null = default / placeholder).")
+            .Produces<ShopBrandingDto>();
+
+        group.MapPut("/profile/images/{slot}", SetProfileImage)
+            .WithName("SetShopImage")
+            .WithSummary("Use an uploaded image as logo, logoMark or hero. The image it replaces is deleted.")
+            .Produces<ShopBrandingDto>()
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
+        group.MapDelete("/profile/images/{slot}", RemoveProfileImage)
+            .WithName("RemoveShopImage")
+            .WithSummary("Back to the default logo / no hero photo. The image is deleted.")
+            .Produces<ShopBrandingDto>()
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
+        group.MapDelete("/images/{id:int}", DiscardImage)
+            .WithName("DiscardImage")
+            .WithSummary("Delete an upload that is not used anywhere (409 image.in_use otherwise).")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
 
         group.MapGet("/services", ListServices)
             .WithName("ListSettingsServices")
@@ -122,6 +148,36 @@ public static class SettingsApi
     private static async Task<IResult> UpdateProfile(UpdateShopProfileRequest request, ShopProfileHandler handler, CancellationToken cancellationToken) =>
         (await handler.UpdateAsync(request.ToCommand(), cancellationToken)).ToResponse();
 
+    // ---------- profile images ----------
+
+    private static async Task<IResult> GetProfileImages(ShopImagesHandler handler, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await handler.GetAsync(cancellationToken));
+
+    private static async Task<IResult> SetProfileImage(string slot, SetShopImageRequest request, ShopImagesHandler handler, CancellationToken cancellationToken)
+    {
+        if (ParseSlot(slot) is not { } parsed)
+            return TypedResults.NotFound();
+        if (request.ImageId is not { } imageId)
+        {
+            return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["imageId"] = ["Required."] },
+                extensions: new Dictionary<string, object?> { ["code"] = "image.missing" });
+        }
+        return (await handler.SetAsync(parsed, imageId, cancellationToken)).ToResponse();
+    }
+
+    private static async Task<IResult> RemoveProfileImage(string slot, ShopImagesHandler handler, CancellationToken cancellationToken) =>
+        ParseSlot(slot) is { } parsed ? (await handler.RemoveAsync(parsed, cancellationToken)).ToResponse() : TypedResults.NotFound();
+
+    private static async Task<IResult> DiscardImage(int id, ImageUploads uploads, CancellationToken cancellationToken)
+    {
+        var result = await uploads.DiscardAsync(id, cancellationToken);
+        return result.IsSuccess ? TypedResults.NoContent() : result.Error!.ToProblem();
+    }
+
+    /// <summary>"logo", "logoMark", "hero" (any case); names only, never numbers.</summary>
+    private static ShopImageSlot? ParseSlot(string slot) =>
+        slot.All(char.IsAsciiLetter) && Enum.TryParse<ShopImageSlot>(slot, ignoreCase: true, out var parsed) ? parsed : null;
+
     // ---------- services ----------
 
     private static async Task<IResult> ListServices(ServiceCatalogHandler handler, CancellationToken cancellationToken) =>
@@ -190,6 +246,8 @@ public static class SettingsApi
 /// <summary>ReminderHours, NotifyMeOfOnlineBookings: omitted = unchanged (older clients).</summary>
 public sealed record UpdateShopSettingsRequest(int? SlotIntervalMinutes, int? CancellationCutoffHours, IReadOnlyList<OpeningHoursDto>? OpeningHours,
     int? ReminderHours = null, bool? NotifyMeOfOnlineBookings = null);
+
+public sealed record SetShopImageRequest(int? ImageId);
 
 /// <summary>The whole profile; an empty or missing optional field is cleared.</summary>
 public sealed record UpdateShopProfileRequest(

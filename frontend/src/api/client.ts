@@ -53,11 +53,20 @@ export interface SendOptions {
   signal?: AbortSignal
 }
 
+export interface UploadOptions {
+  headers?: Record<string, string>
+  /** 0..1 while the file is sent (XMLHttpRequest: fetch cannot report upload progress). */
+  onProgress?: (fraction: number) => void
+  signal?: AbortSignal
+}
+
 export interface ApiClient {
   get<T>(path: string, params?: QueryParams, signal?: AbortSignal): Promise<T>
   post<T>(path: string, body?: unknown, signal?: AbortSignal): Promise<T>
   /** Any method (PUT, PATCH, DELETE...), with extra headers: the staff API adds its antiforgery header. */
   send<T>(method: string, path: string, options?: SendOptions): Promise<T>
+  /** POST a multipart form (file upload), reporting progress; same errors as the other calls. */
+  upload<T>(path: string, form: FormData, options?: UploadOptions): Promise<T>
 }
 
 export function createApiClient(baseUrl: string, fetchImpl: typeof fetch = (...args) => fetch(...args)): ApiClient {
@@ -87,7 +96,28 @@ export function createApiClient(baseUrl: string, fetchImpl: typeof fetch = (...a
     return body as T
   }
 
+  function upload<T>(path: string, form: FormData, options: UploadOptions = {}): Promise<T> {
+    return new Promise<T>((resolve, reject) => {
+      if (options.signal?.aborted) { reject(new DOMException('Aborted', 'AbortError')); return }
+      const xhr = new XMLHttpRequest()
+      xhr.open('POST', baseUrl + path)
+      xhr.setRequestHeader('Accept', 'application/json')
+      for (const [name, value] of Object.entries(options.headers ?? {})) xhr.setRequestHeader(name, value)
+      xhr.upload.onprogress = (event) => { if (event.lengthComputable) options.onProgress?.(event.loaded / event.total) }
+      xhr.onload = () => {
+        const body = parseJson(xhr.responseText)
+        if (xhr.status >= 200 && xhr.status < 300) resolve(body as T)
+        else reject(new ApiError(xhr.status, isObject(body) ? body : { status: xhr.status }))
+      }
+      xhr.onerror = () => { reject(new NetworkError(new Error('Upload failed'))) }
+      xhr.onabort = () => { reject(new DOMException('Aborted', 'AbortError')) }
+      options.signal?.addEventListener('abort', () => { xhr.abort() })
+      xhr.send(form)
+    })
+  }
+
   return {
+    upload,
     send: (method, path, options = {}) =>
       send(method, path, {
         headers: {
@@ -116,6 +146,15 @@ export function toQueryString(params?: QueryParams): string {
   }
   const text = search.toString()
   return text ? `?${text}` : ''
+}
+
+function parseJson(text: string): unknown {
+  if (!text) return null
+  try {
+    return JSON.parse(text) as unknown
+  } catch {
+    return null
+  }
 }
 
 async function readBody(response: Response): Promise<unknown> {

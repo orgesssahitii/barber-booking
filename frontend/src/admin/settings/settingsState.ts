@@ -9,6 +9,7 @@ export const settingsKeys = {
   all: ['staff', 'settings'] as const,
   shop: ['staff', 'settings', 'shop'] as const,
   profile: ['staff', 'settings', 'profile'] as const,
+  images: ['staff', 'settings', 'images'] as const,
   services: ['staff', 'settings', 'services'] as const,
   staff: ['staff', 'settings', 'staff'] as const,
 }
@@ -31,6 +32,11 @@ export function useShopSettings() {
 export function useShopProfile() {
   const { api } = useAdmin()
   return useQuery({ queryKey: settingsKeys.profile, queryFn: () => api.shopProfile() })
+}
+
+export function useShopImages() {
+  const { api } = useAdmin()
+  return useQuery({ queryKey: settingsKeys.images, queryFn: () => api.shopImages() })
 }
 
 /** After a save: every settings list and the calendar's setup (staff, services, hours) reload. */

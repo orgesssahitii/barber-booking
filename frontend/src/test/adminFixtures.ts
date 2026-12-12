@@ -1,4 +1,4 @@
-import type { ServiceCatalog, SettingsStaff, ShopProfile, ShopSettings } from '../api/settingsTypes'
+import type { ServiceCatalog, SettingsStaff, ShopProfile, ShopSettings, ImagePurpose, UploadedImage } from '../api/settingsTypes'
 import type { CalendarSetup, CalendarStaff, StaffAppointment, StaffMe, StaffRole } from '../api/staffTypes'
 import type { DayOfWeekName } from '../api/types'
 
@@ -102,6 +102,17 @@ export const shopProfile: ShopProfile = {
   tikTokUrl: null,
   latitude: 42.6629,
   longitude: 21.1655,
+}
+
+/** A processed upload as the server describes it (folder = a fixed fake id). */
+export function uploadedImage(id: number, purpose: ImagePurpose = 'Logo'): UploadedImage {
+  const folder = `/media/shops/1/images/${String(id).padStart(32, '0')}`
+  return {
+    id, purpose, width: 600, height: 150, hasTransparency: true,
+    url: `${folder}/480.webp`, srcset: `${folder}/480.webp 480w`,
+    variants: [{ url: `${folder}/480.webp`, width: 480 }],
+    fallbackUrl: `${folder}/fallback.png`, createdUtc: '2027-06-07T06:00:00Z',
+  }
 }
 
 export const shopSettings: ShopSettings = {

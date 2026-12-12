@@ -129,7 +129,7 @@ public sealed class SkiaImageProcessor : IImageProcessor, IDisposable
             case SKEncodedOrigin.RightBottom: canvas.Translate(h, w); canvas.RotateDegrees(90); canvas.Scale(-1, 1); break;
             case SKEncodedOrigin.LeftBottom: canvas.Translate(0, w); canvas.RotateDegrees(270); break;                 // 90° anticlockwise
         }
-        canvas.DrawBitmap(source, 0, 0);
+        canvas.DrawBitmap(source, 0, 0, new SKSamplingOptions(SKFilterMode.Nearest));   // whole-pixel moves only
         canvas.Flush();
         return target;
     }
@@ -162,7 +162,7 @@ public sealed class SkiaImageProcessor : IImageProcessor, IDisposable
     private static byte[] Encode(SKBitmap bitmap, Func<SKPixmap, SKData?> encode)
     {
         using var pixels = bitmap.PeekPixels();
-        using var withoutProfile = pixels.WithColorSpace(null);
+        using var withoutProfile = pixels.WithColorSpace(null!);
         using var encoded = encode(withoutProfile) ?? throw Unreadable();
         return encoded.ToArray();
     }

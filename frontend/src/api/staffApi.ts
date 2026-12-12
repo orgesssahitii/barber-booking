@@ -6,8 +6,12 @@ import type {
   ServiceCatalog,
   SettingsService,
   SettingsStaff,
+  ImagePurpose,
+  ShopImages,
+  ShopImageSlot,
   ShopProfile,
   ShopSettings,
+  UploadedImage,
   UpdateShopProfileBody,
   UpdateShopSettingsBody,
 } from './settingsTypes'
@@ -58,6 +62,11 @@ export interface StaffApi {
   updateStaff(id: number, body: SaveStaffBody): Promise<SettingsStaff>
   createInvitation(staffId: number, email: string, language: 'sq' | 'en'): Promise<InvitationLink>
   revokeInvitation(staffId: number): Promise<SettingsStaff>
+  uploadImage(file: File, purpose: ImagePurpose, onProgress?: (fraction: number) => void, signal?: AbortSignal): Promise<UploadedImage>
+  discardImage(id: number): Promise<void>
+  shopImages(): Promise<ShopImages>
+  setShopImage(slot: ShopImageSlot, imageId: number): Promise<ShopImages>
+  removeShopImage(slot: ShopImageSlot): Promise<ShopImages>
 }
 
 export function createStaffApi(client: ApiClient, onUnauthorized: () => void): StaffApi {
@@ -83,6 +92,22 @@ export function createStaffApi(client: ApiClient, onUnauthorized: () => void): S
     const attempt = async (fresh: boolean) => {
       const value = fresh ? await fetchToken() : await (token ?? fetchToken())
       return client.send<T>(method, path, { body, headers: { 'X-XSRF-TOKEN': value } })
+    }
+    return guard(async () => {
+      try {
+        return await attempt(false)
+      } catch (error) {
+        if (error instanceof ApiError && error.code === 'antiforgery.invalid') return attempt(true)
+        throw error
+      }
+    })
+  }
+
+  /** The antiforgery header and one retry with a fresh token, like write(). */
+  async function upload<T>(path: string, form: FormData, onProgress?: (fraction: number) => void, signal?: AbortSignal): Promise<T> {
+    const attempt = async (fresh: boolean) => {
+      const value = fresh ? await fetchToken() : await (token ?? fetchToken())
+      return client.upload<T>(path, form, { headers: { 'X-XSRF-TOKEN': value }, ...(onProgress ? { onProgress } : {}), ...(signal ? { signal } : {}) })
     }
     return guard(async () => {
       try {
@@ -122,5 +147,15 @@ export function createStaffApi(client: ApiClient, onUnauthorized: () => void): S
     updateStaff: (id, body) => write('PUT', `/settings/staff/${id}`, body),
     createInvitation: (staffId, email, language) => write('POST', `/settings/staff/${staffId}/invitation`, { email, language }),
     revokeInvitation: (staffId) => write('DELETE', `/settings/staff/${staffId}/invitation`),
+    uploadImage: (file, purpose, onProgress, signal) => {
+      const form = new FormData()
+      form.append('file', file)
+      form.append('purpose', purpose)
+      return upload('/settings/images', form, onProgress, signal)
+    },
+    discardImage: (id) => write('DELETE', `/settings/images/${id}`),
+    shopImages: () => get('/settings/profile/images'),
+    setShopImage: (slot, imageId) => write('PUT', `/settings/profile/images/${slot}`, { imageId }),
+    removeShopImage: (slot) => write('DELETE', `/settings/profile/images/${slot}`),
   }
 }

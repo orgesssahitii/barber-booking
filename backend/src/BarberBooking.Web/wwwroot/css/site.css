@@ -109,6 +109,14 @@ a { text-underline-offset: 0.2em; }
     var(--ink);
 }
 @media (min-width: 768px) { .hero { align-items: center; padding: 8rem 0 6rem; } }
+/* Uploaded hero photo: an <img> covering the section, the same dark gradient on top, text above both. */
+.hero--photo { background: var(--ink); overflow: hidden; }
+.hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hero--photo::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(15, 15, 17, 0.25) 0%, rgba(15, 15, 17, 0.7) 60%, var(--charcoal) 100%);
+}
+.hero--photo > .container { position: relative; z-index: 1; }
 .kicker {
   display: inline-block; color: var(--accent); text-transform: uppercase;
   letter-spacing: 0.18em; font-size: 0.8rem; font-weight: 600; margin-bottom: 1rem;

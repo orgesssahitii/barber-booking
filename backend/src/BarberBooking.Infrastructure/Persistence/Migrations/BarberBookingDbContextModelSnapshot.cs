@@ -496,6 +496,9 @@ namespace BarberBooking.Infrastructure.Persistence.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<int?>("HeroImageId")
+                        .HasColumnType("int");
+
                     b.Property<string>("HeroImageUrl")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
@@ -506,6 +509,12 @@ namespace BarberBooking.Infrastructure.Persistence.Migrations
 
                     b.Property<double?>("Latitude")
                         .HasColumnType("float");
+
+                    b.Property<int?>("LogoImageId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("LogoMarkImageId")
+                        .HasColumnType("int");
 
                     b.Property<double?>("Longitude")
                         .HasColumnType("float");
@@ -540,6 +549,12 @@ namespace BarberBooking.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(64)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("HeroImageId");
+
+                    b.HasIndex("LogoImageId");
+
+                    b.HasIndex("LogoMarkImageId");
 
                     b.HasIndex("Slug")
                         .IsUnique();
@@ -1017,6 +1032,27 @@ namespace BarberBooking.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Department");
+                });
+
+            modelBuilder.Entity("BarberBooking.Domain.Entities.Shop", b =>
+                {
+                    b.HasOne("BarberBooking.Domain.Entities.UploadedImage", "HeroImage")
+                        .WithMany()
+                        .HasForeignKey("HeroImageId");
+
+                    b.HasOne("BarberBooking.Domain.Entities.UploadedImage", "LogoImage")
+                        .WithMany()
+                        .HasForeignKey("LogoImageId");
+
+                    b.HasOne("BarberBooking.Domain.Entities.UploadedImage", "LogoMarkImage")
+                        .WithMany()
+                        .HasForeignKey("LogoMarkImageId");
+
+                    b.Navigation("HeroImage");
+
+                    b.Navigation("LogoImage");
+
+                    b.Navigation("LogoMarkImage");
                 });
 
             modelBuilder.Entity("BarberBooking.Domain.Entities.Staff", b =>

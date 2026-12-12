@@ -62,6 +62,28 @@ export interface UpdateShopProfileBody {
   mapLocation: string
 }
 
+export type ImagePurpose = 'Logo' | 'LogoMark' | 'Hero' | 'Gallery'
+/** The three image places of the profile (URL segment). */
+export type ShopImageSlot = 'logo' | 'logoMark' | 'hero'
+
+/** Media/UploadedImageDto: a processed upload (WebP widths + JPEG/PNG fallback). */
+export interface UploadedImage {
+  id: number
+  purpose: ImagePurpose
+  width: number
+  height: number
+  hasTransparency: boolean
+  /** The largest WebP. */
+  url: string
+  srcset: string
+  variants: { url: string; width: number }[]
+  fallbackUrl: string
+  createdUtc: string
+}
+
+/** Media/ShopBrandingDto: null = not uploaded (the default logo / no icon / the placeholder photo). */
+export type ShopImages = Record<ShopImageSlot, UploadedImage | null>
+
 export interface SettingsDepartment { id: number; name: string; nameEn: string | null; sortOrder: number; isActive: boolean }
 
 export interface SettingsService {

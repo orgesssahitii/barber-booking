@@ -8,16 +8,21 @@ import { PROFILE_FIELDS, PROFILE_MAX, profileBody, profileForm, validateProfile,
 import { generalErrorKey, hasErrors, serverFieldErrors, type FormErrors } from './settingsRules'
 import { mergeErrors, useFocusFirstInvalid, useSettingsSaved, useShopProfile } from './settingsState'
 import { useSettingsTexts, type SettingsTextKey } from './settingsTexts'
+import { ProfileImages } from './ProfileImages'
 import { FieldErrorText, QueryState } from './settingsUi'
 
 /** The shop's public face: name, contact, descriptions, social links, map pin. Owner only (the server checks). */
 export function ProfileSettingsForm() {
   const profile = useShopProfile()
   return (
-    <QueryState loading={profile.isPending} failed={profile.isError} onRetry={() => { void profile.refetch() }}>
-      {/* Keyed by the saved version: after a save the form starts again from what the server stored. */}
-      {profile.data && <ProfileFormView key={JSON.stringify(profile.data)} profile={profile.data} />}
-    </QueryState>
+    <>
+      <QueryState loading={profile.isPending} failed={profile.isError} onRetry={() => { void profile.refetch() }}>
+        {/* Keyed by the saved version: after a save the form starts again from what the server stored. */}
+        {profile.data && <ProfileFormView key={JSON.stringify(profile.data)} profile={profile.data} />}
+      </QueryState>
+      {/* Images save on their own (upload, then "Use this"), not with the form's Save button. */}
+      <ProfileImages />
+    </>
   )
 }
 

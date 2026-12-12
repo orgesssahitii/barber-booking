@@ -51,6 +51,9 @@ public static class DependencyInjection
         services.AddScoped<ShopProfileHandler>();
         services.AddScoped<MediaUrls>();
         services.AddScoped<ImageUploads>();
+        services.AddScoped<ShopBranding>();
+        services.AddScoped<ShopImagesHandler>();
+        services.AddScoped<UnusedImageCleanup>();
         services.AddScoped<ServiceCatalogHandler>();
         services.AddScoped<TeamHandler>();
         services.AddScoped<StaffInvitationsHandler>();

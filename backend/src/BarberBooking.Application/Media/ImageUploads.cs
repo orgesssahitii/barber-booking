@@ -5,6 +5,7 @@ using BarberBooking.Application.Common.Files;
 using BarberBooking.Application.Settings;
 using BarberBooking.Domain.Entities;
 using BarberBooking.Domain.Enums;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace BarberBooking.Application.Media;
@@ -144,6 +145,24 @@ public sealed class ImageUploads(
         }
 
         return urls.Describe(image);
+    }
+
+    /// <summary>
+    /// Throws away an upload that was not used (the owner chose "Discard" after the preview). An image that is
+    /// shown somewhere is refused (409 image.in_use): it is removed through its own place instead.
+    /// </summary>
+    public async Task<Result<bool>> DiscardAsync(int imageId, CancellationToken cancellationToken = default)
+    {
+        var image = await db.UploadedImages.SingleOrDefaultAsync(i => i.Id == imageId, cancellationToken);
+        if (image is null)
+            return Error.NotFound("image.not_found", "Image not found.");
+        if (!await db.UploadedImages.Where(i => i.Id == imageId).Unused(db).AnyAsync(cancellationToken))
+            return Error.Conflict("image.in_use", "The image is in use; remove it where it is shown.");
+
+        db.UploadedImages.Remove(image);
+        await db.SaveChangesAsync(cancellationToken);
+        await DeleteFilesAsync(image);
+        return true;
     }
 
     /// <summary>

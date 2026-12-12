@@ -1,5 +1,6 @@
 using BarberBooking.Application.Common;
 using BarberBooking.Application.Common.Emails;
+using BarberBooking.Application.Media;
 using BarberBooking.Domain.Entities;
 using BarberBooking.Infrastructure.Email;
 using BarberBooking.Web.Localization;
@@ -20,6 +21,7 @@ public sealed class EmailOutbox(
     EmailRenderer renderer,
     EmailSecretProtector secrets,
     EmailLinks links,
+    ShopBranding branding,
     TimeProvider clock) : IEmailOutbox
 {
     private readonly Dictionary<int, ShopEmailInfo> _shops = [];
@@ -82,8 +84,10 @@ public sealed class EmailOutbox(
             .Select(s => new { s.Id, s.Name, s.TimeZone, s.Address, s.Phone, s.Email, s.Latitude, s.Longitude })
             .SingleAsync(cancellationToken);
 
+        // The uploaded logo as JPEG/PNG (not WebP: some email programs cannot show it).
+        var images = await branding.GetAsync(shopId, cancellationToken);
         return _shops[shopId] = new ShopEmailInfo(shop.Id, shop.Name, shop.TimeZone, shop.Address, shop.Phone, shop.Email,
             ShopEmailInfo.MapsLink(shop.Name, shop.Address, shop.Latitude, shop.Longitude),
-            BrandAssets.LogoFor(null));
+            BrandAssets.LogoFor(BrandAssets.ForEmail(images.Logo)));
     }
 }

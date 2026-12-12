@@ -6,7 +6,10 @@
     var shop = Model.Shop;
     var todayHours = Model.HoursFor(Model.Today.DayOfWeek);
     var description = LocalizedText.Pick(shop.DescriptionSq, shop.DescriptionEn);
-    var heroStyle = shop.HeroImageUrl is null ? null : $"--hero-image: url('{shop.HeroImageUrl}')";
+    // An uploaded photo is a real <img> with srcset (the browser picks the width it needs); without one the
+    // placeholder file (Development seed) stays a CSS background.
+    var hero = shop.Hero;
+    var heroStyle = hero is not null || shop.HeroImageUrl is null ? null : $"--hero-image: url('{shop.HeroImageUrl}')";
 
     // schema.org data so search engines can show hours, address and phone.
     var structuredData = new Dictionary<string, object?>
@@ -45,9 +48,20 @@
 @section Head {
     @* JsonSerializer escapes <, > and & by default, so the JSON cannot close the script tag. *@
     <script type="application/ld+json">@Html.Raw(json)</script>
+    @if (hero is not null)
+    {
+        @* The hero photo is the largest thing on the first screen: start loading it with the HTML. *@
+        <link rel="preload" as="image" href="@hero.Url" imagesrcset="@hero.Srcset" imagesizes="100vw" fetchpriority="high" />
+    }
 }
 
-<section class="hero" style="@heroStyle">
+<section class="@(hero is null ? "hero" : "hero hero--photo")" style="@heroStyle">
+    @if (hero is not null)
+    {
+        @* Decorative: the heading and text carry the content, so the photo has an empty alt. *@
+        <img class="hero-photo" src="@hero.Url" srcset="@hero.Srcset" sizes="100vw" width="@hero.Width" height="@hero.Height"
+             alt="" fetchpriority="high" decoding="async" />
+    }
     <div class="container">
         <span class="kicker">@T["Home.Hero.Kicker"]</span>
         <h1>@shop.Name</h1>

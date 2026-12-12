@@ -23,6 +23,9 @@ export interface AdminConfig {
   logo: BrandImage | null
   /** Icon shown instead of the logo on phones; null = the logo, smaller. */
   logoMark: BrandImage | null
+  /** The default brand files (wwwroot/images/brand), shown on the Profile page while nothing is uploaded. */
+  defaultLogo: BrandImage | null
+  defaultLogoMark: BrandImage | null
 }
 
 function readImage(url: string | undefined, width: string | undefined, height: string | undefined): BrandImage | null {
@@ -47,5 +50,7 @@ export function readAdminConfig(element: HTMLElement): AdminConfig {
     siteUrls: { sq: d.siteUrlSq ?? '/sq', en: d.siteUrlEn ?? '/en' },
     logo: readImage(d.logoUrl, d.logoWidth, d.logoHeight),
     logoMark: readImage(d.logoMarkUrl, d.logoMarkWidth, d.logoMarkHeight),
+    defaultLogo: readImage(d.defaultLogoUrl, d.defaultLogoWidth, d.defaultLogoHeight),
+    defaultLogoMark: readImage(d.defaultLogoMarkUrl, d.defaultLogoMarkWidth, d.defaultLogoMarkHeight),
   }
 }

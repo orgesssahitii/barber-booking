@@ -1,3 +1,5 @@
+using BarberBooking.Application.Media;
+
 namespace BarberBooking.Application.Shops.GetPublicShop;
 
 /// <summary>What the public website and booking widget may know about a shop.</summary>
@@ -17,7 +19,11 @@ public sealed record PublicShopDto(
     string? TikTokUrl,
     string? HeroImageUrl,
     IReadOnlyList<PublicOpeningHoursDto> OpeningHours,
-    IReadOnlyList<PublicDepartmentDto> Departments);
+    IReadOnlyList<PublicDepartmentDto> Departments,
+    // Uploaded by the owner; null = the default brand files / the placeholder hero (HeroImageUrl).
+    PublicImageDto? Logo = null,
+    PublicImageDto? LogoMark = null,
+    PublicImageDto? Hero = null);
 
 public sealed record PublicOpeningHoursDto(DayOfWeek DayOfWeek, TimeOnly OpenTime, TimeOnly CloseTime);
 

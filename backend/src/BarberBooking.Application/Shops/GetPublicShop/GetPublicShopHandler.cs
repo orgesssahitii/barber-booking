@@ -1,4 +1,5 @@
 using BarberBooking.Application.Common;
+using BarberBooking.Application.Media;
 using Microsoft.EntityFrameworkCore;
 
 namespace BarberBooking.Application.Shops.GetPublicShop;
@@ -8,7 +9,7 @@ namespace BarberBooking.Application.Shops.GetPublicShop;
 /// shown on the website, and their active staff. One projection; EF runs it as a few simple SQL queries
 /// (split queries are the default, see Infrastructure) so the collections don't multiply each other's rows.
 /// </summary>
-public sealed class GetPublicShopHandler(IApplicationDbContext db, ShopResolver shops)
+public sealed class GetPublicShopHandler(IApplicationDbContext db, ShopResolver shops, ShopBranding branding)
 {
     public async Task<Result<PublicShopDto>> HandleAsync(string slug, CancellationToken cancellationToken = default)
     {
@@ -61,8 +62,15 @@ public sealed class GetPublicShopHandler(IApplicationDbContext db, ShopResolver 
                     .ToList()))
             .SingleOrDefaultAsync(cancellationToken);
 
-        return shop is null
-            ? Error.NotFound("shop.not_found", $"Shop '{slug}' was not found.")
-            : shop;
+        if (shop is null)
+            return Error.NotFound("shop.not_found", $"Shop '{slug}' was not found.");
+
+        var images = await branding.GetAsync(shopId.Value, cancellationToken);
+        return shop with
+        {
+            Logo = PublicImageDto.From(images.Logo),
+            LogoMark = PublicImageDto.From(images.LogoMark),
+            Hero = PublicImageDto.From(images.Hero),
+        };
     }
 }
